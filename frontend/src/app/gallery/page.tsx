@@ -7,6 +7,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useAppStore } from '@/lib/store';
 import { fetchGalleryPhotos, fetchGalleryAlbums } from '@/services/gallery';
+import { useCmsPage, getSection, getFieldVal, resolveMediaUrl } from '@/lib/cmsStore';
 import './gallery.css';
 
 interface GalleryPhoto {
@@ -190,12 +191,35 @@ export default function GalleryPage() {
   const { locale } = useAppStore();
   const isAm = locale === 'am';
 
+  const { page: galleryCms } = useCmsPage('gallery');
+  const hSec = getSection(galleryCms, 'h');
+
   const [photos, setPhotos] = useState<GalleryPhoto[]>(GALLERY_PHOTOS);
   const [selectedAlbum, setSelectedAlbum] = useState<string>('');
   const [displayLimit, setDisplayLimit] = useState<number>(12);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
 
   useEffect(() => {
+    const cmsPhotos = (galleryCms as any)?.galleryPhotos;
+    if (Array.isArray(cmsPhotos) && cmsPhotos.length > 0) {
+      const ratios = ['4/5', '1/1', '4/3', '3/4', '16/10'];
+      const mapped: GalleryPhoto[] = cmsPhotos
+        .filter((p: any) => p.src && p.st !== 'Draft')
+        .map((p: any, idx: number) => ({
+          id: String(p.id),
+          album: (['Worship', 'Celebrations', 'Youth', 'Community'].includes(p.cat) ? p.cat : 'Worship') as any,
+          albumAm: p.cat,
+          caption: p.t || p.alt || 'Gallery Photo',
+          captionAm: p.t || p.alt || 'ማዕከለ ስዕል',
+          aspectRatio: ratios[idx % ratios.length],
+          src: resolveMediaUrl(p.src),
+        }));
+      if (mapped.length > 0) {
+        setPhotos(mapped);
+        return;
+      }
+    }
+
     fetchGalleryPhotos()
       .then((apiPhotos) => {
         if (apiPhotos && apiPhotos.length > 0) {
@@ -230,7 +254,7 @@ export default function GalleryPage() {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [galleryCms]);
 
   // Filtered photos
   const filteredPhotos = useMemo(() => {
@@ -305,13 +329,18 @@ export default function GalleryPage() {
                   {isAm ? 'የማህበረሰባችን አበይት ጊዜያት' : 'MOMENTS OF OUR COMMUNITY'}
                 </span>
                 <h1>
-                  <em>Gallery</em>
+                  <em>{getFieldVal(hSec, 'Title', 'Gallery', false)}</em>
                 </h1>
-                <span className="am sub">ማዕከለ ስዕል</span>
+                <span className="am sub">{getFieldVal(hSec, 'Title', 'ማዕከለ ስዕል', true)}</span>
                 <p className="l">
-                  {isAm
-                    ? 'ከቅዳሴ፣ ከአበይት በዓላት፣ ከአገልግሎትና ከማህበረሰብ ሕይወት የተሰነዱ ውብ ምስሎች።'
-                    : 'Photos from worship, celebrations, services and community life.'}
+                  {getFieldVal(
+                    hSec,
+                    'Intro',
+                    isAm
+                      ? 'ከቅዳሴ፣ ከአበይት በዓላት፣ ከአገልግሎትና ከማህበረሰብ ሕይወት የተሰነዱ ውብ ምስሎች።'
+                      : 'Photos from worship, celebrations, services and community life.',
+                    isAm
+                  )}
                 </p>
               </div>
 

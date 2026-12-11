@@ -16,4 +16,6 @@ export const updateAdminSchema = z.object({
   name: z.string().min(2).optional(),
   role: z.enum(['SUPER_ADMIN', 'ADMIN', 'EDITOR']).optional(),
   isActive: z.boolean().optional(),
+  canTakeAttendance: z.boolean().optional(),
+  assignedClasses: z.string().nullable().optional(),
 });

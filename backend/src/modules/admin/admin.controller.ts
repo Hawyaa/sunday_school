@@ -114,6 +114,8 @@ export async function listAdmins(req: Request, res: Response): Promise<void> {
         name: true,
         role: true,
         isActive: true,
+        canTakeAttendance: true,
+        assignedClasses: true,
         lastLoginAt: true,
         createdAt: true,
         updatedAt: true,
@@ -171,7 +173,7 @@ export async function createAdmin(req: Request, res: Response): Promise<void> {
 
 export async function updateAdmin(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
-  const { name, role, isActive } = req.body;
+  const { name, role, isActive, canTakeAttendance, assignedClasses } = req.body;
 
   const existing = await prisma.admin.findUnique({
     where: { id },
@@ -188,6 +190,8 @@ export async function updateAdmin(req: Request, res: Response): Promise<void> {
       ...(name !== undefined && { name: name.trim() }),
       ...(role !== undefined && { role }),
       ...(isActive !== undefined && { isActive }),
+      ...(canTakeAttendance !== undefined && { canTakeAttendance }),
+      ...(assignedClasses !== undefined && { assignedClasses }),
     },
     select: {
       id: true,
@@ -195,6 +199,8 @@ export async function updateAdmin(req: Request, res: Response): Promise<void> {
       name: true,
       role: true,
       isActive: true,
+      canTakeAttendance: true,
+      assignedClasses: true,
       updatedAt: true,
     },
   });

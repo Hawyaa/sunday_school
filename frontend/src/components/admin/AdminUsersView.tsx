@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   IconUsers,
   IconPlus,
@@ -7,6 +7,12 @@ import {
   IconCheck,
   IconSearch,
 } from './AdminIcons';
+import {
+  fetchAdminUsers,
+  createAdminUser,
+  deleteAdminUser,
+  type AdminUserRecord,
+} from '@/services/admin';
 
 interface AdminUser {
   id: string;
@@ -19,63 +25,8 @@ interface AdminUser {
 }
 
 export function AdminUsersView() {
-  const [users, setUsers] = useState<AdminUser[]>([
-    {
-      id: '1',
-      name: 'Abebe Kebede',
-      email: 'abebe.k@abunemedia.org',
-      role: 'Super Admin',
-      section: 'All Modules',
-      status: 'Active',
-      lastActive: 'Just now',
-    },
-    {
-      id: '2',
-      name: 'Tigist Mengistu',
-      email: 'tigist.m@abunemedia.org',
-      role: 'Section Admin',
-      section: 'Announcements',
-      status: 'Active',
-      lastActive: '2 hours ago',
-    },
-    {
-      id: '3',
-      name: 'Daniel Kassaye',
-      email: 'daniel.k@abunemedia.org',
-      role: 'Section Admin',
-      section: 'Events',
-      status: 'Active',
-      lastActive: '1 day ago',
-    },
-    {
-      id: '4',
-      name: 'Yonas Berhanu',
-      email: 'yonas.b@abunemedia.org',
-      role: 'Section Admin',
-      section: 'Mezmur',
-      status: 'Active',
-      lastActive: '3 hours ago',
-    },
-    {
-      id: '5',
-      name: 'Deacon Ermias',
-      email: 'ermias.d@abunemedia.org',
-      role: 'Section Admin',
-      section: 'Teachings',
-      status: 'Active',
-      lastActive: 'Yesterday',
-    },
-    {
-      id: '6',
-      name: 'Selam Wolde',
-      email: 'selam.w@abunemedia.org',
-      role: 'Section Admin',
-      section: 'Gallery',
-      status: 'Invited',
-      lastActive: 'Pending accept',
-    },
-  ]);
-
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
@@ -84,6 +35,32 @@ export function AdminUsersView() {
   const [formEmail, setFormEmail] = useState('');
   const [formRole, setFormRole] = useState<'Super Admin' | 'Section Admin' | 'Editor' | 'Auditor'>('Section Admin');
   const [formSection, setFormSection] = useState('Mezmur');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const loadUsers = useCallback(async () => {
+    try {
+      setLoading(true);
+      const res = await fetchAdminUsers();
+      const mapped: AdminUser[] = (res.users || []).map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: u.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Section Admin',
+        section: u.role === 'SUPER_ADMIN' ? 'All Modules' : 'General',
+        status: u.isActive ? 'Active' : 'Suspended',
+        lastActive: u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : 'Never',
+      }));
+      setUsers(mapped);
+    } catch (err: any) {
+      console.error('Failed to load admin users:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
 
   const filteredUsers = users.filter(
     (u) =>
@@ -98,6 +75,7 @@ export function AdminUsersView() {
     setFormEmail('');
     setFormRole('Section Admin');
     setFormSection('Mezmur');
+    setErrorMsg('');
     setShowModal(true);
   };
 
@@ -107,41 +85,39 @@ export function AdminUsersView() {
     setFormEmail(u.email);
     setFormRole(u.role);
     setFormSection(u.section);
+    setErrorMsg('');
     setShowModal(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to remove this administrator?')) {
-      setUsers((prev) => prev.filter((u) => u.id !== id));
+      try {
+        await deleteAdminUser(id);
+        setUsers((prev) => prev.filter((u) => u.id !== id));
+      } catch (err: any) {
+        alert(err?.response?.data?.message || 'Failed to remove administrator');
+      }
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName || !formEmail) return;
+    setErrorMsg('');
 
-    if (editingUserId) {
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === editingUserId
-            ? { ...u, name: formName, email: formEmail, role: formRole, section: formSection }
-            : u
-        )
-      );
-    } else {
-      const newUser: AdminUser = {
-        id: `user-${Date.now()}`,
-        name: formName,
-        email: formEmail,
-        role: formRole,
-        section: formSection,
-        status: 'Invited',
-        lastActive: 'Invited today',
-      };
-      setUsers((prev) => [...prev, newUser]);
+    try {
+      if (!editingUserId) {
+        await createAdminUser({
+          name: formName,
+          email: formEmail,
+          role: formRole === 'Super Admin' ? 'SUPER_ADMIN' : 'ADMIN',
+        });
+      }
+      setShowModal(false);
+      loadUsers();
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to save administrator');
     }
-
-    setShowModal(false);
   };
 
   return (

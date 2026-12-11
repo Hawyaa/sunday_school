@@ -197,7 +197,7 @@ export async function loginMember(req: Request, res: Response): Promise<void> {
  */
 export async function getAdminMembers(req: Request, res: Response): Promise<void> {
   const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
-  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 10));
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string, 10) || 10));
   const skip = (page - 1) * limit;
 
   const { division, registrationType, status, gender, search } = req.query;
@@ -228,7 +228,13 @@ export async function getAdminMembers(req: Request, res: Response): Promise<void
       { registrationNumber: { contains: term } },
       { phoneNumber: { contains: term } },
       { emergencyContactPhone: { contains: term } },
+      { emergencyContactName: { contains: term } },
       { confessionFather: { contains: term } },
+      { address: { contains: term } },
+      { preferredDepartment: { contains: term } },
+      { assignedClass: { contains: term } },
+      { motherName: { contains: term } },
+      { schoolOrOccupation: { contains: term } },
     ];
   }
 
@@ -530,6 +536,12 @@ export async function deleteMember(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  // Safely unlink attendance audit logs before removing member record
+  await prisma.attendanceAuditLog.updateMany({
+    where: { memberId: id },
+    data: { memberId: null },
+  });
+
   await prisma.memberRegistration.delete({ where: { id } });
 
   sendSuccess(res, null, 'Member record deleted successfully');
@@ -700,10 +712,72 @@ export async function getCurrentMemberNotices(req: Request, res: Response): Prom
         },
       ],
     },
+    include: {
+      createdBy: {
+        select: { id: true, name: true, role: true },
+      },
+    },
     orderBy: { createdAt: 'desc' },
   });
 
   sendSuccess(res, notices, 'Notices retrieved successfully');
+}
+
+/**
+ * Member Portal: Mark a notice as read
+ */
+export async function markMemberNoticeRead(req: Request, res: Response): Promise<void> {
+  const member = req.member;
+  if (!member) {
+    sendError(res, 'Authentication required', 401);
+    return;
+  }
+  const { id } = req.params;
+
+  const existing = await prisma.studentNotice.findUnique({ where: { id } });
+  if (!existing) {
+    sendError(res, 'Notice not found', 404);
+    return;
+  }
+
+  const updated = await prisma.studentNotice.update({
+    where: { id },
+    data: { isRead: true },
+  });
+
+  sendSuccess(res, updated, 'Notice marked as read');
+}
+
+/**
+ * Member Portal: Mark all visible notices as read
+ */
+export async function markAllMemberNoticesRead(req: Request, res: Response): Promise<void> {
+  const member = req.member;
+  if (!member) {
+    sendError(res, 'Authentication required', 401);
+    return;
+  }
+
+  await prisma.studentNotice.updateMany({
+    where: {
+      isRead: false,
+      OR: [
+        { targetMemberId: member.id },
+        { targetDivision: member.division as AgeDivision },
+        { targetClass: member.assignedClass },
+        {
+          AND: [
+            { targetMemberId: null },
+            { targetDivision: null },
+            { targetClass: null },
+          ],
+        },
+      ],
+    },
+    data: { isRead: true },
+  });
+
+  sendSuccess(res, null, 'All notices marked as read');
 }
 
 /**
@@ -768,12 +842,12 @@ export async function getCurrentMemberAttendance(req: Request, res: Response): P
   );
 }
 
-export async function getAdminNotices(req: Request, res: Response): Promise<void> {
+export async function getAdminNotices(_req: Request, res: Response): Promise<void> {
   const notices = await prisma.studentNotice.findMany({
     orderBy: { createdAt: 'desc' },
     include: {
       createdBy: {
-        select: { id: true, name: true, email: true },
+        select: { id: true, name: true, email: true, role: true },
       },
     },
   });
@@ -789,16 +863,26 @@ export async function createAdminNotice(req: Request, res: Response): Promise<vo
     return;
   }
 
+  const validDivision =
+    targetDivision === 'CHILDREN' || targetDivision === 'INTERMEDIATE' || targetDivision === 'YOUTH'
+      ? (targetDivision as AgeDivision)
+      : null;
+
   const notice = await prisma.studentNotice.create({
     data: {
-      title,
-      content,
-      category: category || 'Academic',
-      priority: priority || 'NORMAL',
-      targetDivision: targetDivision || null,
-      targetClass: targetClass || null,
+      title: String(title).trim(),
+      content: String(content).trim(),
+      category: category ? String(category).trim() : 'General',
+      priority: priority ? String(priority).trim() : 'NORMAL',
+      targetDivision: validDivision,
+      targetClass: targetClass ? String(targetClass).trim() : null,
       targetMemberId: targetMemberId || null,
       createdById: adminId || null,
+    },
+    include: {
+      createdBy: {
+        select: { id: true, name: true, email: true, role: true },
+      },
     },
   });
 

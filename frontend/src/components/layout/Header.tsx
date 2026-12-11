@@ -23,6 +23,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/store';
 import { SiteLogo } from '@/components/layout/SiteLogo';
 import { getSession, clearSession, logout, type Session } from '@/lib/auth';
+import { useCmsPage, useCmsSettings, getSection } from '@/lib/cmsStore';
 import './header.css';
 
 interface HeaderProps {
@@ -34,6 +35,18 @@ export function Header({ transparent = false }: HeaderProps) {
   const router = useRouter();
   const { locale, setLocale } = useAppStore();
   const isAm = locale === 'am';
+
+  const { page: sharedCms } = useCmsPage('shared');
+  const cmsSettings = useCmsSettings();
+  const hdSec = getSection(sharedCms, 'hd');
+  const brandAm = hdSec?.extra?.find((x) => x.l === 'Brand name (Amharic)')?.v || 'አቡነ ሚዲያ';
+  const brandTagline = hdSec?.extra?.find((x) => x.l === 'Brand tagline')?.v || 'ETHIOPIAN ORTHODOX';
+
+  useEffect(() => {
+    if (typeof document !== 'undefined' && cmsSettings.websiteName) {
+      document.title = `${brandAm} - ${cmsSettings.websiteName} | Sunday School Platform`;
+    }
+  }, [cmsSettings.websiteName, brandAm]);
 
   // Header scroll & menu states
   const [isScrolled, setIsScrolled] = useState(false);
@@ -57,10 +70,14 @@ export function Header({ transparent = false }: HeaderProps) {
 
   useEffect(() => {
     syncSession();
-    const handleStorage = () => syncSession();
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+    const handleSessionChange = () => syncSession();
+    window.addEventListener('abune_session_changed', handleSessionChange);
+    window.addEventListener('focus', handleSessionChange);
+    return () => {
+      window.removeEventListener('abune_session_changed', handleSessionChange);
+      window.removeEventListener('focus', handleSessionChange);
+    };
+  }, [pathname]);
 
   // Scroll detection
   useEffect(() => {
@@ -130,13 +147,13 @@ export function Header({ transparent = false }: HeaderProps) {
       <header ref={headerRef} className={`hdr ${isScrolled ? 'sc' : ''}`} id="hdr">
         <div className="w nv">
           {/* Brand Logo & Name */}
-          <Link href="/" className="brand" aria-label="Abune Media home">
+          <Link href="/" className="brand" aria-label={`${cmsSettings.websiteName || 'Abune Media'} home`}>
             <span className="lg">
               <SiteLogo size={42} />
             </span>
             <span>
-              <b className="am">አቡነ ሚዲያ</b>
-              <small>ETHIOPIAN ORTHODOX</small>
+              <b className="am">{brandAm}</b>
+              <small>{brandTagline}</small>
             </span>
           </Link>
 
@@ -329,8 +346,8 @@ export function Header({ transparent = false }: HeaderProps) {
                           </Link>
                         </>
                       )}
-                      <Link href="/admin" onClick={() => setUserMenuOpen(false)}>
-                        📝 Registrations (5)
+                      <Link href="/admin?view=reg" onClick={() => setUserMenuOpen(false)}>
+                        📝 Registrations
                       </Link>
                     </>
                   ) : !currentUser?.canTakeAttendance ? (

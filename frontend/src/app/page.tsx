@@ -33,6 +33,12 @@ import { UrgentBanner } from '@/components/layout/UrgentBanner';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { HeroSection } from '@/components/home/HeroSection';
+import {
+  useCmsPage,
+  getSection,
+  getFieldVal,
+  resolveMediaUrl,
+} from '@/lib/cmsStore';
 
 /* ═══════════════════════════════════════════════════════════════
    STATIC DATA
@@ -182,6 +188,15 @@ export default function HomePage() {
   const rootRef = useHomeReveal();
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
 
+  const { page: homeCms, isSectionVisible } = useCmsPage('home');
+  const nsSec = getSection(homeCms, 'ns');
+  const evSec = getSection(homeCms, 'ev');
+  const tcSec = getSection(homeCms, 'tc');
+  const glSec = getSection(homeCms, 'gl');
+  const nwSec = getSection(homeCms, 'nw');
+  const gvSec = getSection(homeCms, 'gv');
+  const ctaSec = getSection(homeCms, 'cta');
+
   const [eventsData, setEventsData] = useState(EVENTS);
   const [announcementsData, setAnnouncementsData] = useState<Announcement[]>([]);
   const [galleryData, setGalleryData] = useState(HOME_GALLERY);
@@ -279,39 +294,42 @@ export default function HomePage() {
         <HeroSection />
 
       {/* ── 2. Next Session (overlaps hero) ── */}
-      <div className="relative z-20" style={{ marginTop: '-64px' }}>
-        <div className="wrap">
-          <div className="nbox rv">
-            <div>
-              <small>{isAm ? 'ቀጣይ መርሐ ግብር' : 'Next session'}</small>
-              <h3>
-                {nextSessionData
-                  ? (isAm ? nextSessionData.titleAm : nextSessionData.title)
-                  : (isAm ? 'የሰንበት ት/ቤት ጉባኤ' : 'Sunday School Session')}
-              </h3>
-              <span style={{ color: 'var(--slate)', fontSize: 14 }}>
-                {nextSessionData
-                  ? (isAm ? nextSessionData.metaAm : nextSessionData.meta)
-                  : (isAm ? 'መስከረም 27 • 2:00 ሰዓት • ዋናው አዳራሽ' : 'Meskerem 27 • 8:00 AM • Main hall')}
-              </span>
+      {isSectionVisible('ns') && (
+        <div className="relative z-20" style={{ marginTop: '-64px' }}>
+          <div className="wrap">
+            <div className="nbox rv">
+              <div>
+                <small>{getFieldVal(nsSec, 'Small label', isAm ? 'ቀጣይ መርሐ ግብር' : 'Next session', isAm)}</small>
+                <h3>
+                  {nextSessionData
+                    ? (isAm ? nextSessionData.titleAm : nextSessionData.title)
+                    : getFieldVal(nsSec, 'Fallback title', isAm ? 'የሰንበት ት/ቤት ጉባኤ' : 'Sunday School Session', isAm)}
+                </h3>
+                <span style={{ color: 'var(--slate)', fontSize: 14 }}>
+                  {nextSessionData
+                    ? (isAm ? nextSessionData.metaAm : nextSessionData.meta)
+                    : getFieldVal(nsSec, 'Fallback schedule', isAm ? 'መስከረም 27 • 2:00 ሰዓት • ዋናው አዳራሽ' : 'Meskerem 27 • 8:00 AM • Main hall', isAm)}
+                </span>
+              </div>
+              <Link href={getFieldVal(nsSec, 'Button link', '/schedule', false)} className="pill pill-navy">
+                {getFieldVal(nsSec, 'Button label', isAm ? 'ዝርዝሩን ይመልከቱ' : 'Learn more', isAm)}
+              </Link>
             </div>
-            <Link href="/schedule" className="pill pill-navy">
-              {isAm ? 'ዝርዝሩን ይመልከቱ' : 'Learn more'}
-            </Link>
           </div>
         </div>
-      </div>
+      )}
 
       {/* ── 3. Upcoming Events (courses grid) ── */}
-      <section className="courses" id="events">
-        <div className="wrap">
-          <div className="head rv">
-            <div>
-              <div className="eyebrow">{isAm ? 'የቤተክርስቲያን መርሐ ግብር' : 'Church Calendar'}</div>
-              <h2>{isAm ? 'የሚመጡ መርሐ ግብሮች' : 'Upcoming events'}</h2>
+      {isSectionVisible('ev') && (
+        <section className="courses" id="events">
+          <div className="wrap">
+            <div className="head rv">
+              <div>
+                <div className="eyebrow">{getFieldVal(evSec, 'Eyebrow', isAm ? 'የቤተክርስቲያን መርሐ ግብር' : 'Church Calendar', isAm)}</div>
+                <h2>{getFieldVal(evSec, 'Heading', isAm ? 'የሚመጡ መርሐ ግብሮች' : 'Upcoming events', isAm)}</h2>
+              </div>
+              <span className="note">{getFieldVal(evSec, 'Right note', isAm ? 'በአምልኮ፣ በትምህርትና በሕብረት ያሳልፉ።' : 'Join us for worship, learning and fellowship.', isAm)}</span>
             </div>
-            <span className="note">{isAm ? 'በአምልኮ፣ በትምህርትና በሕብረት ያሳልፉ።' : 'Join us for worship, learning and fellowship.'}</span>
-          </div>
 
           <div className="grid">
             {eventsData.map((e, i) => (
@@ -337,13 +355,15 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 4. Teachings (split section) ── */}
+      {isSectionVisible('tc') && (
       <section className="split-sec" id="teach">
         <div className="wrap split">
           <div className="pic rl">
             <img
-              src="/images/teaching.jpg"
+              src={resolveMediaUrl(getFieldVal(tcSec, 'Section photo', '/images/teaching.jpg', false))}
               alt={isAm ? 'የሰንበት ት/ቤት ትምህርት' : 'Orthodox church domes at sunset'}
               onError={(e) => {
                 const target = e.currentTarget as HTMLImageElement;
@@ -352,54 +372,71 @@ export default function HomePage() {
                 }
               }}
             />
-            <div className="cap">{isAm ? 'ሃይማኖትን መማር፣ በሃይማኖት መኖር' : 'Learn the faith, live the faith'}</div>
+            <div className="cap">{getFieldVal(tcSec, 'Photo caption', isAm ? 'ሃይማኖትን መማር፣ በሃይማኖት መኖር' : 'Learn the faith, live the faith', isAm)}</div>
           </div>
           <div className="txt rr">
-            <div className="eyebrow">{isAm ? 'ትምህርተ ሃይማኖት' : 'Teachings'}</div>
+            <div className="eyebrow">{getFieldVal(tcSec, 'Eyebrow', isAm ? 'ትምህርተ ሃይማኖት' : 'Teachings', isAm)}</div>
             <h2>
-              {isAm ? (
-                <>እምነት<br />በተግባር</>
-              ) : (
-                <>Faith made<br />practical</>
-              )}
+              {getFieldVal(tcSec, 'Heading', isAm ? 'እምነት በተግባር' : 'Faith made practical', isAm)}
             </h2>
             <p>
-              {isAm
-                ? 'የሰንበት ትምህርት ቤት ትምህርቶችና መንፈሳዊ ጉባኤያት፣ እያንዳንዱ ምእመን በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ እምነቱ እንዲያድግ የተዘጋጀ።'
-                : 'Sunday school lessons and spiritual teachings, designed to help each person grow in the Ethiopian Orthodox faith.'}
+              {getFieldVal(
+                tcSec,
+                'Lead paragraph',
+                isAm
+                  ? 'የሰንበት ትምህርት ቤት ትምህርቶችና መንፈሳዊ ጉባኤያት፣ እያንዳንዱ ምእመን በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ እምነቱ እንዲያድግ የተዘጋጀ።'
+                  : 'Sunday school lessons and spiritual teachings, designed to help each person grow in the Ethiopian Orthodox faith.',
+                isAm
+              )}
             </p>
             <p>
-              {isAm
-                ? 'ከሕፃናት ትምህርተ ሃይማኖት እስከ አዋቂዎች የመጽሐፍ ቅዱስ ጥናት፣ እያንዳንዱ ትምህርት በቅዱሳት መጻሕፍት፣ በቅዱሳን አባቶች ትምህርትና በተዋሕዶ ቤተክርስቲያን ሕያው ትውፊት ላይ የተመሠረተ ነው። መምህራኖቻችን እያንዳንዱን ተማሪ በትዕግሥት ይመራሉ፣ በዚህም እምነት በቤት፣ በቤተክርስቲያንና በማኅበረሰብ ውስጥ የዕለት ተዕለት ሕይወት አካል ይሆናል።'
-                : "From children's catechism to adult Bible study, every lesson is rooted in Scripture, the teachings of the Church Fathers, and the living tradition of the Tewahedo Church. Our teachers guide each learner patiently, so faith becomes part of everyday life at home, at church and in the community."}
+              {getFieldVal(
+                tcSec,
+                'Body paragraph',
+                isAm
+                  ? 'ከሕፃናት ትምህርተ ሃይማኖት እስከ አዋቂዎች የመጽሐፍ ቅዱስ ጥናት፣ እያንዳንዱ ትምህርት በቅዱሳት መጻሕፍት፣ በቅዱሳን አባቶች ትምህርትና በተዋሕዶ ቤተክርስቲያን ሕያው ትውፊት ላይ የተመሠረተ ነው።'
+                  : "From children's catechism to adult Bible study, every lesson is rooted in Scripture, the teachings of the Church Fathers, and the living tradition of the Tewahedo Church. Our teachers guide each learner patiently, so faith becomes part of everyday life at home, at church and in the community.",
+                isAm
+              )}
             </p>
             <ul className="checks">
-              <li>{isAm ? 'ለሕፃናት፣ ለወጣቶችና ለአዋቂዎች የተዘጋጁ ትምህርቶች' : 'Lessons for children, youth and adults'}</li>
-              <li>{isAm ? 'በቅዱሳት መጻሕፍትና በአበው ትምህርት ላይ የተመሠረተ' : 'Rooted in Scripture and the Church Fathers'}</li>
-              <li>{isAm ? 'በሰንበት ትምህርት ቤት ልምድ ባላቸው መምህራን የሚመራ' : 'Led by experienced Sunday school teachers'}</li>
-              <li>{isAm ? 'በራስዎ ፍጥነት ለመማር ቪዲዮ፣ ኦዲዮ እና የጥናት ማስታወሻዎች' : 'Video, audio and study notes to learn at your own pace'}</li>
+              {(tcSec?.sub?.items || [
+                ['Lessons for children, youth and adults', 'ለሕፃናት፣ ለወጣቶችና ለአዋቂዎች የተዘጋጁ ትምህርቶች'],
+                ['Rooted in Scripture and the Church Fathers', 'በቅዱሳት መጻሕፍትና በአበው ትምህርት ላይ የተመሠረተ'],
+                ['Led by experienced Sunday school teachers', 'በሰንበት ትምህርት ቤት ልምድ ባላቸው መምህራን የሚመራ'],
+                ['Video, audio and study notes to learn at your own pace', 'በራስዎ ፍጥነት ለመማር ቪዲዮ፣ ኦዲዮ እና የጥናት ማስታወሻዎች'],
+              ]).map((row, idx) => (
+                <li key={idx}>{isAm ? (row[1] || row[0]) : row[0]}</li>
+              ))}
             </ul>
-            <Link className="btn" href="/teachings">
-              {isAm ? 'ትምህርቶችን ያስሱ' : 'Discover teachings'}
+            <Link className="btn" href={getFieldVal(tcSec, 'Button link', '/teachings', false)}>
+              {getFieldVal(tcSec, 'Button label', isAm ? 'ትምህርቶችን ያስሱ' : 'Discover teachings', isAm)}
             </Link>
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 5. Gallery (Editorial Mosaic Grid) ── */}
+      {isSectionVisible('gl') && (
       <section className="gallery" id="gallery">
         <div className="wrap">
           <div className="head rv">
             <div>
-              <h2>{isAm ? 'ማዕከለ ስዕል.' : 'Gallery.'}</h2>
+              <h2>{getFieldVal(glSec, 'Heading', isAm ? 'ማዕከለ ስዕል.' : 'Gallery.', isAm)}</h2>
               <p>
-                {isAm
-                  ? 'ከቤተክርስቲያናችን፣ ከሰንበት ትምህርት ቤታችን እና ከማህበረሰባችን የተመረጡ ቅዱሳት ጊዜያት።'
-                  : 'Sacred moments from our church, Sunday school and community, selected by our media team.'}
+                {getFieldVal(
+                  glSec,
+                  'Subtitle',
+                  isAm
+                    ? 'ከቤተክርስቲያናችን፣ ከሰንበት ትምህርት ቤታችን እና ከማህበረሰባችን የተመረጡ ቅዱሳት ጊዜያት።'
+                    : 'Sacred moments from our church, Sunday school and community, selected by our media team.',
+                  isAm
+                )}
               </p>
             </div>
             <Link className="all" href="/gallery">
-              {isAm ? 'ሁሉንም ፎቶዎች ይመልከቱ →' : 'View all photos →'}
+              {getFieldVal(glSec, 'Link label', isAm ? 'ሁሉንም ፎቶዎች ይመልከቱ →' : 'View all photos →', isAm)}
             </Link>
           </div>
 
@@ -432,13 +469,15 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 6. Announcements (News & Events layout) ── */}
+      {isSectionVisible('nw') && (
       <section className="news" id="announcements">
         <div className="wrap">
           <div className="top rv">
-            <div className="eyebrow">{isAm ? 'ዜናና መርሐ ግብሮች' : 'News & Events'}</div>
-            <h2>{isAm ? 'ወቅታዊ ማስታወቂያዎች' : 'Latest Announcements'}</h2>
+            <div className="eyebrow">{getFieldVal(nwSec, 'Eyebrow', isAm ? 'ዜናና መርሐ ግብሮች' : 'News & Events', isAm)}</div>
+            <h2>{getFieldVal(nwSec, 'Heading', isAm ? 'ወቅታዊ ማስታወቂያዎች' : 'Latest Announcements', isAm)}</h2>
             <span className="bar"></span>
           </div>
 
@@ -501,19 +540,21 @@ export default function HomePage() {
                 </Link>
               ))}
               <Link className="all" href="/announcements">
-                {isAm ? 'ሁሉንም ማስታወቂያዎች ይመልከቱ' : 'See all announcements'}
+                {getFieldVal(nwSec, 'See all label', isAm ? 'ሁሉንም ማስታወቂያዎች ይመልከቱ' : 'See all announcements', isAm)}
               </Link>
             </div>
           </div>
         </div>
       </section>
+      )}
 
       {/* ── 7. Tithes, Gifts & Offerings (Local Giving Marquee) ── */}
+      {isSectionVisible('gv') && (
       <section className="giving-sec" id="giving">
         <div className="wrap">
           <div className="head rv">
-            <span className="eyebrow">{isAm ? 'የአገር ውስጥ ስጦታዎችና ምጽዋት' : 'Local Giving & Donations'}</span>
-            <h2>{isAm ? 'ለአሥራት፣ ለስጦታና ለምጽዋት...' : 'For your tithes, gifts and offerings...'}</h2>
+            <span className="eyebrow">{getFieldVal(gvSec, 'Eyebrow', isAm ? 'የአገር ውስጥ ስጦታዎችና ምጽዋት' : 'Local Giving & Donations', isAm)}</span>
+            <h2>{getFieldVal(gvSec, 'Heading', isAm ? 'ለአሥራት፣ ለስጦታና ለምጽዋት...' : 'For your tithes, gifts and offerings...', isAm)}</h2>
             <p className="sub">
               {isAm
                 ? 'አሥራት፣ ስጦታና ምጽዋትዎን ከዚህ በታች በተዘረዘሩት የታመኑ የኢትዮጵያ ባንኮች የሒሳብ ቁጥሮች በኩል በቀጥታ ማስተላለፍ ይችላሉ።'
@@ -563,27 +604,35 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+      )}
 
       {/* ── 8. CTA (parchment gradient) ── */}
+      {isSectionVisible('cta') && (
       <section className="cta-sec" id="contact">
         <div className="wrap rv">
-          <span className="am-head">ጥበብ ለጉዞዎ</span>
-          <h2>Faith &bull; Culture &bull; Community</h2>
+          <span className="am-head">{getFieldVal(ctaSec, 'Amharic calligraphy', 'ጥበብ ለጉዞዎ', false)}</span>
+          <h2>{getFieldVal(ctaSec, 'Heading', 'Faith • Culture • Community', false)}</h2>
           <p>
-            {isAm
-              ? 'የቤተክርስቲያኗን ትምህርት፣ ሥርዓትና ቅርስ ለቀጣዩ ትውልድ ማስተላለፍ የሁላችንም ተልእኮ ነው።'
-              : 'Our mission is to share the teachings and heritage of the Church with every generation.'}
+            {getFieldVal(
+              ctaSec,
+              'Text',
+              isAm
+                ? 'የቤተክርስቲያኗን ትምህርት፣ ሥርዓትና ቅርስ ለቀጣዩ ትውልድ ማስተላለፍ የሁላችንም ተልእኮ ነው።'
+                : 'Our mission is to share the teachings and heritage of the Church with every generation.',
+              isAm
+            )}
           </p>
           <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' as const }}>
-            <Link href="/teachings" className="pill pill-navy">
-              {isAm ? 'ትምህርት ጀምር' : 'Start learning'}
+            <Link href={getFieldVal(ctaSec, 'Button 1 link', '/teachings', false)} className="pill pill-navy">
+              {getFieldVal(ctaSec, 'Button 1', isAm ? 'ትምህርት ጀምር' : 'Start learning', isAm)}
             </Link>
-            <Link href="/contact" className="pill pill-outline">
-              {isAm ? 'ያግኙን' : 'Contact us'}
+            <Link href={getFieldVal(ctaSec, 'Button 2 link', '/contact', false)} className="pill pill-outline">
+              {getFieldVal(ctaSec, 'Button 2', isAm ? 'ያግኙን' : 'Contact us', isAm)}
             </Link>
           </div>
         </div>
       </section>
+      )}
       </main>
 
       {/* ── 8. Footer (existing, full variant) ── */}

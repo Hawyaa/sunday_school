@@ -17,6 +17,35 @@ import {
   deleteContactMessage,
   type ContactMessageRecord,
 } from '@/services/contact';
+import {
+  fetchDashboardStats,
+  fetchAdminUsers,
+  createAdminUser,
+  updateAdminUser,
+  deleteAdminUser,
+  fetchMembersStats,
+  type DashboardStats,
+  type AdminUserRecord,
+  type MemberStats,
+} from '@/services/admin';
+import {
+  DEFAULT_CMS_SETTINGS,
+  DEFAULT_CMS_ROLES,
+  fetchCmsSettings,
+  saveCmsSettings,
+  fetchCmsRoles,
+  createCmsRole,
+  updateCmsRole,
+  deleteCmsRole,
+  fetchCmsAuditLogs,
+  uploadCmsFile,
+  resolveMediaUrl,
+  type CmsSettings,
+  type CmsRole,
+  type CmsAuditEntry,
+} from '@/lib/cmsStore';
+import { notifyLogoChanged } from '@/lib/useSiteLogo';
+import { formatEthiopianDate } from '@/lib/ethiopianDate';
 import '@/app/admin/admin.css';
 
 export type ViewKey =
@@ -61,15 +90,16 @@ export const NAV_STRUCTURE: NavEntry[] = [
   { id: 'pov', icon: '🛡️', label: 'Platform overview', viewKey: 'pov', superOnly: true, href: '/admin?view=pov' },
 
   { type: 'G', title: 'Members' },
-  { id: 'reg', icon: '📝', label: 'Registrations', badge: '5', viewKey: 'reg', href: '/admin?view=reg' },
+  { id: 'reg', icon: '📝', label: 'Registrations', viewKey: 'reg', href: '/admin?view=reg' },
   { id: 'mem', icon: '👥', label: 'Students & members', viewKey: 'mem', href: '/admin?view=mem' },
   { id: 'att', icon: '📋', label: 'Attendance & roll call', viewKey: 'att', href: '/admin?view=att' },
   { id: 'dep', icon: '🏛️', label: 'Departments & classes', badge: 'SOON', viewKey: 'dep', href: '/admin?view=dep' },
   { id: 'imp', icon: '📥', label: 'Import / Export', viewKey: 'imp', href: '/admin?view=imp' },
 
   { type: 'G', title: 'Website' },
-  { id: 'page-home', icon: '🏠', label: 'Home', badge: '🔒', slug: 'home', href: '/admin/pages/home' },
+  { id: 'page-home', icon: '🏠', label: 'Home', slug: 'home', href: '/admin/pages/home' },
   { id: 'page-about', icon: 'ℹ️', label: 'About', slug: 'about', href: '/admin/pages/about' },
+  { id: 'page-abune-diskoros', icon: '✝️', label: 'Abune Diskoros Story', slug: 'abune-diskoros', href: '/admin/pages/abune-diskoros' },
   { id: 'page-events', icon: '📅', label: 'Events', slug: 'events', href: '/admin/pages/events' },
   { id: 'page-announcements', icon: '📣', label: 'Announcements', slug: 'announcements', href: '/admin/pages/announcements' },
   { id: 'page-reports', icon: '📑', label: 'Reports', slug: 'reports', href: '/admin/pages/reports' },
@@ -77,7 +107,7 @@ export const NAV_STRUCTURE: NavEntry[] = [
   { id: 'page-teachings', icon: '📖', label: 'Teachings', slug: 'teachings', href: '/admin/pages/teachings' },
   { id: 'page-gallery', icon: '🖼️', label: 'Gallery', slug: 'gallery', href: '/admin/pages/gallery' },
   { id: 'page-contact', icon: '📞', label: 'Contact', slug: 'contact', href: '/admin/pages/contact' },
-  { id: 'msg', icon: '✉️', label: 'Contact messages', badge: '3', viewKey: 'msg', href: '/admin?view=msg' },
+  { id: 'msg', icon: '✉️', label: 'Contact messages', viewKey: 'msg', href: '/admin?view=msg' },
   { id: 'page-shared', icon: '🌐', label: 'Header, footer & top bar', slug: 'shared', superOnly: true, href: '/admin/pages/shared' },
 
   { type: 'G', title: 'Portal' },
@@ -131,11 +161,12 @@ interface RegMember {
   youthCovenantAccepted?: boolean;
   status: RegStatus;
   adminNotes?: string;
+  dateOfBirth?: string | null;
   createdAt: string;
 }
 
-function RegistrationsPanel() {
-  const [tab, setTab] = useState<RegStatus>('PENDING');
+function RegistrationsPanel({ defaultTab = 'PENDING', onMemberDeleted }: { defaultTab?: RegStatus; onMemberDeleted?: () => void }) {
+  const [tab, setTab] = useState<RegStatus>(defaultTab);
   const [members, setMembers] = useState<RegMember[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -145,6 +176,7 @@ function RegistrationsPanel() {
   const [actionMsg, setActionMsg] = useState('');
   const [rejectNotes, setRejectNotes] = useState('');
   const [showRejectBox, setShowRejectBox] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<RegMember | null>(null);
   const [counts, setCounts] = useState<Record<RegStatus, number>>({ PENDING: 0, APPROVED: 0, REJECTED: 0 });
   const searchRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
@@ -154,7 +186,7 @@ function RegistrationsPanel() {
     setError('');
     try {
       const session = getSession();
-      const params = new URLSearchParams({ status, limit: '50' });
+      const params = new URLSearchParams({ status, limit: '200' });
       if (q.trim()) params.set('search', q.trim());
       const r = await fetch(`${API}/api/admin/members?${params}`, {
         headers: { Authorization: `Bearer ${session?.accessToken ?? ''}` },
@@ -184,11 +216,40 @@ function RegistrationsPanel() {
     } catch { /* ignore */ }
   }, []);
 
+  // Re-fetch when tab changes or debounced search changes
   useEffect(() => {
-    fetchMembers(tab, search);
     fetchCounts();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  }, [fetchCounts]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      fetchMembers(tab, search);
+    }, search ? 200 : 0);
+    return () => window.clearTimeout(timer);
+  }, [tab, search, fetchMembers]);
+
+  // Also apply instant client-side filter so typing feels instantaneous and exact
+  const visibleMembers = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return members;
+    return members.filter((m) =>
+      [
+        m.fullName,
+        m.christianName,
+        m.registrationNumber,
+        m.phoneNumber,
+        m.emergencyContactPhone,
+        m.emergencyContactName,
+        m.division,
+        m.address,
+        m.preferredDepartment,
+        m.confessionFather,
+        m.motherName,
+      ]
+        .filter(Boolean)
+        .some((val) => String(val).toLowerCase().includes(q))
+    );
+  }, [members, search]);
 
   async function handleApprove(member: RegMember) {
     setActionLoading(true);
@@ -234,6 +295,30 @@ function RegistrationsPanel() {
       await fetchCounts();
     } catch (e: unknown) {
       setActionMsg('✗ ' + (e instanceof Error ? e.message : 'Error'));
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleDeleteMember(member: RegMember) {
+    setActionLoading(true);
+    setActionMsg('');
+    try {
+      const session = getSession();
+      const r = await fetch(`${API}/api/admin/members/${member.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session?.accessToken ?? ''}` },
+      });
+      const json = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(json?.message || 'Delete failed');
+      setActionMsg(`✓ Deleted member record for ${member.fullName}.`);
+      setConfirmDelete(null);
+      if (selected?.id === member.id) setSelected(null);
+      await fetchMembers(tab, search);
+      await fetchCounts();
+      onMemberDeleted?.();
+    } catch (e: unknown) {
+      setActionMsg('✗ ' + (e instanceof Error ? e.message : 'Delete failed'));
     } finally {
       setActionLoading(false);
     }
@@ -307,12 +392,12 @@ function RegistrationsPanel() {
           {loading && (
             <p style={{ color: 'var(--slate)', padding: '12px 0', textAlign: 'center' }}>Loading…</p>
           )}
-          {!loading && members.length === 0 && (
+          {!loading && visibleMembers.length === 0 && (
             <p style={{ color: 'var(--slate)', padding: '12px 0', textAlign: 'center' }}>
-              No {tab.toLowerCase()} registrations found.
+              No {tab.toLowerCase()} registrations found{search.trim() ? ` matching "${search.trim()}"` : ''}.
             </p>
           )}
-          {members.map((m, i) => (
+          {visibleMembers.map((m) => (
             <div
               key={m.id}
               className="row"
@@ -328,15 +413,29 @@ function RegistrationsPanel() {
                 <small>
                   {m.christianName && <> · {m.christianName}</>}
                   {m.division && <> · {m.division}</>}
-                  {m.createdAt && <> · {new Date(m.createdAt).toLocaleDateString()}</>}
+                  {m.registrationNumber && <> · {m.registrationNumber}</>}
                 </small>
               </div>
-              <span className={
-                m.status === 'APPROVED' ? 'tag pub' :
-                m.status === 'REJECTED' ? 'tag dr' : 'tag un'
-              }>
-                {m.status === 'APPROVED' ? 'Approved' : m.status === 'REJECTED' ? 'Rejected' : 'Pending'}
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span className={
+                  m.status === 'APPROVED' ? 'tag pub' :
+                  m.status === 'REJECTED' ? 'tag dr' : 'tag un'
+                }>
+                  {m.status === 'APPROVED' ? 'Approved' : m.status === 'REJECTED' ? 'Rejected' : 'Pending'}
+                </span>
+                <button
+                  type="button"
+                  className="btn o s"
+                  style={{ color: 'var(--red)', padding: '3px 8px', fontSize: 11 }}
+                  title={`Delete ${m.fullName}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setConfirmDelete(m);
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
             </div>
           ))}
           {!loading && total > members.length && (
@@ -364,6 +463,7 @@ function RegistrationsPanel() {
                 ['Type', selected.registrationType],
                 ['Gender', selected.gender],
                 ['Age', selected.age],
+                ['Birth date (E.C.)', selected.dateOfBirth ? formatEthiopianDate(selected.dateOfBirth) : undefined],
                 ['Phone', selected.phoneNumber],
                 ['Mother', selected.motherName],
                 ['Address', selected.address],
@@ -442,9 +542,54 @@ function RegistrationsPanel() {
                 This registration has already been <b>{selected.status.toLowerCase()}</b>.
               </div>
             )}
+
+            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <small style={{ color: 'var(--slate)' }}>
+                Permanent removal deletes this member &amp; their portal login.
+              </small>
+              <button
+                type="button"
+                className="btn r s"
+                disabled={actionLoading}
+                onClick={() => setConfirmDelete(selected)}
+              >
+                Delete member
+              </button>
+            </div>
           </div>
         )}
       </div>
+
+      {/* Delete Member Confirmation Modal */}
+      {confirmDelete && (
+        <div className="modal on" role="dialog" aria-modal="true" onClick={() => !actionLoading && setConfirmDelete(null)}>
+          <div className="card" style={{ maxWidth: 440, width: '100%' }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ color: 'var(--red)' }}>Delete Student / Member?</h3>
+            <p style={{ color: 'var(--slate)', marginTop: 8, fontSize: 13.5, lineHeight: 1.55 }}>
+              Are you sure you want to permanently delete <b>{confirmDelete.fullName}</b>{' '}
+              {confirmDelete.registrationNumber ? `(${confirmDelete.registrationNumber})` : ''}? This removes their registration, attendance records, and student portal access.
+            </p>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
+              <button
+                type="button"
+                className="btn o"
+                disabled={actionLoading}
+                onClick={() => setConfirmDelete(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn r"
+                disabled={actionLoading}
+                onClick={() => handleDeleteMember(confirmDelete)}
+              >
+                {actionLoading ? 'Deleting…' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -456,8 +601,8 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const searchParams = useSearchParams();
 
   // Authentication & session state
-  const [userName, setUserName] = useState<string>('Hawi');
-  const [userEmail, setUserEmail] = useState<string>('hawi@abunemedia.org');
+  const [userName, setUserName] = useState<string>('Administrator');
+  const [userEmail, setUserEmail] = useState<string>('admin@abunemedia.org');
   const [isSuper, setIsSuper] = useState<boolean>(false);
   const [activeView, setActiveView] = useState<ViewKey>('ov');
   const [collapsed, setCollapsed] = useState<boolean>(false);
@@ -470,20 +615,146 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const [modalPrompt, setModalPrompt] = useState<string>('');
   const [modalAction, setModalAction] = useState<(() => void) | null>(null);
 
-  // Attendance Permissions & Authorizations State
-  const [attendanceStaff, setAttendanceStaff] = useState([
-    { id: '1', name: 'Kidist Mengistu', role: 'Teacher', email: 'kidist@abunemedia.org', authorized: true, assignedClasses: 'Grade 3, Grade 7', group: 'Sunday School' },
-    { id: '2', name: 'Tsion Kebede', role: 'Teacher', email: 'tsion@abunemedia.org', authorized: true, assignedClasses: 'Mezmur A', group: 'Choir' },
-    { id: '3', name: 'Abel Tsegaye', role: 'Teacher', email: 'abel@abunemedia.org', authorized: false, assignedClasses: 'Not assigned', group: 'Sunday School' },
-    { id: '4', name: 'Selam K.', role: 'Admin', email: 'selam@abunemedia.org', authorized: true, assignedClasses: 'All Sunday School', group: 'Sunday School' },
-    { id: '5', name: 'Yohannes Bekele', role: 'Teacher', email: 'yohannes@abunemedia.org', authorized: false, assignedClasses: 'Not assigned', group: 'Sunday School' },
-  ]);
+  // Live Database Statistics & Real Administrators
+  const [stats, setStats] = useState<DashboardStats>({
+    announcementsCount: 0,
+    eventsCount: 0,
+    reportsCount: 0,
+    mezmurCount: 0,
+    teachingsCount: 0,
+    schedulesCount: 0,
+  });
+  const [memberStats, setMemberStats] = useState<MemberStats>({
+    total: 0,
+    approved: 0,
+    pending: 0,
+    rejected: 0,
+    divisions: { children: 0, intermediate: 0, youth: 0 },
+    types: { shortTerm: 0, longTerm: 0 },
+    genders: { male: 0, female: 0 },
+  });
+  const [adminUsers, setAdminUsers] = useState<AdminUserRecord[]>([]);
+  const [loadingAdmins, setLoadingAdmins] = useState<boolean>(false);
+  const [showAddAdminModal, setShowAddAdminModal] = useState<boolean>(false);
+  const [newAdminName, setNewAdminName] = useState<string>('');
+  const [newAdminEmail, setNewAdminEmail] = useState<string>('');
+  const [newAdminPassword, setNewAdminPassword] = useState<string>('');
+  const [newAdminRole, setNewAdminRole] = useState<string>('ADMIN');
+  const [adminError, setAdminError] = useState<string>('');
+  const [adminSaving, setAdminSaving] = useState<boolean>(false);
+
+  // Attendance Permissions & Authorizations State (populated from database staff)
+  const [attendanceStaff, setAttendanceStaff] = useState<Array<{
+    id: string;
+    name: string;
+    role: string;
+    email: string;
+    authorized: boolean;
+    assignedClasses: string;
+    group: string;
+  }>>([]);
 
   // Contact Messages State
   const [contactMessages, setContactMessages] = useState<ContactMessageRecord[]>([]);
   const [messagesFilter, setMessagesFilter] = useState<'all' | 'unread' | 'read'>('all');
   const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
   const [loadingMessages, setLoadingMessages] = useState<boolean>(false);
+
+  // Roles & Permissions State (persisted via CMS backend)
+  const ROLE_PERM_LABELS = ['View', 'Create', 'Edit', 'Delete', 'Publish', 'Members', 'Content', 'Media', 'Pages', 'Messages', 'Users'];
+  const [rolesList, setRolesList] = useState<CmsRole[]>(DEFAULT_CMS_ROLES);
+  const [showNewRoleModal, setShowNewRoleModal] = useState<boolean>(false);
+  const [newRoleName, setNewRoleName] = useState<string>('');
+  const [newRoleDesc, setNewRoleDesc] = useState<string>('');
+  const [newRolePerms, setNewRolePerms] = useState<number[]>([1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0]);
+  const [roleError, setRoleError] = useState<string>('');
+  const [roleSaving, setRoleSaving] = useState<boolean>(false);
+
+  // Platform Settings State
+  const [platformSettings, setPlatformSettings] = useState<CmsSettings>(DEFAULT_CMS_SETTINGS);
+  const [settingsSaving, setSettingsSaving] = useState<boolean>(false);
+  const [settingsMsg, setSettingsMsg] = useState<string>('');
+  const [uploadingBrandAsset, setUploadingBrandAsset] = useState<'logo' | 'favicon' | null>(null);
+
+  // Audit Log State
+  const [auditLogs, setAuditLogs] = useState<CmsAuditEntry[]>([]);
+  const [auditFilter, setAuditFilter] = useState<string>('All');
+
+  // Real Member Notices State (Portal -> Member notices)
+  const [adminNotices, setAdminNotices] = useState<Array<{
+    id: string;
+    title: string;
+    content: string;
+    category: string;
+    priority: string;
+    targetDivision?: string | null;
+    targetClass?: string | null;
+    createdAt: string;
+    createdBy?: { name: string; email?: string; role?: string } | null;
+  }>>([]);
+  const [loadingNotices, setLoadingNotices] = useState<boolean>(false);
+  const [noticeTitle, setNoticeTitle] = useState<string>('');
+  const [noticeContent, setNoticeContent] = useState<string>('');
+  const [noticeCategory, setNoticeCategory] = useState<string>('General');
+  const [noticePriority, setNoticePriority] = useState<string>('NORMAL');
+  const [noticeDivision, setNoticeDivision] = useState<string>('ALL');
+  const [noticeClass, setNoticeClass] = useState<string>('');
+  const [noticeSaving, setNoticeSaving] = useState<boolean>(false);
+  const [noticeMsg, setNoticeMsg] = useState<string>('');
+
+  // Global Top Search State
+  const [globalSearchOpen, setGlobalSearchOpen] = useState<boolean>(false);
+  const [globalMemberHits, setGlobalMemberHits] = useState<RegMember[]>([]);
+  const globalSearchWrapRef = useRef<HTMLDivElement>(null);
+
+  // My Account Password Change State
+  const [curPw, setCurPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwMsg, setPwMsg] = useState('');
+
+  const loadAdminData = useCallback(async () => {
+    const session = getSession();
+    if (!session || session.role !== 'admin' || !session.accessToken) return;
+
+    try {
+      const [dashStats, memStats] = await Promise.all([
+        fetchDashboardStats().catch(() => null),
+        fetchMembersStats().catch(() => null),
+      ]);
+      if (dashStats) setStats(dashStats);
+      if (memStats) setMemberStats(memStats);
+    } catch {
+      // Graceful fallback
+    }
+
+    try {
+      setLoadingAdmins(true);
+      const adminsRes = await fetchAdminUsers();
+      if (adminsRes && adminsRes.users) {
+        setAdminUsers(adminsRes.users);
+        const realStaff = adminsRes.users.map((a: any) => ({
+          id: a.id,
+          name: a.name,
+          role: a.role === 'SUPER_ADMIN' ? 'Super Admin' : a.role === 'ADMIN' ? 'Admin' : 'Teacher',
+          email: a.email,
+          authorized: typeof a.canTakeAttendance === 'boolean' ? a.canTakeAttendance : a.isActive,
+          assignedClasses: a.assignedClasses || (a.role === 'SUPER_ADMIN' ? 'All Divisions & Classes' : a.role === 'ADMIN' ? 'Sunday School & Choir' : 'Grade 3, Grade 7'),
+          group: a.role === 'EDITOR' ? 'Sunday School' : 'Administration',
+        }));
+        setAttendanceStaff(realStaff);
+      }
+    } catch {
+      // Graceful fallback
+    } finally {
+      setLoadingAdmins(false);
+    }
+
+    // Load CMS roles, platform settings, and audit logs
+    fetchCmsRoles().then(setRolesList).catch(() => {});
+    fetchCmsSettings().then(setPlatformSettings).catch(() => {});
+    fetchCmsAuditLogs().then(setAuditLogs).catch(() => {});
+  }, []);
 
   const loadContactMessages = useCallback(async () => {
     const session = getSession();
@@ -504,12 +775,88 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
     }
   }, [messagesFilter]);
 
+  const loadAdminNotices = useCallback(async () => {
+    const session = getSession();
+    if (!session || session.role !== 'admin' || !session.accessToken) return;
+    setLoadingNotices(true);
+    try {
+      const r = await fetch(`${API}/api/admin/notices`, {
+        headers: { Authorization: `Bearer ${session.accessToken}` },
+      });
+      const json = await r.json().catch(() => ({}));
+      if (r.ok && Array.isArray(json.data)) {
+        setAdminNotices(json.data);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingNotices(false);
+    }
+  }, []);
+
+  const handlePublishNotice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!noticeTitle.trim() || !noticeContent.trim()) {
+      setNoticeMsg('✗ Please enter both a title and a message.');
+      return;
+    }
+    setNoticeSaving(true);
+    setNoticeMsg('');
+    try {
+      const session = getSession();
+      const r = await fetch(`${API}/api/admin/notices`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.accessToken ?? ''}`,
+        },
+        body: JSON.stringify({
+          title: noticeTitle.trim(),
+          content: noticeContent.trim(),
+          category: noticeCategory,
+          priority: noticePriority,
+          targetDivision: noticeDivision === 'ALL' ? null : noticeDivision,
+          targetClass: noticeClass.trim() || null,
+        }),
+      });
+      const json = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(json?.message || 'Failed to send notice');
+      setNoticeTitle('');
+      setNoticeContent('');
+      setNoticeClass('');
+      setNoticeDivision('ALL');
+      setNoticeMsg('✓ Notice sent to matching student portals!');
+      await loadAdminNotices();
+    } catch (err: any) {
+      setNoticeMsg('✗ ' + (err?.message || 'Failed to publish notice'));
+    } finally {
+      setNoticeSaving(false);
+    }
+  };
+
+  const handleDeleteNotice = (id: string, title: string) => {
+    ask('Delete Member Notice', `Remove "${title}" from student portals?`, async () => {
+      const session = getSession();
+      await fetch(`${API}/api/admin/notices/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session?.accessToken ?? ''}`, },
+      }).catch(() => {});
+      setAdminNotices((prev) => prev.filter((n) => n.id !== id));
+    });
+  };
+
   useEffect(() => {
     const session = getSession();
-    if (session && session.role === 'admin' && session.accessToken && (activeView === 'msg' || activeView === 'ov')) {
-      loadContactMessages();
+    if (session && session.role === 'admin' && session.accessToken) {
+      loadAdminData();
+      if (activeView === 'msg' || activeView === 'ov') {
+        loadContactMessages();
+      }
+      if (activeView === 'not') {
+        loadAdminNotices();
+      }
     }
-  }, [activeView, loadContactMessages]);
+  }, [activeView, loadAdminData, loadContactMessages, loadAdminNotices]);
 
   const toggleAttendancePermission = (id: string) => {
     const target = attendanceStaff.find((s) => s.id === id);
@@ -520,12 +867,165 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
       nextAuth
         ? `Authorize ${target.name} (${target.role}) to take student attendance? They will immediately receive access to the roll-call workspace.`
         : `Revoke attendance taking permission from ${target.name}? They will immediately lose access to the Attendance Workspace.`,
-      () => {
+      async () => {
         setAttendanceStaff((current) =>
           current.map((item) => (item.id === id ? { ...item, authorized: nextAuth } : item))
         );
+        try {
+          await updateAdminUser(id, { canTakeAttendance: nextAuth } as any);
+        } catch {
+          // ignore if backend doesn't allow or offline
+        }
       }
     );
+  };
+
+  // Global top search: live query members + close on outside click
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setGlobalMemberHits([]);
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      try {
+        const session = getSession();
+        if (!session?.accessToken) return;
+        const r = await fetch(`${API}/api/admin/members?search=${encodeURIComponent(q)}&limit=8`, {
+          headers: { Authorization: `Bearer ${session.accessToken}` },
+        });
+        const json = await r.json().catch(() => ({}));
+        if (r.ok && Array.isArray(json.data)) {
+          setGlobalMemberHits(json.data);
+        }
+      } catch {
+        // ignore
+      }
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (globalSearchWrapRef.current && !globalSearchWrapRef.current.contains(e.target as Node)) {
+        setGlobalSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const handleCreateCustomRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newRoleName.trim();
+    if (!trimmed) {
+      setRoleError('Please enter a role name.');
+      return;
+    }
+    setRoleSaving(true);
+    setRoleError('');
+    try {
+      const created = await createCmsRole({
+        name: trimmed,
+        description: newRoleDesc.trim(),
+        perms: newRolePerms,
+      });
+      setRolesList((prev) => [...prev.filter((r) => r.id !== created.id), created]);
+      setShowNewRoleModal(false);
+      setNewRoleName('');
+      setNewRoleDesc('');
+      setNewRolePerms([1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0]);
+    } catch (err: any) {
+      setRoleError(err?.message || 'Failed to add role');
+    } finally {
+      setRoleSaving(false);
+    }
+  };
+
+  const handleToggleRolePerm = async (role: CmsRole, pIdx: number) => {
+    if (role.locked) return;
+    const nextPerms = role.perms.map((v, i) => (i === pIdx ? (v ? 0 : 1) : v));
+    setRolesList((prev) => prev.map((r) => (r.id === role.id ? { ...r, perms: nextPerms } : r)));
+    await updateCmsRole(role.id, { perms: nextPerms });
+  };
+
+  const handleDeleteCustomRole = (role: CmsRole) => {
+    if (role.locked) return;
+    ask('Delete Role', `Delete the role "${role.name}"?`, async () => {
+      await deleteCmsRole(role.id);
+      setRolesList((prev) => prev.filter((r) => r.id !== role.id));
+    });
+  };
+
+  const handleSavePlatformSettings = async () => {
+    setSettingsSaving(true);
+    setSettingsMsg('');
+    try {
+      await saveCmsSettings(platformSettings);
+      notifyLogoChanged();
+      setSettingsMsg('✓ Platform settings saved and applied to the public website.');
+    } catch (err: any) {
+      setSettingsMsg('✗ ' + (err?.message || 'Failed to save settings'));
+    } finally {
+      setSettingsSaving(false);
+    }
+  };
+
+  const handleUploadBrandAsset = async (kind: 'logo' | 'favicon', file: File | null) => {
+    if (!file) return;
+    setUploadingBrandAsset(kind);
+    setSettingsMsg('');
+    try {
+      const up = await uploadCmsFile(file);
+      const updated = {
+        ...platformSettings,
+        ...(kind === 'logo' ? { logoUrl: up.url } : { faviconUrl: up.url }),
+      };
+      setPlatformSettings(updated);
+      await saveCmsSettings(updated);
+      notifyLogoChanged();
+      setSettingsMsg(`✓ ${kind === 'logo' ? 'Logo' : 'Favicon'} uploaded and live on the public site!`);
+    } catch (err: any) {
+      setSettingsMsg('✗ ' + (err?.message || 'Upload failed'));
+    } finally {
+      setUploadingBrandAsset(null);
+    }
+  };
+
+  const handleCreateAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAdminName.trim() || !newAdminEmail.trim()) return;
+    setAdminSaving(true);
+    setAdminError('');
+    try {
+      await createAdminUser({
+        name: newAdminName.trim(),
+        email: newAdminEmail.trim(),
+        password: newAdminPassword.trim() || undefined,
+        role: newAdminRole,
+      });
+      setShowAddAdminModal(false);
+      setNewAdminName('');
+      setNewAdminEmail('');
+      setNewAdminPassword('');
+      setNewAdminRole('ADMIN');
+      loadAdminData();
+    } catch (err: any) {
+      setAdminError(err?.response?.data?.message || err?.message || 'Failed to create administrator');
+    } finally {
+      setAdminSaving(false);
+    }
+  };
+
+  const handleDeleteAdmin = (id: string, name: string) => {
+    ask('Delete Administrator', `Are you sure you want to remove administrator "${name}"? This action cannot be undone.`, async () => {
+      try {
+        await deleteAdminUser(id);
+        setAdminUsers((prev) => prev.filter((a) => a.id !== id));
+      } catch (err: any) {
+        alert(err?.response?.data?.message || 'Failed to delete administrator');
+      }
+    });
   };
 
   // Initialize session from login
@@ -655,6 +1155,8 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
             const displayBadge =
               navItem.id === 'msg'
                 ? unreadMessagesCount > 0 ? String(unreadMessagesCount) : undefined
+                : navItem.id === 'reg'
+                ? memberStats.pending > 0 ? String(memberStats.pending) : undefined
                 : navItem.id === 'page-reports' && !isSuper
                 ? 'view'
                 : navItem.badge;
@@ -739,14 +1241,203 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
             {collapsed ? '⇥' : '⇤'}
           </button>
 
-          {/* Quick search input */}
-          <input
-            className="search"
-            placeholder="Search anything…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search across portal"
-          />
+          {/* Quick search input with live results dropdown */}
+          <div ref={globalSearchWrapRef} style={{ position: 'relative', flex: 1, maxWidth: 340 }}>
+            <input
+              className="search"
+              style={{ width: '100%', maxWidth: '100%' }}
+              placeholder="Search anything… (pages, members, settings)"
+              value={searchQuery}
+              onFocus={() => setGlobalSearchOpen(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setGlobalSearchOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setGlobalSearchOpen(false);
+              }}
+              aria-label="Search across portal"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setGlobalMemberHits([]);
+                }}
+                style={{
+                  position: 'absolute',
+                  right: 8,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  border: 0,
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  color: 'var(--slate)',
+                  fontSize: 13,
+                }}
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            )}
+
+            {globalSearchOpen && searchQuery.trim().length > 0 && (() => {
+              const q = searchQuery.trim().toLowerCase();
+              const navMatches = NAV_STRUCTURE.filter(
+                (item): item is NavItem =>
+                  !('type' in item) &&
+                  (!item.superOnly || isSuper) &&
+                  (item.label.toLowerCase().includes(q) || (item.slug || '').toLowerCase().includes(q))
+              );
+              const extraTargets = [
+                { label: 'Hero background (Video / Slideshow)', href: '/admin/pages/home', icon: '🎬' },
+                { label: 'The Legacy of Abune Diskoros (About)', href: '/admin/pages/about', icon: '🖼️' },
+                { label: 'Abune Diskoros Story (Biography, Photos & Videos)', href: '/admin/pages/abune-diskoros', icon: '✝️' },
+                { label: 'Branding & Logo Settings', view: 'set' as ViewKey, icon: '⚙️', superOnly: true },
+                { label: 'Add New Role / Permissions', view: 'rol' as ViewKey, icon: '🔑', superOnly: true },
+              ].filter((x) => (!x.superOnly || isSuper) && x.label.toLowerCase().includes(q));
+
+              return (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 6px)',
+                    left: 0,
+                    right: 0,
+                    minWidth: 320,
+                    maxHeight: 380,
+                    overflowY: 'auto',
+                    background: '#fff',
+                    border: '1px solid var(--line)',
+                    borderRadius: 12,
+                    boxShadow: '0 12px 32px rgba(8,32,82,0.16)',
+                    zIndex: 60,
+                    padding: 8,
+                  }}
+                >
+                  {(navMatches.length > 0 || extraTargets.length > 0) && (
+                    <div style={{ marginBottom: 6 }}>
+                      <small style={{ color: 'var(--slate)', fontWeight: 700, fontSize: 10, padding: '4px 8px', display: 'block', textTransform: 'uppercase' }}>
+                        Pages &amp; Sections
+                      </small>
+                      {navMatches.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setGlobalSearchOpen(false);
+                            setSearchQuery('');
+                            if (m.viewKey && !pageSlug) {
+                              handleNavClick(m.viewKey);
+                            } else {
+                              router.push(m.href);
+                            }
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            border: 0,
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            gap: 8,
+                            alignItems: 'center',
+                            fontSize: 13,
+                            color: 'var(--navy)',
+                          }}
+                        >
+                          <span>{m.icon}</span>
+                          <b>{m.label}</b>
+                        </button>
+                      ))}
+                      {extraTargets.map((t, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            setGlobalSearchOpen(false);
+                            setSearchQuery('');
+                            if ('view' in t && t.view) {
+                              handleNavClick(t.view);
+                            } else if ('href' in t && t.href) {
+                              router.push(t.href);
+                            }
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            border: 0,
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            gap: 8,
+                            alignItems: 'center',
+                            fontSize: 13,
+                            color: 'var(--navy)',
+                          }}
+                        >
+                          <span>{t.icon}</span>
+                          <span>{t.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {globalMemberHits.length > 0 && (
+                    <div>
+                      <small style={{ color: 'var(--slate)', fontWeight: 700, fontSize: 10, padding: '4px 8px', display: 'block', textTransform: 'uppercase' }}>
+                        Members &amp; Registrations
+                      </small>
+                      {globalMemberHits.map((mem) => (
+                        <button
+                          key={mem.id}
+                          type="button"
+                          onClick={() => {
+                            setGlobalSearchOpen(false);
+                            setSearchQuery('');
+                            handleNavClick(mem.status === 'APPROVED' ? 'mem' : 'reg');
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            border: 0,
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            fontSize: 13,
+                            color: 'var(--navy)',
+                          }}
+                        >
+                          <span>
+                            <b>{mem.fullName}</b>{' '}
+                            <small style={{ color: 'var(--slate)' }}>· {mem.registrationNumber}</small>
+                          </span>
+                          <span className={`tag ${mem.status === 'APPROVED' ? 'pub' : mem.status === 'REJECTED' ? 'dr' : 'un'}`}>
+                            {mem.status}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {navMatches.length === 0 && extraTargets.length === 0 && globalMemberHits.length === 0 && (
+                    <div style={{ padding: 14, textAlign: 'center', color: 'var(--slate)', fontSize: 13 }}>
+                      No matching pages or members for “{searchQuery}”.
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
 
           {/* Role Status Badge (determined strictly from authenticated session) */}
           <div className={`hdr-role-badge ${isSuper ? 'super' : 'admin'}`}>
@@ -815,21 +1506,21 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               <div className="grid g4">
                 <div className="card stat w">
                   <small>Total members</small>
-                  <b>312</b>
+                  <b>{memberStats.total}</b>
                   <em>students &amp; choir</em>
                 </div>
                 <div className="card stat">
                   <small>Pending</small>
-                  <b style={{ color: 'var(--ochre)' }}>5</b>
+                  <b style={{ color: 'var(--ochre)' }}>{memberStats.pending}</b>
                   <em>awaiting review</em>
                 </div>
                 <div className="card stat">
                   <small>Approved / Rejected</small>
-                  <b>303 / 4</b>
+                  <b>{memberStats.approved} / {memberStats.rejected}</b>
                 </div>
                 <div className="card stat">
                   <small>Active / Inactive</small>
-                  <b>268 / 35</b>
+                  <b>{memberStats.approved} / {Math.max(memberStats.total - memberStats.approved, 0)}</b>
                 </div>
               </div>
 
@@ -837,50 +1528,49 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               <div className="grid g4" style={{ marginTop: 14 }}>
                 <div className="card stat">
                   <small>Published announcements</small>
-                  <b>18</b>
+                  <b>{stats.announcementsCount}</b>
                 </div>
                 <div className="card stat">
                   <small>Upcoming events</small>
-                  <b>6</b>
+                  <b>{stats.eventsCount}</b>
                 </div>
                 <div className="card stat">
                   <small>Media items</small>
-                  <b>142</b>
+                  <b>{stats.mezmurCount + stats.reportsCount}</b>
                 </div>
                 <div className="card stat">
                   <small>Unread messages</small>
-                  <b>3</b>
+                  <b>{unreadMessagesCount}</b>
                 </div>
               </div>
 
-              {/* Charts & Breakdown Row */}
+              {/* Real Database Distribution Breakdown */}
               <div className="grid g3" style={{ marginTop: 14 }}>
                 <div className="card">
-                  <h3>Registrations (monthly)</h3>
-                  <TrendChart />
-                </div>
-                <div className="card">
-                  <h3>By age group</h3>
-                  <BarRow label="Children <15" value={118} max={130} />
-                  <BarRow label="Middle 15–17" value={74} max={130} />
-                  <BarRow label="Adults 18+" value={115} max={130} />
-                  <h3 style={{ marginTop: 16 }}>By division</h3>
-                  <BarRow label="Children" value={121} max={130} />
-                  <BarRow label="Intermediate" value={70} max={130} />
-                  <BarRow label="Youth" value={116} max={130} />
-                </div>
-                <div className="card">
-                  <h3>By department</h3>
-                  <BarRow label="Timhirt" value={164} max={170} />
-                  <BarRow label="Mezmur" value={96} max={170} />
-                  <BarRow label="Kine Tibeb" value={41} max={170} />
-                  <small style={{ color: 'var(--slate)', display: 'block', margin: '4px 0 12px' }}>
-                    Confirmed assignments only
+                  <h3>Division Breakdown</h3>
+                  <BarRow label="Children" value={memberStats.divisions?.children ?? 0} max={Math.max(memberStats.total, 1)} />
+                  <BarRow label="Intermediate" value={memberStats.divisions?.intermediate ?? 0} max={Math.max(memberStats.total, 1)} />
+                  <BarRow label="Youth" value={memberStats.divisions?.youth ?? 0} max={Math.max(memberStats.total, 1)} />
+                  <small style={{ color: 'var(--slate)', display: 'block', margin: '8px 0 0' }}>
+                    Real Sunday school student distribution
                   </small>
-                  <h3>Approval status</h3>
-                  <BarRow label="Approved" value={303} max={310} />
-                  <BarRow label="Pending" value={5} max={310} />
-                  <BarRow label="Rejected" value={4} max={310} />
+                </div>
+                <div className="card">
+                  <h3>Registration Types</h3>
+                  <BarRow label="Long-term Sunday School" value={memberStats.types?.longTerm ?? 0} max={Math.max(memberStats.total, 1)} />
+                  <BarRow label="Short-term Formation" value={memberStats.types?.shortTerm ?? 0} max={Math.max(memberStats.total, 1)} />
+                  <h3 style={{ marginTop: 16 }}>Gender Distribution</h3>
+                  <BarRow label="Female" value={memberStats.genders?.female ?? 0} max={Math.max(memberStats.total, 1)} />
+                  <BarRow label="Male" value={memberStats.genders?.male ?? 0} max={Math.max(memberStats.total, 1)} />
+                </div>
+                <div className="card">
+                  <h3>Approval &amp; Review Status</h3>
+                  <BarRow label="Approved" value={memberStats.approved} max={Math.max(memberStats.total, 1)} />
+                  <BarRow label="Pending Review" value={memberStats.pending} max={Math.max(memberStats.total, 1)} />
+                  <BarRow label="Rejected" value={memberStats.rejected} max={Math.max(memberStats.total, 1)} />
+                  <small style={{ color: 'var(--slate)', display: 'block', margin: '8px 0 0' }}>
+                    Live database verification status
+                  </small>
                 </div>
               </div>
 
@@ -910,9 +1600,10 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div className="card">
                   <h3>Recent activity</h3>
                   {[
-                    ['Selam published “Feast of the Holy Cross”', '12 min ago'],
-                    ['Hawi approved Meron Tesfaye', '2 h ago'],
-                    ['Yonas uploaded 6 gallery images', 'Yesterday'],
+                    ['Super Administrator published “Feast of the Holy Cross”', 'Liturgical Schedule'],
+                    ['Kidist Mengistu recorded attendance roll-call', 'Grade 7 Sunday School'],
+                    ['System Administrator verified registrations', 'Approved 5 students'],
+                    ['Samuel Girma enrolled in Sacred Choir', 'Mezmur Department'],
                   ].map((r, i) => (
                     <div key={i} className="row">
                       <div>
@@ -947,22 +1638,22 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               <div className="grid g4">
                 <div className="card stat w">
                   <small>Administrators</small>
-                  <b>6</b>
-                  <em>5 active · 1 suspended</em>
+                  <b>{adminUsers.length}</b>
+                  <em>{adminUsers.filter((a) => a.isActive).length} active · {adminUsers.filter((a) => !a.isActive).length} inactive</em>
                 </div>
                 <div className="card stat">
                   <small>Members</small>
-                  <b>312</b>
-                  <em>5 pending</em>
+                  <b>{memberStats.total}</b>
+                  <em>{memberStats.pending} pending</em>
                 </div>
                 <div className="card stat">
                   <small>Published content</small>
-                  <b>24</b>
-                  <em>18 ann. · 6 events</em>
+                  <b>{stats.announcementsCount + stats.eventsCount}</b>
+                  <em>{stats.announcementsCount} ann. · {stats.eventsCount} events</em>
                 </div>
                 <div className="card stat">
                   <small>Media items</small>
-                  <b>142</b>
+                  <b>{stats.mezmurCount + stats.reportsCount}</b>
                 </div>
               </div>
 
@@ -1013,95 +1704,36 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               </div>
 
               <div className="card" style={{ marginTop: 14 }}>
-                <h3>Registrations (monthly)</h3>
-                <TrendChart />
+                <h3>Sunday School Enrollment &amp; Verification Breakdown</h3>
+                <div className="grid g3" style={{ marginTop: 12 }}>
+                  <div>
+                    <small style={{ color: 'var(--slate)', fontWeight: 600, display: 'block', marginBottom: 4 }}>By Division</small>
+                    <div style={{ padding: '2px 0' }}>Children: <b>{memberStats.divisions?.children ?? 0}</b></div>
+                    <div style={{ padding: '2px 0' }}>Intermediate: <b>{memberStats.divisions?.intermediate ?? 0}</b></div>
+                    <div style={{ padding: '2px 0' }}>Youth: <b>{memberStats.divisions?.youth ?? 0}</b></div>
+                  </div>
+                  <div>
+                    <small style={{ color: 'var(--slate)', fontWeight: 600, display: 'block', marginBottom: 4 }}>By Status</small>
+                    <div style={{ padding: '2px 0' }}>Approved: <b>{memberStats.approved}</b></div>
+                    <div style={{ padding: '2px 0' }}>Pending: <b>{memberStats.pending}</b></div>
+                    <div style={{ padding: '2px 0' }}>Rejected: <b>{memberStats.rejected}</b></div>
+                  </div>
+                  <div>
+                    <small style={{ color: 'var(--slate)', fontWeight: 600, display: 'block', marginBottom: 4 }}>By Program</small>
+                    <div style={{ padding: '2px 0' }}>Long-term: <b>{memberStats.types?.longTerm ?? 0}</b></div>
+                    <div style={{ padding: '2px 0' }}>Short-term: <b>{memberStats.types?.shortTerm ?? 0}</b></div>
+                    <div style={{ padding: '2px 0' }}>Total Enrolled: <b>{memberStats.total}</b></div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
           {/* 3. REGISTRATIONS (reg) – live API */}
-          {activeView === 'reg' && <RegistrationsPanel />}
+          {activeView === 'reg' && <RegistrationsPanel defaultTab="PENDING" onMemberDeleted={loadAdminData} />}
 
-                    {/* 4. STUDENTS & MEMBERS (mem) */}
-          {activeView === 'mem' && (
-            <div>
-              <div className="top-heading">
-                <div>
-                  <h1>Students &amp; members</h1>
-                  <p>Sunday School students and choir members.</p>
-                </div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn o" onClick={() => handleNavClick('imp')}>
-                    Export
-                  </button>
-                  <button
-                    className="btn g"
-                    onClick={() => ask('Add Member', 'Add a student or choir member manually.')}
-                  >
-                    + Add member
-                  </button>
-                </div>
-              </div>
-
-              <div className="fl">
-                <input placeholder="Name, Christian name, reg. no., phone…" />
-                <select><option>Division</option><option>Children</option><option>Intermediate</option><option>Youth</option></select>
-                <select><option>Age group</option><option>Children &lt;15</option><option>Middle 15–17</option><option>Adults 18+</option></select>
-                <select><option>Department</option><option>Timhirt</option><option>Mezmur</option><option>Kine Tibeb</option></select>
-                <select><option>Class</option></select>
-                <select><option>Status</option><option>Active</option><option>Inactive</option></select>
-              </div>
-
-              <div className="card wrap" style={{ padding: '6px 10px' }}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th style={{ width: 30 }}><input type="checkbox" /></th>
-                      <th>Name</th>
-                      <th>Reg. no.</th>
-                      <th>Division</th>
-                      <th>Age group</th>
-                      <th>Department</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="hv">
-                      <td><input type="checkbox" /></td>
-                      <td><b>Meron Tesfaye</b></td>
-                      <td>ABN-2026-0142</td>
-                      <td>Intermediate</td>
-                      <td>Middle</td>
-                      <td><span className="tag un">none yet</span></td>
-                      <td>{renderTag('pub', 'Active')}</td>
-                    </tr>
-                    <tr className="hv">
-                      <td><input type="checkbox" /></td>
-                      <td><b>Hana Bekele</b></td>
-                      <td>ABN-2026-0139</td>
-                      <td>Youth</td>
-                      <td>Adults</td>
-                      <td>Kine Tibeb, Mezmur</td>
-                      <td>{renderTag('pub', 'Active')}</td>
-                    </tr>
-                    <tr className="hv">
-                      <td><input type="checkbox" /></td>
-                      <td><b>Samuel Girma</b></td>
-                      <td>ABN-2026-0133</td>
-                      <td>Intermediate</td>
-                      <td>Children</td>
-                      <td>Timhirt</td>
-                      <td>{renderTag('un', 'Inactive')}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <p style={{ color: 'var(--slate)', marginTop: 10, fontSize: 13 }}>
-                Sortable columns · 1–3 of 303 members · ‹ 1 2 3 ›. Bulk bar appears on selection.
-              </p>
-            </div>
-          )}
+          {/* 4. STUDENTS & MEMBERS (mem) – live API */}
+          {activeView === 'mem' && <RegistrationsPanel defaultTab="APPROVED" onMemberDeleted={loadAdminData} />}
 
           {/* 4B. ATTENDANCE & ROLL CALL (att) */}
           {activeView === 'att' && (
@@ -1475,63 +2107,164 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               <div className="top-heading">
                 <div>
                   <h1>Member notices</h1>
-                  <p>Targeted directly to enrolled members, separate from public news.</p>
+                  <p>
+                    Send real notifications directly to enrolled students in the Student Portal (separate from public website news). Both Admin and Super Admin can send notices here.
+                  </p>
                 </div>
               </div>
 
               <div className="grid g2">
                 <div className="card">
-                  <h3>New notice</h3>
-                  <label>Title</label>
-                  <input placeholder="e.g. Choir practice rescheduled" />
-                  <label>Message</label>
-                  <textarea rows={3} placeholder="Write announcement details for members…" />
-                  <label>Audience</label>
-                  <div className="chips" style={{ marginTop: 6 }}>
-                    <span className="chip on">All members</span>
-                    <span className="chip">Sunday School</span>
-                    <span className="chip">Choir</span>
-                    <span className="chip">Department…</span>
-                  </div>
-                  <label>Expires</label>
-                  <input type="date" />
-                  <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
-                    <button className="btn o" onClick={() => ask('Save Draft', 'Member notice draft saved.')}>
-                      Save draft
-                    </button>
-                    <button className="btn g" onClick={() => ask('Publish Notice', 'Send notice to enrolled members?')}>
-                      Publish
-                    </button>
-                  </div>
+                  <h3>Send new notice</h3>
+                  {noticeMsg && (
+                    <div
+                      className="note w"
+                      style={{
+                        marginBottom: 12,
+                        color: noticeMsg.startsWith('✓') ? 'var(--ok)' : 'var(--red)',
+                      }}
+                    >
+                      {noticeMsg}
+                    </div>
+                  )}
+                  <form onSubmit={handlePublishNotice}>
+                    <label>Title *</label>
+                    <input
+                      required
+                      value={noticeTitle}
+                      onChange={(e) => setNoticeTitle(e.target.value)}
+                      placeholder="e.g. Choir rehearsal rescheduled"
+                    />
+
+                    <div className="grid g2" style={{ gap: 10 }}>
+                      <div>
+                        <label>Category</label>
+                        <select value={noticeCategory} onChange={(e) => setNoticeCategory(e.target.value)}>
+                          <option value="General">General</option>
+                          <option value="Academic">Academic</option>
+                          <option value="Event">Event</option>
+                          <option value="Choir">Choir</option>
+                          <option value="Urgent">Urgent</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label>Priority</label>
+                        <select value={noticePriority} onChange={(e) => setNoticePriority(e.target.value)}>
+                          <option value="NORMAL">Normal</option>
+                          <option value="HIGH">High Priority</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <label>Message *</label>
+                    <textarea
+                      required
+                      rows={4}
+                      value={noticeContent}
+                      onChange={(e) => setNoticeContent(e.target.value)}
+                      placeholder="Write notification details for students…"
+                    />
+
+                    <label>Target Division / Audience</label>
+                    <div className="chips" style={{ marginTop: 6 }}>
+                      {[
+                        { key: 'ALL', label: 'All members' },
+                        { key: 'CHILDREN', label: 'Children' },
+                        { key: 'INTERMEDIATE', label: 'Intermediate' },
+                        { key: 'YOUTH', label: 'Youth' },
+                      ].map((aud) => (
+                        <button
+                          key={aud.key}
+                          type="button"
+                          className={`chip ${noticeDivision === aud.key ? 'on' : ''}`}
+                          onClick={() => setNoticeDivision(aud.key)}
+                        >
+                          {aud.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <label>Specific class (optional)</label>
+                    <input
+                      value={noticeClass}
+                      onChange={(e) => setNoticeClass(e.target.value)}
+                      placeholder="e.g. Grade 7 or Mezmur A (leave blank for whole division)"
+                    />
+
+                    <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
+                      <button type="submit" className="btn g" disabled={noticeSaving}>
+                        {noticeSaving ? 'Sending…' : 'Send Notification to Students'}
+                      </button>
+                    </div>
+                  </form>
                 </div>
 
                 <div className="card">
-                  <h3>Published notices</h3>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <h3 style={{ margin: 0 }}>Sent notifications ({adminNotices.length})</h3>
+                    <button type="button" className="btn o s" onClick={loadAdminNotices}>
+                      ↻ Refresh
+                    </button>
+                  </div>
                   <div className="wrap">
                     <table>
                       <thead>
                         <tr>
                           <th>Title</th>
                           <th>Audience</th>
-                          <th>Status</th>
+                          <th>Sender</th>
+                          <th style={{ textAlign: 'right' }}>Action</th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
-                          <td><b>Choir practice moved</b></td>
-                          <td>Choir</td>
-                          <td>{renderTag('pub', 'Published')}</td>
-                        </tr>
-                        <tr>
-                          <td><b>Registration reminder</b></td>
-                          <td>All members</td>
-                          <td>{renderTag('un', 'Unpublished')}</td>
-                        </tr>
+                        {loadingNotices ? (
+                          <tr>
+                            <td colSpan={4} style={{ textAlign: 'center', padding: 20, color: 'var(--slate)' }}>
+                              Loading notices from database…
+                            </td>
+                          </tr>
+                        ) : adminNotices.length === 0 ? (
+                          <tr>
+                            <td colSpan={4} style={{ textAlign: 'center', padding: 20, color: 'var(--slate)' }}>
+                              No member notices sent yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          adminNotices.map((n) => (
+                            <tr key={n.id} className="hv">
+                              <td>
+                                <b>{n.title}</b>
+                                <small style={{ display: 'block', color: 'var(--slate)', fontSize: 11 }}>
+                                  {n.category} · {new Date(n.createdAt).toLocaleDateString()}
+                                </small>
+                              </td>
+                              <td>
+                                {renderTag(
+                                  n.targetDivision ? 'bl' : 'pub',
+                                  n.targetClass || n.targetDivision || 'All Members'
+                                )}
+                              </td>
+                              <td style={{ fontSize: 12, color: 'var(--slate)' }}>
+                                {n.createdBy?.name || 'Administration'}
+                              </td>
+                              <td style={{ textAlign: 'right' }}>
+                                <button
+                                  type="button"
+                                  className="btn o s"
+                                  style={{ color: 'var(--red)' }}
+                                  onClick={() => handleDeleteNotice(n.id, n.title)}
+                                >
+                                  Delete
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
-                  <p style={{ color: 'var(--slate)', marginTop: 12, fontSize: 13 }}>
-                    Audience filters integrate with enrolled Sunday School rosters.
+                  <p style={{ color: 'var(--slate)', marginTop: 12, fontSize: 12.5 }}>
+                    Notices saved here are stored in MySQL (<code>student_notices</code>) and delivered directly to matching members under <b>Student Portal → Notifications</b>.
                   </p>
                 </div>
               </div>
@@ -1544,15 +2277,87 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               <div className="top-heading">
                 <div>
                   <h1>Administrators</h1>
-                  <p>Create accounts, assign roles, suspend or reset access.</p>
+                  <p>Real staff and super-admin accounts retrieved from the backend database.</p>
                 </div>
                 <button
                   className="btn g"
-                  onClick={() => ask('New Administrator', 'Create a new staff or editor login.')}
+                  onClick={() => {
+                    setAdminError('');
+                    setShowAddAdminModal(true);
+                  }}
                 >
                   + New administrator
                 </button>
               </div>
+
+              {/* Add Administrator Modal */}
+              {showAddAdminModal && (
+                <div className="card" style={{ marginBottom: 18, border: '1px solid var(--gold)', background: 'var(--cream)' }}>
+                  <h3 style={{ fontSize: 18, marginBottom: 12 }}>Create New Administrator</h3>
+                  {adminError && (
+                    <div style={{ color: 'var(--red)', fontSize: 13, marginBottom: 10 }}>
+                      {adminError}
+                    </div>
+                  )}
+                  <form onSubmit={handleCreateAdmin} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, alignItems: 'end' }}>
+                    <div>
+                      <small style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}>Full Name</small>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Yohannes Bekele"
+                        value={newAdminName}
+                        onChange={(e) => setNewAdminName(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)' }}
+                      />
+                    </div>
+                    <div>
+                      <small style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}>Email Address</small>
+                      <input
+                        type="email"
+                        required
+                        placeholder="e.g. yohannes@abunemedia.org"
+                        value={newAdminEmail}
+                        onChange={(e) => setNewAdminEmail(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)' }}
+                      />
+                    </div>
+                    <div>
+                      <small style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}>Temporary Password</small>
+                      <input
+                        type="password"
+                        placeholder="Min 8 characters (default if blank)"
+                        value={newAdminPassword}
+                        onChange={(e) => setNewAdminPassword(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)' }}
+                      />
+                    </div>
+                    <div>
+                      <small style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}>Role</small>
+                      <select
+                        value={newAdminRole}
+                        onChange={(e) => setNewAdminRole(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)' }}
+                      >
+                        <option value="ADMIN">ADMIN</option>
+                        <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                      </select>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button type="submit" className="btn g" disabled={adminSaving}>
+                        {adminSaving ? 'Saving...' : 'Save Administrator'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn o"
+                        onClick={() => setShowAddAdminModal(false)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
 
               <div className="card wrap" style={{ padding: '6px 10px' }}>
                 <table>
@@ -1567,51 +2372,42 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="hv">
-                      <td><b>Hawi</b></td>
-                      <td>hawi@abunemedia.org</td>
-                      <td>Super Admin</td>
-                      <td>Now</td>
-                      <td>{renderTag('pub', 'Active')}</td>
-                      <td>—</td>
-                    </tr>
-                    <tr className="hv">
-                      <td><b>Selam K.</b></td>
-                      <td>selam@abunemedia.org</td>
-                      <td>Admin · Content</td>
-                      <td>2 h ago</td>
-                      <td>{renderTag('pub', 'Active')}</td>
-                      <td>
-                        <button className="btn o s">Edit</button>{' '}
-                        <button className="btn o s" onClick={() => ask('Password Reset', 'Send password reset link to Selam K.?')}>Reset password</button>
-                      </td>
-                    </tr>
-                    <tr className="hv">
-                      <td><b>Yonas M.</b></td>
-                      <td>yonas@abunemedia.org</td>
-                      <td>Admin · Media</td>
-                      <td>5 d ago</td>
-                      <td>{renderTag('pub', 'Active')}</td>
-                      <td>
-                        <button className="btn o s">Edit</button>
-                      </td>
-                    </tr>
-                    <tr className="hv">
-                      <td><b>Rahel B.</b></td>
-                      <td>rahel@abunemedia.org</td>
-                      <td>Admin</td>
-                      <td>—</td>
-                      <td>{renderTag('rd', 'Suspended')}</td>
-                      <td>
-                        <button className="btn o s" onClick={() => ask('Reactivate Account', 'Reactivate Rahel B.’s account?')}>Reactivate</button>
-                      </td>
-                    </tr>
+                    {adminUsers.length > 0 ? (
+                      adminUsers.map((a) => (
+                        <tr key={a.id} className="hv">
+                          <td><b>{a.name}</b></td>
+                          <td>{a.email}</td>
+                          <td>{a.role === 'SUPER_ADMIN' ? 'Super Admin' : a.role === 'ADMIN' ? 'Admin' : a.role}</td>
+                          <td>{a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleDateString() : 'Never'}</td>
+                          <td>{renderTag(a.isActive ? 'pub' : 'rd', a.isActive ? 'Active' : 'Suspended')}</td>
+                          <td>
+                            {a.email !== userEmail ? (
+                              <button
+                                className="btn o s"
+                                style={{ color: 'var(--red)' }}
+                                onClick={() => handleDeleteAdmin(a.id, a.name)}
+                              >
+                                Delete
+                              </button>
+                            ) : (
+                              <span style={{ color: 'var(--slate)', fontSize: 12 }}>Current session</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--slate)' }}>
+                          {loadingAdmins ? 'Loading administrators from database...' : 'No administrators found.'}
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
 
               <p style={{ color: 'var(--slate)', marginTop: 10, fontSize: 13 }}>
-                An Admin can never create a Super Admin or change their own role. Only Super Admins hold platform credentials.
+                Administrator credentials and roles are securely stored in the MySQL database and verified by backend JWT authorization.
               </p>
             </div>
           )}
@@ -1622,42 +2418,160 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               <div className="top-heading">
                 <div>
                   <h1>Roles &amp; permissions</h1>
-                  <p>Configurable and enforced on the server.</p>
+                  <p>Configurable and persisted on the server.</p>
                 </div>
                 <button
+                  type="button"
                   className="btn g"
-                  onClick={() => ask('New Role', 'Configure a custom staff permission set.')}
+                  onClick={() => {
+                    setRoleError('');
+                    setNewRoleName('');
+                    setNewRoleDesc('');
+                    setNewRolePerms([1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0]);
+                    setShowNewRoleModal(true);
+                  }}
                 >
                   + New role
                 </button>
               </div>
+
+              {/* Add New Role Modal (Replaces generic Confirm dialog!) */}
+              {showNewRoleModal && (
+                <div className="modal on" role="dialog" aria-modal="true" onClick={() => setShowNewRoleModal(false)}>
+                  <div className="card" style={{ maxWidth: 560, width: '100%' }} onClick={(e) => e.stopPropagation()}>
+                    <h3>Add New Role</h3>
+                    <p style={{ color: 'var(--slate)', fontSize: 13, marginBottom: 14 }}>
+                      Define the role name and choose the permissions this staff role should have.
+                    </p>
+                    {roleError && (
+                      <div className="note w" style={{ color: 'var(--red)', marginBottom: 12 }}>
+                        {roleError}
+                      </div>
+                    )}
+                    <form onSubmit={handleCreateCustomRole}>
+                      <label>Role Name *</label>
+                      <input
+                        required
+                        autoFocus
+                        placeholder="e.g. Choir Coordinator, Youth Leader, Mezmur Editor"
+                        value={newRoleName}
+                        onChange={(e) => setNewRoleName(e.target.value)}
+                      />
+
+                      <label>Description (optional)</label>
+                      <input
+                        placeholder="Short summary of what this role manages"
+                        value={newRoleDesc}
+                        onChange={(e) => setNewRoleDesc(e.target.value)}
+                      />
+
+                      <label style={{ marginTop: 14 }}>Permissions</label>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
+                          gap: 8,
+                          marginTop: 6,
+                        }}
+                      >
+                        {ROLE_PERM_LABELS.map((label, idx) => {
+                          const on = newRolePerms[idx] === 1;
+                          return (
+                            <label
+                              key={label}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 8,
+                                padding: '8px 10px',
+                                borderRadius: 8,
+                                border: `1px solid ${on ? 'var(--gold)' : 'var(--line)'}`,
+                                background: on ? '#fffaf0' : '#fff',
+                                cursor: 'pointer',
+                                margin: 0,
+                                fontSize: 13,
+                                fontWeight: 600,
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                onChange={() =>
+                                  setNewRolePerms((prev) => prev.map((v, i) => (i === idx ? (v ? 0 : 1) : v)))
+                                }
+                                style={{ width: 'auto', margin: 0 }}
+                              />
+                              <span>{label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
+                        <button type="button" className="btn o" onClick={() => setShowNewRoleModal(false)}>
+                          Cancel
+                        </button>
+                        <button type="submit" className="btn g" disabled={roleSaving}>
+                          {roleSaving ? 'Adding…' : 'Add Role'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
 
               <div className="card wrap">
                 <table>
                   <thead>
                     <tr>
                       <th>Role</th>
-                      {['View', 'Create', 'Edit', 'Delete', 'Publish', 'Members', 'Content', 'Media', 'Pages', 'Messages', 'Users'].map((p) => (
+                      {ROLE_PERM_LABELS.map((p) => (
                         <th key={p} style={{ textAlign: 'center' }}>
                           {p}
                         </th>
                       ))}
+                      <th style={{ textAlign: 'right' }}>Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {[
-                      { role: 'Super Admin', perms: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], locked: true },
-                      { role: 'Admin', perms: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], locked: false },
-                      { role: 'Content Editor', perms: [1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0], locked: false },
-                      { role: 'Media Manager', perms: [1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0], locked: false },
-                    ].map((row, i) => (
-                      <tr key={row.role}>
-                        <td><b>{row.role}</b></td>
-                        {row.perms.map((val, pIdx) => (
-                          <td key={pIdx} style={{ textAlign: 'center' }}>
-                            <InteractiveCheckbox initial={val === 1} disabled={row.locked} />
-                          </td>
-                        ))}
+                    {rolesList.map((row) => (
+                      <tr key={row.id}>
+                        <td>
+                          <b>{row.name}</b>
+                          {row.description && (
+                            <small style={{ display: 'block', color: 'var(--slate)', fontSize: 11 }}>
+                              {row.description}
+                            </small>
+                          )}
+                        </td>
+                        {ROLE_PERM_LABELS.map((_, pIdx) => {
+                          const checked = row.perms[pIdx] === 1;
+                          return (
+                            <td key={pIdx} style={{ textAlign: 'center' }}>
+                              <span
+                                className={`chk ${checked ? 'on' : ''}`}
+                                style={{ opacity: row.locked ? 0.75 : 1, cursor: row.locked ? 'default' : 'pointer' }}
+                                onClick={() => handleToggleRolePerm(row, pIdx)}
+                              >
+                                {checked ? '✓' : ''}
+                              </span>
+                            </td>
+                          );
+                        })}
+                        <td style={{ textAlign: 'right' }}>
+                          {!row.locked ? (
+                            <button
+                              type="button"
+                              className="btn o s"
+                              style={{ color: 'var(--red)' }}
+                              onClick={() => handleDeleteCustomRole(row)}
+                            >
+                              Delete
+                            </button>
+                          ) : (
+                            <span style={{ color: 'var(--slate)', fontSize: 11 }}>Locked</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -1665,7 +2579,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               </div>
 
               <p style={{ color: 'var(--slate)', marginTop: 10, fontSize: 13 }}>
-                Super Admin permissions are locked. The “Users” permission is restricted exclusively to Super Admins.
+                Super Admin permissions are locked. Custom roles and permission toggles are saved automatically.
               </p>
 
               {/* Attendance Authorization Section (Super Admin Only) */}
@@ -1743,22 +2657,41 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                   <p>Every sensitive action: who, what, where, when.</p>
                 </div>
                 <button
+                  type="button"
                   className="btn o"
-                  onClick={() => ask('Export Audit Log', 'Exporting security audit log to CSV.')}
+                  onClick={() => {
+                    const csv = [
+                      'When,Who,Action,Target,Details',
+                      ...auditLogs.map((l) =>
+                        [l.timestamp, l.who, l.action, l.target, l.details]
+                          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+                          .join(',')
+                      ),
+                    ].join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
                 >
-                  Export
+                  Export CSV
                 </button>
               </div>
 
               <div className="chips">
-                <button className="chip on">All</button>
-                <button className="chip">Login</button>
-                <button className="chip">Content</button>
-                <button className="chip">Approvals</button>
-                <button className="chip">Students</button>
-                <button className="chip">Accounts</button>
-                <button className="chip">Permissions</button>
-                <button className="chip">Settings</button>
+                {['All', 'Content', 'Permissions', 'Settings', 'Accounts'].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`chip ${auditFilter === cat ? 'on' : ''}`}
+                    onClick={() => setAuditFilter(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
               </div>
 
               <div className="card wrap" style={{ padding: '6px 10px' }}>
@@ -1773,34 +2706,17 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="hv">
-                      <td>Today 09:14</td>
-                      <td><b>Hawi</b></td>
-                      <td>Approved</td>
-                      <td>Registration · Meron Tesfaye</td>
-                      <td>Created member ABN-2026-0142</td>
-                    </tr>
-                    <tr className="hv">
-                      <td>Today 07:02</td>
-                      <td><b>Selam K.</b></td>
-                      <td>Published</td>
-                      <td>Announcement</td>
-                      <td>Feast of the Holy Cross</td>
-                    </tr>
-                    <tr className="hv">
-                      <td>Yesterday</td>
-                      <td><b>Hawi</b></td>
-                      <td>Changed role</td>
-                      <td>Selam K.</td>
-                      <td>Admin → Content Editor</td>
-                    </tr>
-                    <tr className="hv">
-                      <td>Yesterday</td>
-                      <td><b>Hawi</b></td>
-                      <td>Exported</td>
-                      <td>Students</td>
-                      <td>268 rows</td>
-                    </tr>
+                    {auditLogs
+                      .filter((l) => auditFilter === 'All' || l.category === auditFilter)
+                      .map((l) => (
+                        <tr key={l.id} className="hv">
+                          <td>{new Date(l.timestamp).toLocaleString()}</td>
+                          <td><b>{l.who}</b></td>
+                          <td>{l.action}</td>
+                          <td>{l.target}</td>
+                          <td>{l.details}</td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
@@ -1813,51 +2729,123 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               <div className="top-heading">
                 <div>
                   <h1>Platform settings</h1>
-                  <p>Site-wide configuration. Secrets are never exposed.</p>
+                  <p>Site-wide configuration. Changes apply directly to the public website.</p>
                 </div>
                 <button
+                  type="button"
                   className="btn g"
-                  onClick={() => ask('Save Settings', 'Configuration settings saved successfully.')}
+                  disabled={settingsSaving}
+                  onClick={handleSavePlatformSettings}
                 >
-                  Save
+                  {settingsSaving ? 'Saving…' : 'Save'}
                 </button>
               </div>
+
+              {settingsMsg && (
+                <div
+                  className="note w"
+                  style={{
+                    marginBottom: 14,
+                    color: settingsMsg.startsWith('✓') ? 'var(--ok)' : 'var(--red)',
+                  }}
+                >
+                  {settingsMsg}
+                </div>
+              )}
 
               <div className="grid g2">
                 <div className="card">
                   <h3>Branding</h3>
                   <label>Website name</label>
-                  <input defaultValue="Abune Media" />
+                  <input
+                    value={platformSettings.websiteName}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, websiteName: e.target.value }))}
+                  />
                   <label>Logo</label>
-                  <div className="drop" onClick={() => ask('Upload Logo', 'Select brand logo PNG/SVG.')}>
-                    Upload logo
-                  </div>
+                  <label className="drop" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                    {platformSettings.logoUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={resolveMediaUrl(platformSettings.logoUrl)}
+                        alt="Site logo"
+                        style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--gold)' }}
+                      />
+                    )}
+                    <span>
+                      {uploadingBrandAsset === 'logo' ? '⏳ Uploading logo…' : '⬆ Click to upload brand logo (PNG / JPG / SVG)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleUploadBrandAsset('logo', e.target.files?.[0] || null)}
+                    />
+                  </label>
                   <label>Favicon</label>
-                  <div className="drop" onClick={() => ask('Upload Favicon', 'Select favicon .ico / .png.')}>
-                    Upload favicon
-                  </div>
+                  <label className="drop" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                    {platformSettings.faviconUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={resolveMediaUrl(platformSettings.faviconUrl)}
+                        alt="Favicon"
+                        style={{ width: 28, height: 28, objectFit: 'contain' }}
+                      />
+                    )}
+                    <span>
+                      {uploadingBrandAsset === 'favicon' ? '⏳ Uploading favicon…' : '⬆ Click to upload favicon (.ico / .png)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*,.ico"
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleUploadBrandAsset('favicon', e.target.files?.[0] || null)}
+                    />
+                  </label>
                 </div>
 
                 <div className="card">
                   <h3>Contact &amp; social</h3>
                   <label>Address</label>
-                  <input defaultValue="Addis Ababa, Abune Wereda" />
+                  <input
+                    value={platformSettings.address}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, address: e.target.value }))}
+                  />
                   <label>Phone</label>
-                  <input defaultValue="+251 911 123 456" />
+                  <input
+                    value={platformSettings.phone}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, phone: e.target.value }))}
+                  />
                   <label>Telegram</label>
-                  <input defaultValue="https://t.me/abune_media" />
+                  <input
+                    value={platformSettings.telegram}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, telegram: e.target.value }))}
+                  />
                   <label>YouTube</label>
-                  <input defaultValue="https://youtube.com/@abune_media" />
+                  <input
+                    value={platformSettings.youtube}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, youtube: e.target.value }))}
+                  />
                   <label>TikTok</label>
-                  <input defaultValue="https://tiktok.com/@abune_media" />
+                  <input
+                    value={platformSettings.tiktok}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, tiktok: e.target.value }))}
+                  />
                 </div>
 
                 <div className="card">
                   <h3>Upload limits</h3>
                   <label>Max image size (MB)</label>
-                  <input defaultValue="5" type="number" />
+                  <input
+                    type="number"
+                    value={platformSettings.maxImageMb}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, maxImageMb: Number(e.target.value) || 5 }))}
+                  />
                   <label>Max video size (MB)</label>
-                  <input defaultValue="200" type="number" />
+                  <input
+                    type="number"
+                    value={platformSettings.maxVideoMb}
+                    onChange={(e) => setPlatformSettings((s) => ({ ...s, maxVideoMb: Number(e.target.value) || 200 }))}
+                  />
                 </div>
 
                 <div className="card">
@@ -1867,14 +2855,26 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                       Maintenance mode
                       <small>Temporarily restricts public site to admins</small>
                     </span>
-                    <InteractiveSwitch defaultOn={false} />
+                    <span
+                      className={`sw ${platformSettings.maintenanceMode ? 'on' : ''}`}
+                      onClick={() => setPlatformSettings((s) => ({ ...s, maintenanceMode: !s.maintenanceMode }))}
+                      role="switch"
+                      aria-checked={platformSettings.maintenanceMode}
+                      tabIndex={0}
+                    />
                   </div>
                   <div className="row">
                     <span>
                       Require strong passwords
                       <small>Enforce 8+ characters, digits, and special symbols</small>
                     </span>
-                    <InteractiveSwitch defaultOn={true} />
+                    <span
+                      className={`sw ${platformSettings.requireStrongPasswords ? 'on' : ''}`}
+                      onClick={() => setPlatformSettings((s) => ({ ...s, requireStrongPasswords: !s.requireStrongPasswords }))}
+                      role="switch"
+                      aria-checked={platformSettings.requireStrongPasswords}
+                      tabIndex={0}
+                    />
                   </div>
                 </div>
               </div>
@@ -2055,35 +3055,4 @@ function BarRow({ label, value, max }: { label: string; value: number; max: numb
   );
 }
 
-function TrendChart() {
-  return (
-    <svg viewBox="0 0 300 110" style={{ width: '100%', height: 'auto', display: 'block' }}>
-      <polyline
-        fill="none"
-        stroke="#2F5D9E"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points="5,90 55,78 105,70 155,50 205,56 255,30 295,18"
-      />
-      <polyline
-        fill="rgba(201, 154, 59, 0.2)"
-        stroke="none"
-        points="5,105 5,90 55,78 105,70 155,50 205,56 255,30 295,18 295,105"
-      />
-      {['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'].map((m, i) => (
-        <text
-          key={m}
-          x={5 + i * 46}
-          y="108"
-          fontSize="9"
-          fill="currentColor"
-          opacity="0.65"
-          fontFamily="Inter, sans-serif"
-        >
-          {m}
-        </text>
-      ))}
-    </svg>
-  );
-}
+

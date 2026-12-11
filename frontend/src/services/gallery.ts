@@ -30,8 +30,7 @@ export async function fetchGalleryAlbums(page = 1, limit = 20): Promise<GalleryA
       `/gallery/albums?page=${page}&limit=${limit}`
     );
     return res.data?.data ?? [];
-  } catch (error) {
-    console.error('Failed to fetch gallery albums:', error);
+  } catch {
     return [];
   }
 }
@@ -42,8 +41,7 @@ export async function fetchGalleryAlbumById(id: string): Promise<GalleryAlbumIte
       `/gallery/albums/${id}`
     );
     return res.data?.data ?? null;
-  } catch (error) {
-    console.error(`Failed to fetch gallery album ${id}:`, error);
+  } catch {
     return null;
   }
 }
@@ -62,8 +60,7 @@ export async function fetchGalleryPhotos(params?: {
       `/gallery/photos${qs}`
     );
     return res.data?.data ?? [];
-  } catch (error) {
-    console.error('Failed to fetch gallery photos:', error);
+  } catch {
     return [];
   }
 }

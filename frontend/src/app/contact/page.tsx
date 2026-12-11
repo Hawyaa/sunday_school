@@ -6,11 +6,19 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useAppStore } from '@/lib/store';
 import { submitContactMessage } from '@/services/contact';
+import { useCmsPage, useCmsSettings, getSection, getFieldVal } from '@/lib/cmsStore';
 import './contact.css';
 
 export default function ContactPage() {
   const { locale } = useAppStore();
   const isAm = locale === 'am';
+
+  const { page: contactCms } = useCmsPage('contact');
+  const cmsSettings = useCmsSettings();
+  const hSec = getSection(contactCms, 'h');
+  const fmSec = getSection(contactCms, 'fm');
+  const otSec = getSection(contactCms, 'ot');
+  const ctaSec = getSection(contactCms, 'cta');
 
   const [fullName, setFullName] = useState('');
   const [contactInfo, setContactInfo] = useState('');
@@ -102,15 +110,20 @@ export default function ContactPage() {
 
             <div className="cp-hero-grid">
               <div className="cp-hero-info">
-                <span className="cp-kick">{isAm ? 'አግኙን' : 'GET IN TOUCH'}</span>
+                <span className="cp-kick">{getFieldVal(hSec, 'Eyebrow', isAm ? 'አግኙን' : 'GET IN TOUCH', isAm)}</span>
                 <h1 className="cp-hero-title">
-                  <em>Contact</em>
+                  <em>{getFieldVal(hSec, 'Title', 'Contact', false)}</em>
                 </h1>
-                <span className="am cp-sub">ያግኙን</span>
+                <span className="am cp-sub">{getFieldVal(hSec, 'Title', 'ያግኙን', true)}</span>
                 <p className="cp-lead">
-                  {isAm
-                    ? 'ጥያቄዎች፣ የጸሎት ጥያቄዎች ወይም አስተያየቶች አሎት? በማህበራዊ ገጾቻችን ያግኙን ወይም ከታች መልዕክት ይላኩ።'
-                    : 'Questions, prayer requests or ideas? Reach us on our channels or send a message below.'}
+                  {getFieldVal(
+                    hSec,
+                    'Intro',
+                    isAm
+                      ? 'ጥያቄዎች፣ የጸሎት ጥያቄዎች ወይም አስተያየቶች አሎት? በማህበራዊ ገጾቻችን ያግኙን ወይም ከታች መልዕክት ይላኩ።'
+                      : 'Questions, prayer requests or ideas? Reach us on our channels or send a message below.',
+                    isAm
+                  )}
                 </p>
               </div>
 
@@ -191,11 +204,16 @@ export default function ContactPage() {
         <section className="cp-form-section" id="msg">
           <div className="cp-container cp-form-grid">
             <div className="cp-form-column">
-              <h2 className="cp-form-title">{isAm ? 'መልዕክት ይላኩልን' : 'Send us a message'}</h2>
+              <h2 className="cp-form-title">{getFieldVal(fmSec, 'Heading', isAm ? 'መልዕክት ይላኩልን' : 'Send us a message', isAm)}</h2>
               <p className="cp-form-intro">
-                {isAm
-                  ? 'እንዴት ልንረዳዎ እንደምንችል ያሳውቁን። በተቻለ ፍጥነት ምላሽ እንሰጣለን።'
-                  : 'Tell us how we can help. We’ll reply as soon as we can.'}
+                {getFieldVal(
+                  fmSec,
+                  'Intro',
+                  isAm
+                    ? 'እንዴት ልንረዳዎ እንደምንችል ያሳውቁን። በተቻለ ፍጥነት ምላሽ እንሰጣለን።'
+                    : 'Tell us how we can help. We’ll reply as soon as we can.',
+                  isAm
+                )}
               </p>
 
               <div id="box" className={`cp-box ${isSubmitted ? 'cp-sent' : ''}`}>
@@ -294,9 +312,14 @@ export default function ContactPage() {
                 <div className="cp-success-box" role="status">
                   <h3>{isAm ? 'እናመሰግናለን።' : 'Thank you.'}</h3>
                   <p>
-                    {isAm
-                      ? 'መልዕክትዎ በተሳካ ሁኔታ ደርሶናል። በቅርቡ ምላሽ እንሰጣለን።'
-                      : 'Your message has been sent. We’ll get back to you soon.'}
+                    {getFieldVal(
+                      fmSec,
+                      'Thank-you message',
+                      isAm
+                        ? 'መልዕክትዎ በተሳካ ሁኔታ ደርሶናል። በቅርቡ ምላሽ እንሰጣለን።'
+                        : 'Your message has been sent. We’ll get back to you soon.',
+                      isAm
+                    )}
                   </p>
                   <button
                     className="cp-btn cp-btn-gold"
@@ -357,8 +380,8 @@ export default function ContactPage() {
         <section className="cp-visit-banner">
           <div className="cp-container cp-visit-row">
             <div>
-              <h2>{isAm ? 'ሁልጊዜም እንኳን በደህና መጡ።' : 'You are always welcome.'}</h2>
-              <p>{isAm ? 'አዲስ አበባ፣ አቡነ ወረዳ' : 'Addis Ababa, Abune Wereda'}</p>
+              <h2>{getFieldVal(ctaSec, 'Text', isAm ? 'ሁልጊዜም እንኳን በደህና መጡ።' : 'You are always welcome.', isAm)}</h2>
+              <p>{cmsSettings.address || getFieldVal(ctaSec, 'Subtext', isAm ? 'አዲስ አበባ፣ አቡነ ወረዳ' : 'Addis Ababa, Abune Wereda', isAm)}</p>
             </div>
             <a
               className="cp-btn cp-btn-gold"
@@ -366,7 +389,7 @@ export default function ContactPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {isAm ? 'አቅጣጫ አሳየኝ' : 'Get directions'}
+              {getFieldVal(ctaSec, 'Button', isAm ? 'አቅጣጫ አሳየኝ' : 'Get directions', isAm)}
             </a>
           </div>
         </section>

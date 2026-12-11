@@ -56,34 +56,54 @@ const RAW_API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api';
 // Normalize so API base does not double the /api prefix if path already has /api
 export const API = RAW_API.replace(/\/api\/?$/, '');
 
-/* ── session storage (browser only) ─────────────────────────────────────── */
+/* ── session storage (per-tab isolated browser storage) ─────────────────── */
+
+const SESSION_EVENT = 'abune_session_changed';
+
+function purgeLegacyLocalAuth() {
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem('abune_access_token');
+    localStorage.removeItem('abune_admin_user');
+  } catch {
+    // ignore
+  }
+}
 
 export function getSession(): Session | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = sessionStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as Session) : null;
   } catch {
     return null;
   }
 }
 
+export function getAuthToken(): string {
+  return getSession()?.accessToken || '';
+}
+
 export function saveSession(s: Session) {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(KEY, JSON.stringify(s));
+  purgeLegacyLocalAuth();
+  sessionStorage.setItem(KEY, JSON.stringify(s));
   if (s.accessToken) {
-    localStorage.setItem('abune_access_token', s.accessToken);
+    sessionStorage.setItem('abune_access_token', s.accessToken);
   }
   if (s.user) {
-    localStorage.setItem('abune_admin_user', JSON.stringify(s.user));
+    sessionStorage.setItem('abune_admin_user', JSON.stringify(s.user));
   }
+  window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 export function clearSession() {
   if (typeof window === 'undefined') return;
-  localStorage.removeItem(KEY);
-  localStorage.removeItem('abune_access_token');
-  localStorage.removeItem('abune_admin_user');
+  purgeLegacyLocalAuth();
+  sessionStorage.removeItem(KEY);
+  sessionStorage.removeItem('abune_access_token');
+  sessionStorage.removeItem('abune_admin_user');
+  window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 /* ── helpers ────────────────────────────────────────────────────────────── */

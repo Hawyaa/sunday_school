@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getSession, clearSession } from '@/lib/auth';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -10,10 +11,10 @@ export const apiClient = axios.create({
   timeout: 10000,
 });
 
-// Attach JWT access token if present
+// Attach JWT access token from the current tab's isolated session
 apiClient.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('abune_access_token');
+    const token = getSession()?.accessToken;
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -26,10 +27,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
-      // Clear token on authorization failure
-      localStorage.removeItem('abune_access_token');
-      localStorage.removeItem('abune_admin_user');
-      localStorage.removeItem('abune_session');
+      clearSession();
     }
     return Promise.reject(error);
   }

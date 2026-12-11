@@ -26,6 +26,7 @@ import { EventItem } from '@/components/events/EventCard';
 import { EventIcon } from '@/components/events/EventIcons';
 import { fetchEvents } from '@/services/events';
 import { fetchSchedules } from '@/services/schedule';
+import { useCmsPage, getSection, getFieldVal } from '@/lib/cmsStore';
 import './events.css';
 
 export interface ChurchEvent extends EventItem {
@@ -284,6 +285,9 @@ export default function EventsPage() {
   const { locale } = useAppStore();
   const isAm = locale === 'am';
 
+  const { page: eventsCms } = useCmsPage('events');
+  const hSec = getSection(eventsCms, 'h');
+
   const [eventsList, setEventsList] = useState<ChurchEvent[]>(ALL_EVENTS);
   const [recurringServices, setRecurringServices] = useState<RecurringService[]>(RECURRING_SERVICES);
 
@@ -446,7 +450,7 @@ export default function EventsPage() {
             {/* Cute Greeting Pill */}
             <div className="ev-cute-pill">
               <span className="sparkle">✨</span>
-              <span>{isAm ? 'የቤተክርስቲያን ኅብረትና በዓላት' : 'Church Life & Gatherings'}</span>
+              <span>{getFieldVal(hSec, 'Eyebrow', isAm ? 'የቤተክርስቲያን ኅብረትና በዓላት' : 'Church Life & Gatherings', isAm)}</span>
             </div>
 
             {/* Title & Subtitle */}
@@ -463,9 +467,14 @@ export default function EventsPage() {
             </h1>
 
             <p className="ev-hero-subtitle">
-              {isAm
-                ? 'በኅብረት እንሰብሰብ፤ በአንድነት እናምልክ፤ የቤተክርስቲያናችንን መንፈሳዊ፣ ትምህርታዊና በጎ አድራጎት መርሐ ግብራት በደስታ እንካፈል።'
-                : 'Join us for inspiring worship, uplifting youth fellowship, holiday feasts, and enriching community programs across our parish.'}
+              {getFieldVal(
+                hSec,
+                'Tagline',
+                isAm
+                  ? 'በኅብረት እንሰብሰብ፤ በአንድነት እናምልክ፤ የቤተክርስቲያናችንን መንፈሳዊ፣ ትምህርታዊና በጎ አድራጎት መርሐ ግብራት በደስታ እንካፈል።'
+                  : 'Join us for inspiring worship, uplifting youth fellowship, holiday feasts, and enriching community programs across our parish.',
+                isAm
+              )}
             </p>
 
             {/* Quick Badges Row */}

@@ -12,6 +12,8 @@ import {
   getCurrentMemberProfile,
   updateCurrentMemberProfile,
   getCurrentMemberNotices,
+  markMemberNoticeRead,
+  markAllMemberNoticesRead,
   getCurrentMemberAttendance,
   getAdminNotices,
   createAdminNotice,
@@ -28,7 +30,14 @@ import {
 
 export const publicRegistrationRouter = Router();
 export const adminMembersRouter = Router();
+export const adminNoticesRouter = Router();
 export const memberPortalRouter = Router();
+
+// Admin Student Notices Router (/api/admin/notices)
+adminNoticesRouter.use(authenticate);
+adminNoticesRouter.get('/', getAdminNotices);
+adminNoticesRouter.post('/', createAdminNotice);
+adminNoticesRouter.delete('/:id', deleteAdminNotice);
 
 // Member Portal Protected Endpoints
 memberPortalRouter.use(authenticateMember);
@@ -40,6 +49,8 @@ memberPortalRouter.put('/profile', updateCurrentMemberProfile);
 memberPortalRouter.put('/me', updateCurrentMemberProfile);
 memberPortalRouter.get('/notices', getCurrentMemberNotices);
 memberPortalRouter.get('/me/notices', getCurrentMemberNotices);
+memberPortalRouter.patch('/notices/read-all', markAllMemberNoticesRead);
+memberPortalRouter.patch('/notices/:id/read', markMemberNoticeRead);
 memberPortalRouter.get('/attendance', getCurrentMemberAttendance);
 memberPortalRouter.get('/me/attendance', getCurrentMemberAttendance);
 

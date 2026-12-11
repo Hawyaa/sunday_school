@@ -75,8 +75,7 @@ export async function fetchAttendanceRoster(params?: {
       `/attendance/roster${qs}`
     );
     return res.data?.data ?? [];
-  } catch (error) {
-    console.error('Failed to fetch attendance roster:', error);
+  } catch {
     return [];
   }
 }
@@ -109,8 +108,7 @@ export async function fetchAttendanceSessions(params?: {
       sessions: res.data?.data ?? [],
       total: res.data?.pagination?.total ?? res.data?.data?.length ?? 0,
     };
-  } catch (error) {
-    console.error('Failed to fetch attendance sessions:', error);
+  } catch {
     return { sessions: [], total: 0 };
   }
 }
@@ -144,8 +142,7 @@ export async function fetchAttendanceStats(): Promise<AttendanceStats | null> {
       '/attendance/stats'
     );
     return res.data?.data ?? null;
-  } catch (error) {
-    console.error('Failed to fetch attendance stats:', error);
+  } catch {
     return null;
   }
 }

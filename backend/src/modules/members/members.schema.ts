@@ -51,6 +51,67 @@ export const createMemberRegistrationSchema = z
     youthSignatureDate: z.string().optional().nullable(),
   })
   .superRefine((data, ctx) => {
+    // Enforce age bounds and Division <-> Age consistency
+    if (data.age < 4) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['age'],
+        message: 'Student age must be at least 4 years.',
+      });
+    }
+    if (data.division === 'CHILDREN' && data.age > 14) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['division'],
+        message: 'Children division is for ages 4–14. Please select Intermediate or Youth.',
+      });
+    }
+    if (data.division === 'INTERMEDIATE' && (data.age < 13 || data.age > 17)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['division'],
+        message: 'Intermediate division is for ages 13–17.',
+      });
+    }
+    if (data.division === 'YOUTH' && data.age < 18) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['division'],
+        message: 'Youth division is for ages 18 and above.',
+      });
+    }
+
+    if (data.dateOfBirth) {
+      const dob = new Date(data.dateOfBirth);
+      const now = new Date();
+      if (isNaN(dob.getTime()) || dob > now) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['dateOfBirth'],
+          message: 'Date of birth cannot be in the future.',
+        });
+      } else {
+        let calcAge = now.getFullYear() - dob.getFullYear();
+        const mDiff = now.getMonth() - dob.getMonth();
+        if (mDiff < 0 || (mDiff === 0 && now.getDate() < dob.getDate())) {
+          calcAge--;
+        }
+        if (calcAge < 4) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['dateOfBirth'],
+            message: 'Birth year indicates age under 4 years, which is not eligible for registration.',
+          });
+        } else if (Math.abs(calcAge - data.age) > 1) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['age'],
+            message: `Age (${data.age}) does not match the selected date of birth (age ~${calcAge}).`,
+          });
+        }
+      }
+    }
+
     // If division is CHILDREN or INTERMEDIATE, parent consent/name is strongly recommended
     if ((data.division === 'CHILDREN' || data.division === 'INTERMEDIATE') && !data.parentConsent) {
       ctx.addIssue({

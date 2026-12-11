@@ -6,9 +6,19 @@
  * Steps: 1 Personal, 2 Church & address, 3 Contact & emergency, 4 Account & consent
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { API } from '@/lib/auth';
+import {
+  ETHIOPIAN_MONTHS,
+  daysInEthiopianMonth,
+  ethiopianToGregorian,
+  getCurrentEthiopianDate,
+  calculateAgeFromEthiopianDob,
+  recommendedDivisionForAge,
+  validateDivisionAndAge,
+  divisionLabel,
+} from '@/lib/ethiopianDate';
 
 const STEPS = ['Personal', 'Church', 'Contact', 'Confirm'];
 
@@ -51,9 +61,29 @@ function Field({ label, optional, children }: { label: string; optional?: boolea
 export function RegisterForm() {
   const [step, setStep] = useState(0);
   const [f, setF] = useState<Form>(EMPTY);
+  const [ecDob, setEcDob] = useState<{ year: string; month: string; day: string }>({
+    year: '',
+    month: '',
+    day: '',
+  });
   const [errors, setErrors] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState<{ number?: string } | null>(null);
+
+  const currentEc = useMemo(() => getCurrentEthiopianDate(), []);
+  const minEcYear = currentEc.year - 100;
+  const maxEcYear = currentEc.year - 4;
+  const ecYearOptions = useMemo(() => {
+    const arr: number[] = [];
+    for (let y = maxEcYear; y >= minEcYear; y--) arr.push(y);
+    return arr;
+  }, [minEcYear, maxEcYear]);
+
+  const maxDayForSelected = useMemo(() => {
+    const y = Number(ecDob.year) || currentEc.year;
+    const m = Number(ecDob.month) || 1;
+    return daysInEthiopianMonth(y, m);
+  }, [ecDob.year, ecDob.month, currentEc.year]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const text = (k: keyof Form) => ({
@@ -63,9 +93,65 @@ export function RegisterForm() {
   });
   const isYouth = f.division === 'YOUTH';
 
+  function handleEcDobChange(nextParts: { year: string; month: string; day: string }) {
+    const yNum = Number(nextParts.year);
+    const mNum = Number(nextParts.month);
+    let dNum = Number(nextParts.day);
+    if (yNum && mNum && dNum) {
+      const maxD = daysInEthiopianMonth(yNum, mNum);
+      if (dNum > maxD) {
+        dNum = maxD;
+        nextParts = { ...nextParts, day: String(maxD) };
+      }
+    }
+    setEcDob(nextParts);
+
+    if (yNum >= minEcYear && yNum <= currentEc.year && mNum >= 1 && mNum <= 13 && dNum >= 1) {
+      const gregDate = ethiopianToGregorian(yNum, mNum, dNum);
+      const calculatedAge = calculateAgeFromEthiopianDob(yNum, mNum, dNum);
+      const recDiv = recommendedDivisionForAge(calculatedAge);
+      setF((prev) => ({
+        ...prev,
+        dateOfBirth: gregDate.toISOString(),
+        age: calculatedAge >= 0 ? String(calculatedAge) : '',
+        division: !prev.division && calculatedAge >= 4 ? recDiv : prev.division,
+      }));
+    } else if (!nextParts.year && !nextParts.month && !nextParts.day) {
+      setF((prev) => ({ ...prev, dateOfBirth: '' }));
+    }
+  }
+
   function validate(s: number): string[] {
     const errs = REQUIRED[s].filter(({ key }) => !String(f[key]).trim()).map(({ label }) => `${label} is required`);
-    if (s === 0 && f.age && (Number(f.age) < 1 || Number(f.age) > 120)) errs.push('Please enter a valid age');
+    if (s === 0) {
+      const partialDob = Boolean(ecDob.year || ecDob.month || ecDob.day);
+      const fullDob = Boolean(ecDob.year && ecDob.month && ecDob.day);
+      if (partialDob && !fullDob) {
+        errs.push('Please select Month, Day, and Year for the Ethiopian Date of birth.');
+      }
+      if (fullDob) {
+        const yNum = Number(ecDob.year);
+        const mNum = Number(ecDob.month);
+        const dNum = Number(ecDob.day);
+        const dobAge = calculateAgeFromEthiopianDob(yNum, mNum, dNum);
+        if (yNum > currentEc.year || dobAge < 4) {
+          errs.push(
+            `Ethiopian birth year ${yNum} E.C. is too recent (current Ethiopian year is ${currentEc.year} E.C.; minimum age is 4).`
+          );
+        } else if (f.age && Math.abs(dobAge - Number(f.age)) > 1) {
+          errs.push(`Entered age (${f.age}) does not match the Ethiopian date of birth (calculated age: ${dobAge}).`);
+        }
+      }
+      if (f.age) {
+        const ageNum = Number(f.age);
+        const divCheck = validateDivisionAndAge(f.division, ageNum);
+        if (!divCheck.valid && divCheck.message && f.division) {
+          errs.push(divCheck.message);
+        } else if (ageNum < 4 || ageNum > 120) {
+          errs.push('Please enter a valid age between 4 and 120.');
+        }
+      }
+    }
     if (s === 3) {
       if (f.password.length < 6) errs.push('Password must be at least 6 characters');
       if (f.password !== f.confirm) errs.push('Passwords do not match');
@@ -161,15 +247,110 @@ export function RegisterForm() {
               <select {...text('registrationType')}><option value="LONG_TERM">Long term</option><option value="SHORT_TERM">Short term</option></select>
             </Field>
             <Field label="Division">
-              <select {...text('division')}><option value="">Select…</option><option value="CHILDREN">Children</option><option value="INTERMEDIATE">Intermediate</option><option value="YOUTH">Youth</option></select>
+              <select
+                value={f.division}
+                onChange={(e) => set('division', e.target.value)}
+                className={input}
+              >
+                <option value="">Select…</option>
+                <option value="CHILDREN">Children (ages 4–14)</option>
+                <option value="INTERMEDIATE">Intermediate (ages 13–17)</option>
+                <option value="YOUTH">Youth (ages 18+)</option>
+              </select>
             </Field>
             <Field label="Full name"><input {...text('fullName')} placeholder="As written on your ID" /></Field>
             <Field label="Christian name"><input {...text('christianName')} /></Field>
             <Field label="Gender">
               <select {...text('gender')}><option value="">Select…</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select>
             </Field>
-            <Field label="Age"><input {...text('age')} type="number" min={1} max={120} /></Field>
-            <Field label="Date of birth" optional><input {...text('dateOfBirth')} type="date" /></Field>
+            <Field label="Age">
+              <input
+                value={f.age}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const n = Number(val);
+                  setF((prev) => ({
+                    ...prev,
+                    age: val,
+                    division: !prev.division && n >= 4 && n <= 120 ? recommendedDivisionForAge(n) : prev.division,
+                  }));
+                }}
+                type="number"
+                min={4}
+                max={120}
+                placeholder="Auto-calculated from Ethiopian birth date"
+                className={input}
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <span className="mb-1 block font-sans text-[12px] font-medium text-[#082052]">
+                Date of birth — Ethiopian Calendar (የልደት ቀን በኢትዮጵያ ዘመን አቆጣጠር){' '}
+                <i className="font-normal not-italic text-[#8a93a8]">(optional, E.C. · current year {currentEc.year} ዓ.ም)</i>
+              </span>
+              <div className="grid grid-cols-3 gap-2.5">
+                <select
+                  aria-label="Ethiopian birth month"
+                  value={ecDob.month}
+                  onChange={(e) => handleEcDobChange({ ...ecDob, month: e.target.value })}
+                  className={input}
+                >
+                  <option value="">Month (ወር)</option>
+                  {ETHIOPIAN_MONTHS.map((m) => (
+                    <option key={m.number} value={m.number}>
+                      {m.en} ({m.am})
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Ethiopian birth day"
+                  value={ecDob.day}
+                  onChange={(e) => handleEcDobChange({ ...ecDob, day: e.target.value })}
+                  className={input}
+                >
+                  <option value="">Day (ቀን)</option>
+                  {Array.from({ length: maxDayForSelected }, (_, idx) => idx + 1).map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Ethiopian birth year"
+                  value={ecDob.year}
+                  onChange={(e) => handleEcDobChange({ ...ecDob, year: e.target.value })}
+                  className={input}
+                >
+                  <option value="">Year (ዓ.ም)</option>
+                  {ecYearOptions.map((yr) => (
+                    <option key={yr} value={yr}>
+                      {yr} E.C.
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {f.age && Number(f.age) >= 4 && (() => {
+                const check = validateDivisionAndAge(f.division, Number(f.age));
+                if (f.division && !check.valid) {
+                  return (
+                    <p className="mt-1.5 font-sans text-[12px] font-medium text-[#a03a2c]">
+                      ⚠ {check.message}{' '}
+                      <button
+                        type="button"
+                        onClick={() => set('division', check.recommended)}
+                        className="ml-1 underline font-semibold text-[#082052]"
+                      >
+                        Switch to {divisionLabel(check.recommended)}
+                      </button>
+                    </p>
+                  );
+                }
+                return (
+                  <p className="mt-1.5 font-sans text-[12px] text-[#35609a]">
+                    Recommended division for age {f.age}: <b>{divisionLabel(check.recommended)}</b>
+                  </p>
+                );
+              })()}
+            </div>
             <Field label="Mother's name" optional><input {...text('motherName')} /></Field>
             <div className="sm:col-span-2"><Field label="School or occupation" optional><input {...text('schoolOrOccupation')} /></Field></div>
           </>

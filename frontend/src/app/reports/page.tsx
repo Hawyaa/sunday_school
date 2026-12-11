@@ -8,11 +8,15 @@ import { useReportsData } from '@/hooks/useReportsData';
 import { useAppStore } from '@/lib/store';
 import { ReportViewer } from '@/components/reports/ReportViewer';
 import type { ChurchReport } from '@/types/report';
+import { useCmsPage, getSection, getFieldVal } from '@/lib/cmsStore';
 import './reports.css';
 
 export default function ReportsPage() {
   const { locale } = useAppStore();
   const isAm = locale === 'am';
+
+  const { page: reportsCms } = useCmsPage('reports');
+  const hSec = getSection(reportsCms, 'h');
 
   // Load live/stored reports
   const { reports, isLoading } = useReportsData('All', 'All Types', '');
@@ -100,18 +104,24 @@ export default function ReportsPage() {
           {/* Reports Hero Showcase (Clean, Static Presentation) */}
           <div className="bk">
             <div className="pgL">
-              <span className="kick">{isAm ? 'የሪፖርቶች ማዕከል' : 'REPORTS HUB'}</span>
+              <span className="kick">{getFieldVal(hSec, 'Eyebrow', isAm ? 'የሪፖርቶች ማዕከል' : 'REPORTS HUB', isAm)}</span>
               <h1>
-                <b>R</b>{isAm ? 'ፖርቶች' : 'eports'}
+                <b>{getFieldVal(hSec, 'Title', isAm ? 'ሪፖርቶች' : 'Reports', false).slice(0, 1)}</b>
+                {getFieldVal(hSec, 'Title', isAm ? 'ሪፖርቶች' : 'Reports', false).slice(1)}
               </h1>
               <p>
-                {isAm
-                  ? 'ትምህርታዊ፣ መንፈሳዊና ማህበራዊ አገልግሎቶችን ጨምሮ የተለያዩ ይፋዊ የቤተክርስቲያንና የአስተዳደር ሪፖርቶችን ይመልከቱ።'
-                  : 'Access and review various official church and administrative reports, including educational, service, and community reports.'}
+                {getFieldVal(
+                  hSec,
+                  'Intro',
+                  isAm
+                    ? 'ትምህርታዊ፣ መንፈሳዊና ማህበራዊ አገልግሎቶችን ጨምሮ የተለያዩ ይፋዊ የቤተክርስቲያንና የአስተዳደር ሪፖርቶችን ይመልከቱ።'
+                    : 'Access and review various official church and administrative reports, including educational, service, and community reports.',
+                  isAm
+                )}
               </p>
               <div>
                 <a className="btn bn" href="#list">
-                  {isAm ? 'ሁሉንም ሪፖርቶች ይመልከቱ →' : 'View all reports →'}
+                  {getFieldVal(hSec, 'Button label', isAm ? 'ሁሉንም ሪፖርቶች ይመልከቱ →' : 'View all reports →', isAm)}
                 </a>
               </div>
             </div>
@@ -119,11 +129,16 @@ export default function ReportsPage() {
             <div className="pgR">
               <span className="x">✛</span>
               <q>
-                {isAm
-                  ? '«መዝገባችሁ ባለበት ልባችሁ ደግሞ በዚያ ይሆናልና።»'
-                  : '“For where your treasure is, there your heart will be also.”'}
+                {getFieldVal(
+                  hSec,
+                  'Scripture quote',
+                  isAm
+                    ? '«መዝገባችሁ ባለበት ልባችሁ ደግሞ በዚያ ይሆናልና።»'
+                    : '“For where your treasure is, there your heart will be also.”',
+                  isAm
+                )}
               </q>
-              <small>{isAm ? 'ማቴዎስ ፮፥፳፩' : 'MATTHEW 6:21'}</small>
+              <small>{getFieldVal(hSec, 'Reference', isAm ? 'ማቴዎስ ፮፥፳፩' : 'MATTHEW 6:21', isAm)}</small>
             </div>
           </div>
 

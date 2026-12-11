@@ -1,0 +1,1635 @@
+{
+  "draftPages": {
+    "home": {
+      "n": "Home",
+      "secs": [
+        {
+          "id": "hero_bg",
+          "n": "Hero background (Video or Multiple Images)",
+          "k": "heroMedia",
+          "why": "Choose a looping video or a slideshow of multiple changing images behind the hero",
+          "nohide": true,
+          "open": true,
+          "heroMedia": {
+            "bgType": "images",
+            "intervalSeconds": 2,
+            "slides": [
+              {
+                "src": "http://localhost:5000/uploads/file-1796140296095-319783799.jpeg",
+                "alt": "Ethiopian Orthodox Church celebration",
+                "position": "center 40%"
+              },
+              {
+                "src": "http://localhost:5000/uploads/file-1796140851621-969921467.png",
+                "alt": "Hero slide",
+                "position": "center 35%"
+              }
+            ],
+            "videoUrl": "",
+            "videoPoster": "/images/hero/hero-1.jpg"
+          }
+        },
+        {
+          "id": "h",
+          "n": "Hero text & buttons",
+          "k": "text",
+          "why": "Headline, subtitle, description, and the two call-to-action buttons",
+          "nohide": true,
+          "open": true,
+          "f": [
+            {
+              "l": "Heading line 1",
+              "v": "Faith. Culture",
+              "am": "እምነት። ባህል።"
+            },
+            {
+              "l": "Heading line 2 (gold)",
+              "v": "Community.",
+              "am": "ሕብረት።"
+            },
+            {
+              "l": "Subtitle",
+              "v": "Abune Media · Sunday School Platform",
+              "am": "አቡነ ሚዲያ · የሰንበት ትምህርት ቤት"
+            },
+            {
+              "l": "Description",
+              "v": "A digital platform dedicated to sharing the teachings, spirituality, and rich heritage of the Ethiopian Orthodox Tewahedo Church.",
+              "am": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ እምነት፣ ሥርዓትና ትውፊት ማስተማሪያ ይፋዊ የሰንበት ትምህርት ቤት መድረክ።",
+              "a": true
+            },
+            {
+              "l": "Primary button label",
+              "v": "Explore Our Content",
+              "am": "ትምህርቶችን ይመልከቱ"
+            },
+            {
+              "l": "Primary button link",
+              "v": "/teachings"
+            },
+            {
+              "l": "Secondary button label",
+              "v": "View Schedule",
+              "am": "መርሐ ግብር ይመልከቱ"
+            },
+            {
+              "l": "Secondary button link",
+              "v": "/schedule"
+            }
+          ]
+        },
+        {
+          "id": "ns",
+          "n": "Next session floating card",
+          "k": "text",
+          "why": "The gold-bordered card overlapping the bottom of the hero",
+          "mv": true,
+          "f": [
+            {
+              "l": "Small label",
+              "v": "Next session",
+              "am": "ቀጣይ መርሐ ግብር"
+            },
+            {
+              "l": "Fallback title",
+              "v": "Sunday School Session",
+              "am": "የሰንበት ት/ቤት ጉባኤ"
+            },
+            {
+              "l": "Fallback schedule",
+              "v": "Meskerem 27 • 8:00 AM • Main hall",
+              "am": "መስከረም 27 • 2:00 ሰዓት • ዋናው አዳራሽ"
+            },
+            {
+              "l": "Button label",
+              "v": "Learn more",
+              "am": "ዝርዝሩን ይመልከቱ"
+            },
+            {
+              "l": "Button link",
+              "v": "/schedule"
+            }
+          ]
+        },
+        {
+          "id": "ev",
+          "n": "Upcoming events section",
+          "k": "text",
+          "why": "Heading above the live events grid (items sync from Events)",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Church Calendar",
+              "am": "የቤተክርስቲያን መርሐ ግብር"
+            },
+            {
+              "l": "Heading",
+              "v": "Upcoming events",
+              "am": "የሚመጡ መርሐ ግብሮች"
+            },
+            {
+              "l": "Right note",
+              "v": "Join us for worship, learning and fellowship.",
+              "am": "በአምልኮ፣ በትምህርትና በሕብረት ያሳልፉ።"
+            }
+          ]
+        },
+        {
+          "id": "tc",
+          "n": "Teachings showcase (“Faith made practical”)",
+          "k": "text",
+          "why": "Split photo, heading, description, checklist, and button",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Teachings",
+              "am": "ትምህርተ ሃይማኖት"
+            },
+            {
+              "l": "Heading",
+              "v": "Faith made practical",
+              "am": "እምነት በተግባር"
+            },
+            {
+              "l": "Lead paragraph",
+              "v": "Sunday school lessons and spiritual teachings, designed to help each person grow in the Ethiopian Orthodox faith.",
+              "am": "የሰንበት ትምህርት ቤት ትምህርቶችና መንፈሳዊ ጉባኤያት፣ እያንዳንዱ ምእመን በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ እምነቱ እንዲያድግ የተዘጋጀ።",
+              "a": true
+            },
+            {
+              "l": "Body paragraph",
+              "v": "From children's catechism to adult Bible study, every lesson is rooted in Scripture, the teachings of the Church Fathers, and the living tradition of the Tewahedo Church. Our teachers guide each learner patiently, so faith becomes part of everyday life at home, at church and in the community.",
+              "am": "ከሕፃናት ትምህርተ ሃይማኖት እስከ አዋቂዎች የመጽሐፍ ቅዱስ ጥናት፣ እያንዳንዱ ትምህርት በቅዱሳት መጻሕፍት፣ በቅዱሳን አባቶች ትምህርትና በተዋሕዶ ቤተክርስቲያን ሕያው ትውፊት ላይ የተመሠረተ ነው።",
+              "a": true
+            },
+            {
+              "l": "Section photo",
+              "v": "/images/teaching.jpg",
+              "img": true,
+              "accept": "image/*"
+            },
+            {
+              "l": "Photo caption",
+              "v": "Learn the faith, live the faith",
+              "am": "ሃይማኖትን መማር፣ በሃይማኖት መኖር"
+            },
+            {
+              "l": "Button label",
+              "v": "Discover teachings",
+              "am": "ትምህርቶችን ያስሱ"
+            },
+            {
+              "l": "Button link",
+              "v": "/teachings"
+            }
+          ],
+          "sub": {
+            "l": "Checklist points",
+            "cols": [
+              "English text",
+              "Amharic text"
+            ],
+            "items": [
+              [
+                "Lessons for children, youth and adults",
+                "ለሕፃናት፣ ለወጣቶችና ለአዋቂዎች የተዘጋጁ ትምህርቶች"
+              ],
+              [
+                "Rooted in Scripture and the Church Fathers",
+                "በቅዱሳት መጻሕፍትና በአበው ትምህርት ላይ የተመሠረተ"
+              ],
+              [
+                "Led by experienced Sunday school teachers",
+                "በሰንበት ትምህርት ቤት ልምድ ባላቸው መምህራን የሚመራ"
+              ],
+              [
+                "Video, audio and study notes to learn at your own pace",
+                "በራስዎ ፍጥነት ለመማር ቪዲዮ፣ ኦዲዮ እና የጥናት ማስታወሻዎች"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "gl",
+          "n": "Gallery section",
+          "k": "text",
+          "why": "Heading and subtitle above the homepage photo grid",
+          "mv": true,
+          "f": [
+            {
+              "l": "Heading",
+              "v": "Gallery.",
+              "am": "ማዕከለ ስዕል."
+            },
+            {
+              "l": "Subtitle",
+              "v": "Sacred moments from our church, Sunday school and community, selected by our media team.",
+              "am": "ከቤተክርስቲያናችን፣ ከሰንበት ትምህርት ቤታችን እና ከማህበረሰባችን የተመረጡ ቅዱሳት ጊዜያት።",
+              "a": true
+            },
+            {
+              "l": "Link label",
+              "v": "View all photos →",
+              "am": "ሁሉንም ፎቶዎች ይመልከቱ →"
+            }
+          ]
+        },
+        {
+          "id": "nw",
+          "n": "Latest announcements section",
+          "k": "text",
+          "why": "Heading above the homepage announcements layout",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "News & Events",
+              "am": "ዜናና መርሐ ግብሮች"
+            },
+            {
+              "l": "Heading",
+              "v": "Latest Announcements",
+              "am": "ወቅታዊ ማስታወቂያዎች"
+            },
+            {
+              "l": "See all label",
+              "v": "See all announcements",
+              "am": "ሁሉንም ማስታወቂያዎች ይመልከቱ"
+            }
+          ]
+        },
+        {
+          "id": "gv",
+          "n": "Tithes, Gifts & Offerings",
+          "k": "text",
+          "why": "Giving section text and bank transfer accounts",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Local Giving & Donations",
+              "am": "የአገር ውስጥ ስጦታዎችና ምጽዋት"
+            },
+            {
+              "l": "Heading",
+              "v": "For your tithes, gifts and offerings...",
+              "am": "ለአሥራት፣ ለስጦታና ለምጽዋት..."
+            },
+            {
+              "l": "Subtitle",
+              "v": "Transfer your tithes, offerings, and donations directly through any of our verified Ethiopian bank accounts below.",
+              "am": "አሥራት፣ ስጦታና ምጽዋትዎን ከዚህ በታች በተዘረዘሩት የታመኑ የኢትዮጵያ ባንኮች የሒሳብ ቁጥሮች በቀጥታ ማስተላለፍ ይችላሉ።",
+              "a": true
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "n": "Closing CTA banner",
+          "k": "text",
+          "why": "Bottom parchment banner before the footer",
+          "mv": true,
+          "f": [
+            {
+              "l": "Amharic calligraphy",
+              "v": "ጥበብ ለጉዞዎ"
+            },
+            {
+              "l": "Heading",
+              "v": "Faith • Culture • Community"
+            },
+            {
+              "l": "Text",
+              "v": "Our mission is to share the teachings and heritage of the Church with every generation.",
+              "am": "የቤተክርስቲያኗን ትምህርት፣ ሥርዓትና ቅርስ ለቀጣዩ ትውልድ ማስተላለፍ የሁላችንም ተልእኮ ነው።",
+              "a": true
+            },
+            {
+              "l": "Button 1",
+              "v": "Start learning",
+              "am": "ትምህርት ጀምር"
+            },
+            {
+              "l": "Button 1 link",
+              "v": "/teachings"
+            },
+            {
+              "l": "Button 2",
+              "v": "Contact us",
+              "am": "ያግኙን"
+            },
+            {
+              "l": "Button 2 link",
+              "v": "/contact"
+            }
+          ]
+        }
+      ]
+    },
+    "about": {
+      "n": "About",
+      "secs": [
+        {
+          "id": "h",
+          "n": "Hero (title, tagline & photo)",
+          "k": "text",
+          "why": "Top banner of the About page",
+          "nohide": true,
+          "f": [
+            {
+              "l": "Eyebrow pill",
+              "v": "Our Faith · Our Mission · Our Community",
+              "am": "የእምነትና የአገልግሎት ማዕከል"
+            },
+            {
+              "l": "Title",
+              "v": "About Us",
+              "am": "ስለ እኛ"
+            },
+            {
+              "l": "Tagline",
+              "v": "A sanctuary of prayer, spiritual growth, and enduring heritage.",
+              "am": "እምነታችን። ተልእኳችን። ማኅበረሰባችን።"
+            },
+            {
+              "l": "Intro paragraph",
+              "v": "Dedicated to preserving the sacred traditions of the Ethiopian Orthodox Tewahedo Church, uplifting families, and nurturing generations in living faith, wisdom, and fellowship.",
+              "am": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ቅዱስ ትውፊትና እምነት በመጠበቅ፣ ምእመናንንና ወጣቶችን በወንጌል እውነትና በክርስቲያናዊ ፍቅር የምናገለግል ማኅበረሰብ ነን።",
+              "a": true
+            },
+            {
+              "l": "Church hero photo",
+              "v": "/images/about-church.jpg",
+              "img": true,
+              "accept": "image/*"
+            },
+            {
+              "l": "Badge heading",
+              "v": "Debre Dioskoros",
+              "am": "ደብረ ዲዮስቆሮስ"
+            },
+            {
+              "l": "Badge caption",
+              "v": "Addis Ababa, Ethiopia",
+              "am": "አዲስ አበባ፣ ኢትዮጵያ"
+            }
+          ]
+        },
+        {
+          "id": "hs",
+          "n": "Hero statistics",
+          "k": "list",
+          "why": "The 3 numbers beside the title",
+          "cols": [
+            "Label",
+            "Value"
+          ],
+          "items": [
+            [
+              "Serving Since",
+              "1998"
+            ],
+            [
+              "Sunday Students",
+              "200+"
+            ],
+            [
+              "Active Ministries",
+              "4"
+            ]
+          ],
+          "max": 4
+        },
+        {
+          "id": "lg",
+          "n": "The Legacy of Abune Diskoros",
+          "k": "text",
+          "why": "Photo, years, story and 3 pillars",
+          "mv": true,
+          "open": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Sacred Legacy",
+              "am": "ታሪካችንና ቅርሳችን"
+            },
+            {
+              "l": "Heading",
+              "v": "The Legacy of Abune Diskoros",
+              "am": "የብፁዕ አቡነ ዲዮስቆሮስ መንፈሳዊ ቅርስ"
+            },
+            {
+              "l": "Patron name",
+              "v": "His Grace Abune Diskoros",
+              "am": "ብፁዕ አቡነ ዲዮስቆሮስ"
+            },
+            {
+              "l": "Story paragraph",
+              "v": "Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.",
+              "am": "ብፁዕ አቡነ ዲዮስቆሮስ ጥልቅ እምነት ያላቸው፣ ራእይ የነበራቸውና የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ያለመታከት ያገለገሉ አባት ነበሩ። ሕይወታቸውን ወንጌልን ለማዳረስ፣ ቤተክርስቲያንን ለማጽናት እና የምእመናንን መንፈሳዊና ማኅበራዊ ሕይወት ከፍ ለማድረግ ሰጥተዋል።",
+              "a": true
+            },
+            {
+              "l": "Portrait photo",
+              "v": "/images/abune-diskoros-portrait.png",
+              "img": true,
+              "accept": "image/*"
+            },
+            {
+              "l": "Years caption",
+              "v": "1930 – 2008"
+            },
+            {
+              "l": "Role caption",
+              "v": "Shepherd & Teacher",
+              "am": "እረኛና መምህር"
+            },
+            {
+              "l": "Button label",
+              "v": "Our journey",
+              "am": "የጉዟችን ታሪክ"
+            },
+            {
+              "l": "Motto",
+              "v": "A timeless heritage grounded in faith",
+              "am": "በእምነት የጸና ዘመን ተሻጋሪ ቅርስ"
+            }
+          ],
+          "sub": {
+            "l": "Three pillars",
+            "cols": [
+              "Title",
+              "Short text"
+            ],
+            "items": [
+              [
+                "Gospel",
+                "Spread the faith"
+              ],
+              [
+                "Church",
+                "Strengthened the body"
+              ],
+              [
+                "Faithful",
+                "Uplifted the lives"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "tl",
+          "n": "Timeline: A Path of Faith and Service",
+          "k": "list",
+          "why": "Years on the dotted line. Add, remove or reorder",
+          "mv": true,
+          "intro": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Journey",
+              "am": "የጉዞ ማኅደር"
+            },
+            {
+              "l": "Heading",
+              "v": "A Path of Faith and Service",
+              "am": "የእምነትና የአገልግሎት ጎዳና"
+            },
+            {
+              "l": "Intro text",
+              "v": "Every milestone grew from one aim: keeping the faith alive and within reach of every member of the community.",
+              "am": "እያንዳንዱ ወሳኝ ምዕራፍ የተጀመረው ከአንድ ዓላማ ነው፦ እምነት ሕያው ሆኖ ለእያንዳንዱ የማኅበረሰብ አባል ተደራሽ እንዲሆን ማድረግ።",
+              "a": true
+            }
+          ],
+          "cols": [
+            "Year",
+            "Title",
+            "Description"
+          ],
+          "items": [
+            [
+              "1998",
+              "The Beginning",
+              "Our ministry began, gathering the faithful in prayer and study."
+            ],
+            [
+              "2006",
+              "Digital Platform",
+              "Teachings and study materials began reaching the community online."
+            ],
+            [
+              "2012",
+              "Constant Expansion",
+              "Hymns, scripture study and outreach were added to our work."
+            ]
+          ]
+        },
+        {
+          "id": "mv",
+          "n": "Mission · Vision · Values",
+          "k": "list",
+          "why": "The three cards under “Guided by Faith, Driven by Service”",
+          "mv": true,
+          "intro": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Mission & Vision",
+              "am": "ተልእኮና ራእይ"
+            },
+            {
+              "l": "Heading",
+              "v": "Guided by Faith, Driven by Service",
+              "am": "በእምነት እየተመራን፣ በአገልግሎት እየተጋን"
+            },
+            {
+              "l": "Intro text",
+              "v": "We are committed to preserving and sharing the spiritual heritage of the Ethiopian Orthodox Tewahedo Church through worship, learning and care for one another.",
+              "am": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን መንፈሳዊ ቅርስ በአምልኮ፣ በትምህርት እና እርስ በርስ በመተሳሰብ ለመጠበቅና ለማካፈል ቆርጠን ተነስተናል።",
+              "a": true
+            }
+          ],
+          "cols": [
+            "Card title",
+            "Text"
+          ],
+          "items": [
+            [
+              "Our Mission",
+              "To proclaim the Gospel, nurture the faithful and serve the community with love."
+            ],
+            [
+              "Our Vision",
+              "A united, learned and compassionate church family, rooted in the faith of our fathers."
+            ],
+            [
+              "Our Values",
+              "Faith, Community, Knowledge, Compassion, Integrity"
+            ]
+          ],
+          "max": 3
+        },
+        {
+          "id": "sc",
+          "n": "Scripture strip",
+          "k": "text",
+          "mv": true,
+          "f": [
+            {
+              "l": "Verse",
+              "v": "Faith, if it hath not works, is dead, being alone.",
+              "am": "«እምነት ከሥራ የተለየ ከሆነ በራሱ የሞተ ነው።»"
+            },
+            {
+              "l": "Reference",
+              "v": "JAMES 2:17",
+              "am": "ያዕቆብ 2፥17"
+            }
+          ]
+        },
+        {
+          "id": "ss",
+          "n": "Sunday School Journey",
+          "k": "text",
+          "why": "Dark section with 3 numbers and the children quote",
+          "mv": true,
+          "f": [
+            {
+              "l": "Heading",
+              "v": "Sunday School Journey",
+              "am": "የሰንበት ት/ቤት ጉዞ"
+            },
+            {
+              "l": "Subtitle",
+              "v": "Teaching the next generation",
+              "am": "ቀጣዩን ትውልድ ማስተማር"
+            },
+            {
+              "l": "Paragraph",
+              "v": "Our Sunday School gives children and young people a place to learn scripture, the hymns and the traditions of the Church, and to grow in Christian fellowship.",
+              "am": "የሰንበት ትምህርት ቤታችን ለሕፃናትና ወጣቶች ቅዱሳት መጻሕፍትን፣ ያሬዳዊ ዜማዎችንና የቤተክርስቲያንን ሥርዓት የሚማሩበት እና በክርስቲያናዊ ሕብረት የሚያድጉበት ቅዱስ ስፍራ ነው።",
+              "a": true
+            },
+            {
+              "l": "Quote",
+              "v": "Let the little children come to me, and do not hinder them.",
+              "am": "«ሕፃናትን ወደ እኔ ይመጡ ዘንድ ተዉአቸው አትከልክሏቸው፤»",
+              "a": true
+            },
+            {
+              "l": "Quote reference",
+              "v": "MARK 10:14",
+              "am": "ማርቆስ 10፥14"
+            }
+          ],
+          "sub": {
+            "l": "Numbers",
+            "cols": [
+              "Label",
+              "Value"
+            ],
+            "items": [
+              [
+                "Students",
+                "200+"
+              ],
+              [
+                "Teachers",
+                "20"
+              ],
+              [
+                "Years",
+                "15"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "mw",
+          "n": "More Ways to Serve",
+          "k": "list",
+          "why": "4 service cards",
+          "mv": true,
+          "intro": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Ministries",
+              "am": "አገልግሎቶቻችን"
+            },
+            {
+              "l": "Heading",
+              "v": "More Ways to Serve",
+              "am": "የተለያዩ የአገልግሎት ዘርፎች"
+            },
+            {
+              "l": "Intro text",
+              "v": "Through our ministries, education and community programs, there is a place for every member to grow and to give.",
+              "am": "በልዩ ልዩ አገልግሎቶቻችን፣ የትምህርትና የማኅበረሰብ መርሐ ግብሮቻችን እያንዳንዱ አባል የሚያድግበትና የበረከት ተካፋይ የሚሆንበት ዕድል አለ።",
+              "a": true
+            }
+          ],
+          "cols": [
+            "Title",
+            "Description",
+            "Link"
+          ],
+          "items": [
+            [
+              "Worship & Spiritual Music",
+              "Join the choir and the ministry that leads our services.",
+              "/mezmur"
+            ],
+            [
+              "Community Service",
+              "Support families in need through outreach and charity work.",
+              "/announcements"
+            ],
+            [
+              "Cultural Heritage",
+              "Preserve the heritage, language and traditions of the Church.",
+              "/teachings"
+            ],
+            [
+              "Events & Gatherings",
+              "Celebrate feasts, festivals and fellowship through the year.",
+              "/events"
+            ]
+          ],
+          "max": 6
+        },
+        {
+          "id": "cta",
+          "n": "Closing banner",
+          "k": "text",
+          "mv": true,
+          "f": [
+            {
+              "l": "Amharic calligraphy",
+              "v": "ጥበብ ለጉዞዎ"
+            },
+            {
+              "l": "Heading",
+              "v": "Faith • Culture • Community"
+            },
+            {
+              "l": "Text",
+              "v": "Our mission is to share the teachings and heritage of the Church with every generation.",
+              "am": "የቤተክርስቲያኗን ትምህርት፣ ሥርዓትና ቅርስ ለቀጣዩ ትውልድ ማስተላለፍ የሁላችንም ተልእኮ ነው።",
+              "a": true
+            },
+            {
+              "l": "Button 1",
+              "v": "Start learning",
+              "am": "ትምህርት ጀምር"
+            },
+            {
+              "l": "Button 1 link",
+              "v": "/teachings"
+            },
+            {
+              "l": "Button 2",
+              "v": "Contact us",
+              "am": "ያግኙን"
+            },
+            {
+              "l": "Button 2 link",
+              "v": "/contact"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "publishedPages": {
+    "home": {
+      "n": "Home",
+      "secs": [
+        {
+          "id": "hero_bg",
+          "n": "Hero background (Video or Multiple Images)",
+          "k": "heroMedia",
+          "why": "Choose a looping video or a slideshow of multiple changing images behind the hero",
+          "nohide": true,
+          "open": true,
+          "heroMedia": {
+            "bgType": "images",
+            "intervalSeconds": 2,
+            "slides": [
+              {
+                "src": "http://localhost:5000/uploads/file-1796140296095-319783799.jpeg",
+                "alt": "Ethiopian Orthodox Church celebration",
+                "position": "center 40%"
+              },
+              {
+                "src": "http://localhost:5000/uploads/file-1796140851621-969921467.png",
+                "alt": "Hero slide",
+                "position": "center 35%"
+              }
+            ],
+            "videoUrl": "",
+            "videoPoster": "/images/hero/hero-1.jpg"
+          }
+        },
+        {
+          "id": "h",
+          "n": "Hero text & buttons",
+          "k": "text",
+          "why": "Headline, subtitle, description, and the two call-to-action buttons",
+          "nohide": true,
+          "open": true,
+          "f": [
+            {
+              "l": "Heading line 1",
+              "v": "Faith. Culture",
+              "am": "እምነት። ባህል።"
+            },
+            {
+              "l": "Heading line 2 (gold)",
+              "v": "Community.",
+              "am": "ሕብረት።"
+            },
+            {
+              "l": "Subtitle",
+              "v": "Abune Media · Sunday School Platform",
+              "am": "አቡነ ሚዲያ · የሰንበት ትምህርት ቤት"
+            },
+            {
+              "l": "Description",
+              "v": "A digital platform dedicated to sharing the teachings, spirituality, and rich heritage of the Ethiopian Orthodox Tewahedo Church.",
+              "am": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ እምነት፣ ሥርዓትና ትውፊት ማስተማሪያ ይፋዊ የሰንበት ትምህርት ቤት መድረክ።",
+              "a": true
+            },
+            {
+              "l": "Primary button label",
+              "v": "Explore Our Content",
+              "am": "ትምህርቶችን ይመልከቱ"
+            },
+            {
+              "l": "Primary button link",
+              "v": "/teachings"
+            },
+            {
+              "l": "Secondary button label",
+              "v": "View Schedule",
+              "am": "መርሐ ግብር ይመልከቱ"
+            },
+            {
+              "l": "Secondary button link",
+              "v": "/schedule"
+            }
+          ]
+        },
+        {
+          "id": "ns",
+          "n": "Next session floating card",
+          "k": "text",
+          "why": "The gold-bordered card overlapping the bottom of the hero",
+          "mv": true,
+          "f": [
+            {
+              "l": "Small label",
+              "v": "Next session",
+              "am": "ቀጣይ መርሐ ግብር"
+            },
+            {
+              "l": "Fallback title",
+              "v": "Sunday School Session",
+              "am": "የሰንበት ት/ቤት ጉባኤ"
+            },
+            {
+              "l": "Fallback schedule",
+              "v": "Meskerem 27 • 8:00 AM • Main hall",
+              "am": "መስከረም 27 • 2:00 ሰዓት • ዋናው አዳራሽ"
+            },
+            {
+              "l": "Button label",
+              "v": "Learn more",
+              "am": "ዝርዝሩን ይመልከቱ"
+            },
+            {
+              "l": "Button link",
+              "v": "/schedule"
+            }
+          ]
+        },
+        {
+          "id": "ev",
+          "n": "Upcoming events section",
+          "k": "text",
+          "why": "Heading above the live events grid (items sync from Events)",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Church Calendar",
+              "am": "የቤተክርስቲያን መርሐ ግብር"
+            },
+            {
+              "l": "Heading",
+              "v": "Upcoming events",
+              "am": "የሚመጡ መርሐ ግብሮች"
+            },
+            {
+              "l": "Right note",
+              "v": "Join us for worship, learning and fellowship.",
+              "am": "በአምልኮ፣ በትምህርትና በሕብረት ያሳልፉ።"
+            }
+          ]
+        },
+        {
+          "id": "tc",
+          "n": "Teachings showcase (“Faith made practical”)",
+          "k": "text",
+          "why": "Split photo, heading, description, checklist, and button",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Teachings",
+              "am": "ትምህርተ ሃይማኖት"
+            },
+            {
+              "l": "Heading",
+              "v": "Faith made practical",
+              "am": "እምነት በተግባር"
+            },
+            {
+              "l": "Lead paragraph",
+              "v": "Sunday school lessons and spiritual teachings, designed to help each person grow in the Ethiopian Orthodox faith.",
+              "am": "የሰንበት ትምህርት ቤት ትምህርቶችና መንፈሳዊ ጉባኤያት፣ እያንዳንዱ ምእመን በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ እምነቱ እንዲያድግ የተዘጋጀ።",
+              "a": true
+            },
+            {
+              "l": "Body paragraph",
+              "v": "From children's catechism to adult Bible study, every lesson is rooted in Scripture, the teachings of the Church Fathers, and the living tradition of the Tewahedo Church. Our teachers guide each learner patiently, so faith becomes part of everyday life at home, at church and in the community.",
+              "am": "ከሕፃናት ትምህርተ ሃይማኖት እስከ አዋቂዎች የመጽሐፍ ቅዱስ ጥናት፣ እያንዳንዱ ትምህርት በቅዱሳት መጻሕፍት፣ በቅዱሳን አባቶች ትምህርትና በተዋሕዶ ቤተክርስቲያን ሕያው ትውፊት ላይ የተመሠረተ ነው።",
+              "a": true
+            },
+            {
+              "l": "Section photo",
+              "v": "/images/teaching.jpg",
+              "img": true,
+              "accept": "image/*"
+            },
+            {
+              "l": "Photo caption",
+              "v": "Learn the faith, live the faith",
+              "am": "ሃይማኖትን መማር፣ በሃይማኖት መኖር"
+            },
+            {
+              "l": "Button label",
+              "v": "Discover teachings",
+              "am": "ትምህርቶችን ያስሱ"
+            },
+            {
+              "l": "Button link",
+              "v": "/teachings"
+            }
+          ],
+          "sub": {
+            "l": "Checklist points",
+            "cols": [
+              "English text",
+              "Amharic text"
+            ],
+            "items": [
+              [
+                "Lessons for children, youth and adults",
+                "ለሕፃናት፣ ለወጣቶችና ለአዋቂዎች የተዘጋጁ ትምህርቶች"
+              ],
+              [
+                "Rooted in Scripture and the Church Fathers",
+                "በቅዱሳት መጻሕፍትና በአበው ትምህርት ላይ የተመሠረተ"
+              ],
+              [
+                "Led by experienced Sunday school teachers",
+                "በሰንበት ትምህርት ቤት ልምድ ባላቸው መምህራን የሚመራ"
+              ],
+              [
+                "Video, audio and study notes to learn at your own pace",
+                "በራስዎ ፍጥነት ለመማር ቪዲዮ፣ ኦዲዮ እና የጥናት ማስታወሻዎች"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "gl",
+          "n": "Gallery section",
+          "k": "text",
+          "why": "Heading and subtitle above the homepage photo grid",
+          "mv": true,
+          "f": [
+            {
+              "l": "Heading",
+              "v": "Gallery.",
+              "am": "ማዕከለ ስዕል."
+            },
+            {
+              "l": "Subtitle",
+              "v": "Sacred moments from our church, Sunday school and community, selected by our media team.",
+              "am": "ከቤተክርስቲያናችን፣ ከሰንበት ትምህርት ቤታችን እና ከማህበረሰባችን የተመረጡ ቅዱሳት ጊዜያት።",
+              "a": true
+            },
+            {
+              "l": "Link label",
+              "v": "View all photos →",
+              "am": "ሁሉንም ፎቶዎች ይመልከቱ →"
+            }
+          ]
+        },
+        {
+          "id": "nw",
+          "n": "Latest announcements section",
+          "k": "text",
+          "why": "Heading above the homepage announcements layout",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "News & Events",
+              "am": "ዜናና መርሐ ግብሮች"
+            },
+            {
+              "l": "Heading",
+              "v": "Latest Announcements",
+              "am": "ወቅታዊ ማስታወቂያዎች"
+            },
+            {
+              "l": "See all label",
+              "v": "See all announcements",
+              "am": "ሁሉንም ማስታወቂያዎች ይመልከቱ"
+            }
+          ]
+        },
+        {
+          "id": "gv",
+          "n": "Tithes, Gifts & Offerings",
+          "k": "text",
+          "why": "Giving section text and bank transfer accounts",
+          "mv": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Local Giving & Donations",
+              "am": "የአገር ውስጥ ስጦታዎችና ምጽዋት"
+            },
+            {
+              "l": "Heading",
+              "v": "For your tithes, gifts and offerings...",
+              "am": "ለአሥራት፣ ለስጦታና ለምጽዋት..."
+            },
+            {
+              "l": "Subtitle",
+              "v": "Transfer your tithes, offerings, and donations directly through any of our verified Ethiopian bank accounts below.",
+              "am": "አሥራት፣ ስጦታና ምጽዋትዎን ከዚህ በታች በተዘረዘሩት የታመኑ የኢትዮጵያ ባንኮች የሒሳብ ቁጥሮች በቀጥታ ማስተላለፍ ይችላሉ።",
+              "a": true
+            }
+          ]
+        },
+        {
+          "id": "cta",
+          "n": "Closing CTA banner",
+          "k": "text",
+          "why": "Bottom parchment banner before the footer",
+          "mv": true,
+          "f": [
+            {
+              "l": "Amharic calligraphy",
+              "v": "ጥበብ ለጉዞዎ"
+            },
+            {
+              "l": "Heading",
+              "v": "Faith • Culture • Community"
+            },
+            {
+              "l": "Text",
+              "v": "Our mission is to share the teachings and heritage of the Church with every generation.",
+              "am": "የቤተክርስቲያኗን ትምህርት፣ ሥርዓትና ቅርስ ለቀጣዩ ትውልድ ማስተላለፍ የሁላችንም ተልእኮ ነው።",
+              "a": true
+            },
+            {
+              "l": "Button 1",
+              "v": "Start learning",
+              "am": "ትምህርት ጀምር"
+            },
+            {
+              "l": "Button 1 link",
+              "v": "/teachings"
+            },
+            {
+              "l": "Button 2",
+              "v": "Contact us",
+              "am": "ያግኙን"
+            },
+            {
+              "l": "Button 2 link",
+              "v": "/contact"
+            }
+          ]
+        }
+      ]
+    },
+    "about": {
+      "n": "About",
+      "secs": [
+        {
+          "id": "h",
+          "n": "Hero (title, tagline & photo)",
+          "k": "text",
+          "why": "Top banner of the About page",
+          "nohide": true,
+          "f": [
+            {
+              "l": "Eyebrow pill",
+              "v": "Our Faith · Our Mission · Our Community",
+              "am": "የእምነትና የአገልግሎት ማዕከል"
+            },
+            {
+              "l": "Title",
+              "v": "About Us",
+              "am": "ስለ እኛ"
+            },
+            {
+              "l": "Tagline",
+              "v": "A sanctuary of prayer, spiritual growth, and enduring heritage.",
+              "am": "እምነታችን። ተልእኳችን። ማኅበረሰባችን።"
+            },
+            {
+              "l": "Intro paragraph",
+              "v": "Dedicated to preserving the sacred traditions of the Ethiopian Orthodox Tewahedo Church, uplifting families, and nurturing generations in living faith, wisdom, and fellowship.",
+              "am": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ቅዱስ ትውፊትና እምነት በመጠበቅ፣ ምእመናንንና ወጣቶችን በወንጌል እውነትና በክርስቲያናዊ ፍቅር የምናገለግል ማኅበረሰብ ነን።",
+              "a": true
+            },
+            {
+              "l": "Church hero photo",
+              "v": "/images/about-church.jpg",
+              "img": true,
+              "accept": "image/*"
+            },
+            {
+              "l": "Badge heading",
+              "v": "Debre Dioskoros",
+              "am": "ደብረ ዲዮስቆሮስ"
+            },
+            {
+              "l": "Badge caption",
+              "v": "Addis Ababa, Ethiopia",
+              "am": "አዲስ አበባ፣ ኢትዮጵያ"
+            }
+          ]
+        },
+        {
+          "id": "hs",
+          "n": "Hero statistics",
+          "k": "list",
+          "why": "The 3 numbers beside the title",
+          "cols": [
+            "Label",
+            "Value"
+          ],
+          "items": [
+            [
+              "Serving Since",
+              "1998"
+            ],
+            [
+              "Sunday Students",
+              "200+"
+            ],
+            [
+              "Active Ministries",
+              "4"
+            ]
+          ],
+          "max": 4
+        },
+        {
+          "id": "lg",
+          "n": "The Legacy of Abune Diskoros",
+          "k": "text",
+          "why": "Photo, years, story and 3 pillars",
+          "mv": true,
+          "open": true,
+          "f": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Sacred Legacy",
+              "am": "ታሪካችንና ቅርሳችን"
+            },
+            {
+              "l": "Heading",
+              "v": "The Legacy of Abune Diskoros",
+              "am": "የብፁዕ አቡነ ዲዮስቆሮስ መንፈሳዊ ቅርስ"
+            },
+            {
+              "l": "Patron name",
+              "v": "His Grace Abune Diskoros",
+              "am": "ብፁዕ አቡነ ዲዮስቆሮስ"
+            },
+            {
+              "l": "Story paragraph",
+              "v": "Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.",
+              "am": "ብፁዕ አቡነ ዲዮስቆሮስ ጥልቅ እምነት ያላቸው፣ ራእይ የነበራቸውና የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ያለመታከት ያገለገሉ አባት ነበሩ። ሕይወታቸውን ወንጌልን ለማዳረስ፣ ቤተክርስቲያንን ለማጽናት እና የምእመናንን መንፈሳዊና ማኅበራዊ ሕይወት ከፍ ለማድረግ ሰጥተዋል።",
+              "a": true
+            },
+            {
+              "l": "Portrait photo",
+              "v": "/images/abune-diskoros-portrait.png",
+              "img": true,
+              "accept": "image/*"
+            },
+            {
+              "l": "Years caption",
+              "v": "1930 – 2008"
+            },
+            {
+              "l": "Role caption",
+              "v": "Shepherd & Teacher",
+              "am": "እረኛና መምህር"
+            },
+            {
+              "l": "Button label",
+              "v": "Our journey",
+              "am": "የጉዟችን ታሪክ"
+            },
+            {
+              "l": "Motto",
+              "v": "A timeless heritage grounded in faith",
+              "am": "በእምነት የጸና ዘመን ተሻጋሪ ቅርስ"
+            }
+          ],
+          "sub": {
+            "l": "Three pillars",
+            "cols": [
+              "Title",
+              "Short text"
+            ],
+            "items": [
+              [
+                "Gospel",
+                "Spread the faith"
+              ],
+              [
+                "Church",
+                "Strengthened the body"
+              ],
+              [
+                "Faithful",
+                "Uplifted the lives"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "tl",
+          "n": "Timeline: A Path of Faith and Service",
+          "k": "list",
+          "why": "Years on the dotted line. Add, remove or reorder",
+          "mv": true,
+          "intro": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Journey",
+              "am": "የጉዞ ማኅደር"
+            },
+            {
+              "l": "Heading",
+              "v": "A Path of Faith and Service",
+              "am": "የእምነትና የአገልግሎት ጎዳና"
+            },
+            {
+              "l": "Intro text",
+              "v": "Every milestone grew from one aim: keeping the faith alive and within reach of every member of the community.",
+              "am": "እያንዳንዱ ወሳኝ ምዕራፍ የተጀመረው ከአንድ ዓላማ ነው፦ እምነት ሕያው ሆኖ ለእያንዳንዱ የማኅበረሰብ አባል ተደራሽ እንዲሆን ማድረግ።",
+              "a": true
+            }
+          ],
+          "cols": [
+            "Year",
+            "Title",
+            "Description"
+          ],
+          "items": [
+            [
+              "1998",
+              "The Beginning",
+              "Our ministry began, gathering the faithful in prayer and study."
+            ],
+            [
+              "2006",
+              "Digital Platform",
+              "Teachings and study materials began reaching the community online."
+            ],
+            [
+              "2012",
+              "Constant Expansion",
+              "Hymns, scripture study and outreach were added to our work."
+            ]
+          ]
+        },
+        {
+          "id": "mv",
+          "n": "Mission · Vision · Values",
+          "k": "list",
+          "why": "The three cards under “Guided by Faith, Driven by Service”",
+          "mv": true,
+          "intro": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Mission & Vision",
+              "am": "ተልእኮና ራእይ"
+            },
+            {
+              "l": "Heading",
+              "v": "Guided by Faith, Driven by Service",
+              "am": "በእምነት እየተመራን፣ በአገልግሎት እየተጋን"
+            },
+            {
+              "l": "Intro text",
+              "v": "We are committed to preserving and sharing the spiritual heritage of the Ethiopian Orthodox Tewahedo Church through worship, learning and care for one another.",
+              "am": "የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን መንፈሳዊ ቅርስ በአምልኮ፣ በትምህርት እና እርስ በርስ በመተሳሰብ ለመጠበቅና ለማካፈል ቆርጠን ተነስተናል።",
+              "a": true
+            }
+          ],
+          "cols": [
+            "Card title",
+            "Text"
+          ],
+          "items": [
+            [
+              "Our Mission",
+              "To proclaim the Gospel, nurture the faithful and serve the community with love."
+            ],
+            [
+              "Our Vision",
+              "A united, learned and compassionate church family, rooted in the faith of our fathers."
+            ],
+            [
+              "Our Values",
+              "Faith, Community, Knowledge, Compassion, Integrity"
+            ]
+          ],
+          "max": 3
+        },
+        {
+          "id": "sc",
+          "n": "Scripture strip",
+          "k": "text",
+          "mv": true,
+          "f": [
+            {
+              "l": "Verse",
+              "v": "Faith, if it hath not works, is dead, being alone.",
+              "am": "«እምነት ከሥራ የተለየ ከሆነ በራሱ የሞተ ነው።»"
+            },
+            {
+              "l": "Reference",
+              "v": "JAMES 2:17",
+              "am": "ያዕቆብ 2፥17"
+            }
+          ]
+        },
+        {
+          "id": "ss",
+          "n": "Sunday School Journey",
+          "k": "text",
+          "why": "Dark section with 3 numbers and the children quote",
+          "mv": true,
+          "f": [
+            {
+              "l": "Heading",
+              "v": "Sunday School Journey",
+              "am": "የሰንበት ት/ቤት ጉዞ"
+            },
+            {
+              "l": "Subtitle",
+              "v": "Teaching the next generation",
+              "am": "ቀጣዩን ትውልድ ማስተማር"
+            },
+            {
+              "l": "Paragraph",
+              "v": "Our Sunday School gives children and young people a place to learn scripture, the hymns and the traditions of the Church, and to grow in Christian fellowship.",
+              "am": "የሰንበት ትምህርት ቤታችን ለሕፃናትና ወጣቶች ቅዱሳት መጻሕፍትን፣ ያሬዳዊ ዜማዎችንና የቤተክርስቲያንን ሥርዓት የሚማሩበት እና በክርስቲያናዊ ሕብረት የሚያድጉበት ቅዱስ ስፍራ ነው።",
+              "a": true
+            },
+            {
+              "l": "Quote",
+              "v": "Let the little children come to me, and do not hinder them.",
+              "am": "«ሕፃናትን ወደ እኔ ይመጡ ዘንድ ተዉአቸው አትከልክሏቸው፤»",
+              "a": true
+            },
+            {
+              "l": "Quote reference",
+              "v": "MARK 10:14",
+              "am": "ማርቆስ 10፥14"
+            }
+          ],
+          "sub": {
+            "l": "Numbers",
+            "cols": [
+              "Label",
+              "Value"
+            ],
+            "items": [
+              [
+                "Students",
+                "200+"
+              ],
+              [
+                "Teachers",
+                "20"
+              ],
+              [
+                "Years",
+                "15"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "mw",
+          "n": "More Ways to Serve",
+          "k": "list",
+          "why": "4 service cards",
+          "mv": true,
+          "intro": [
+            {
+              "l": "Eyebrow",
+              "v": "Our Ministries",
+              "am": "አገልግሎቶቻችን"
+            },
+            {
+              "l": "Heading",
+              "v": "More Ways to Serve",
+              "am": "የተለያዩ የአገልግሎት ዘርፎች"
+            },
+            {
+              "l": "Intro text",
+              "v": "Through our ministries, education and community programs, there is a place for every member to grow and to give.",
+              "am": "በልዩ ልዩ አገልግሎቶቻችን፣ የትምህርትና የማኅበረሰብ መርሐ ግብሮቻችን እያንዳንዱ አባል የሚያድግበትና የበረከት ተካፋይ የሚሆንበት ዕድል አለ።",
+              "a": true
+            }
+          ],
+          "cols": [
+            "Title",
+            "Description",
+            "Link"
+          ],
+          "items": [
+            [
+              "Worship & Spiritual Music",
+              "Join the choir and the ministry that leads our services.",
+              "/mezmur"
+            ],
+            [
+              "Community Service",
+              "Support families in need through outreach and charity work.",
+              "/announcements"
+            ],
+            [
+              "Cultural Heritage",
+              "Preserve the heritage, language and traditions of the Church.",
+              "/teachings"
+            ],
+            [
+              "Events & Gatherings",
+              "Celebrate feasts, festivals and fellowship through the year.",
+              "/events"
+            ]
+          ],
+          "max": 6
+        },
+        {
+          "id": "cta",
+          "n": "Closing banner",
+          "k": "text",
+          "mv": true,
+          "f": [
+            {
+              "l": "Amharic calligraphy",
+              "v": "ጥበብ ለጉዞዎ"
+            },
+            {
+              "l": "Heading",
+              "v": "Faith • Culture • Community"
+            },
+            {
+              "l": "Text",
+              "v": "Our mission is to share the teachings and heritage of the Church with every generation.",
+              "am": "የቤተክርስቲያኗን ትምህርት፣ ሥርዓትና ቅርስ ለቀጣዩ ትውልድ ማስተላለፍ የሁላችንም ተልእኮ ነው።",
+              "a": true
+            },
+            {
+              "l": "Button 1",
+              "v": "Start learning",
+              "am": "ትምህርት ጀምር"
+            },
+            {
+              "l": "Button 1 link",
+              "v": "/teachings"
+            },
+            {
+              "l": "Button 2",
+              "v": "Contact us",
+              "am": "ያግኙን"
+            },
+            {
+              "l": "Button 2 link",
+              "v": "/contact"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "draftVisibleSections": {},
+  "publishedVisibleSections": {},
+  "settings": {
+    "websiteName": "Abune Media",
+    "logoUrl": "/abun.jpg",
+    "faviconUrl": "/favicon.ico",
+    "address": "Addis Ababa, Abune Wereda",
+    "phone": "+251 911 123 456",
+    "telegram": "https://t.me/abune_media",
+    "youtube": "https://youtube.com/@abune_media",
+    "tiktok": "https://tiktok.com/@abune_media",
+    "maxImageMb": 5,
+    "maxVideoMb": 200,
+    "maintenanceMode": false,
+    "requireStrongPasswords": true
+  },
+  "roles": [
+    {
+      "id": "super-admin",
+      "name": "Super Admin",
+      "description": "Full unrestricted platform access",
+      "perms": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "locked": true
+    },
+    {
+      "id": "admin",
+      "name": "Admin",
+      "description": "Manage members, content, and pages",
+      "perms": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "content-editor",
+      "name": "Content Editor",
+      "description": "Create and edit public page content",
+      "perms": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "media-manager",
+      "name": "Media Manager",
+      "description": "Manage gallery, mezmur, and teachings media",
+      "perms": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "pagePermissions": {},
+  "auditLogs": [
+    {
+      "id": "audit-1796140958152-bherv",
+      "timestamp": "2026-12-01T16:02:38.152Z",
+      "who": "Super Administrator",
+      "action": "Publish Page",
+      "target": "Page: about",
+      "details": "Published live changes to \"about\"",
+      "category": "Content"
+    },
+    {
+      "id": "audit-1796140902080-m43p5",
+      "timestamp": "2026-12-01T16:01:42.080Z",
+      "who": "Super Administrator",
+      "action": "Publish Page",
+      "target": "Page: home",
+      "details": "Published live changes to \"home\"",
+      "category": "Content"
+    },
+    {
+      "id": "audit-1796140860610-2j4vn",
+      "timestamp": "2026-12-01T16:01:00.610Z",
+      "who": "Super Administrator",
+      "action": "Publish Page",
+      "target": "Page: home",
+      "details": "Published live changes to \"home\"",
+      "category": "Content"
+    },
+    {
+      "id": "audit-1796140857542-uww5r",
+      "timestamp": "2026-12-01T16:00:57.542Z",
+      "who": "Super Administrator",
+      "action": "Publish Page",
+      "target": "Page: home",
+      "details": "Published live changes to \"home\"",
+      "category": "Content"
+    },
+    {
+      "id": "audit-1796140404055-3knqb",
+      "timestamp": "2026-12-01T15:53:24.055Z",
+      "who": "Super Administrator",
+      "action": "Publish Page",
+      "target": "Page: home",
+      "details": "Published live changes to \"home\"",
+      "category": "Content"
+    },
+    {
+      "id": "init-1",
+      "timestamp": "2026-12-01T15:43:05.931Z",
+      "who": "System Administrator",
+      "action": "System",
+      "target": "CMS Engine",
+      "details": "Live CMS persistence initialized",
+      "category": "Settings"
+    }
+  ],
+  "updatedAt": "2026-12-01T16:02:38.154Z"
+}

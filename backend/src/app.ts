@@ -43,12 +43,14 @@ import attendanceRoutes from './modules/attendance/attendance.routes';
 import {
   publicRegistrationRouter,
   adminMembersRouter,
+  adminNoticesRouter,
   memberPortalRouter,
 } from './modules/members/members.routes';
 import {
   publicContactRouter,
   adminContactRouter,
 } from './modules/contact/contact.routes';
+import cmsRoutes from './modules/cms/cms.routes';
 
 export function createApp(): Application {
   const app = express();
@@ -121,10 +123,11 @@ export function createApp(): Application {
   app.use('/api/members/me', memberPortalRouter);
   app.use('/api/portal', memberPortalRouter);
   app.use('/api/admin/members', adminMembersRouter);
-  app.use('/api/admin/notices', adminMembersRouter);
+  app.use('/api/admin/notices', adminNoticesRouter);
   app.use('/api/attendance', attendanceRoutes);
   app.use('/api/contact', publicContactRouter);
   app.use('/api/admin/messages', adminContactRouter);
+  app.use('/api/cms', cmsRoutes);
 
   // 404 handler for unknown routes
   app.use((_req: Request, res: Response) => {

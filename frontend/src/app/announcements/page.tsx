@@ -8,6 +8,7 @@ import type { Announcement } from '@/types/announcement';
 import { UrgentBanner } from '@/components/layout/UrgentBanner';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { useCmsPage, getSection, getFieldVal } from '@/lib/cmsStore';
 import './announcements.css';
 
 /* ───────── view model + adapter ───────── */
@@ -191,6 +192,9 @@ function makeSampleAnnouncements(): Item[] {
 }
 
 export default function AnnouncementsPage() {
+  const { page: annCms } = useCmsPage('announcements');
+  const hSec = getSection(annCms, 'h');
+
   const [items, setItems] = useState<Item[]>([]);
   const [cat, setCat] = useState<string>('All');
   const [q, setQ] = useState<string>('');
@@ -329,17 +333,22 @@ export default function AnnouncementsPage() {
             </span>
 
             <h1 className="an-hero-title">
-              {isAm ? 'የሰንበት ት/ቤት ማስታወቂያዎች' : 'Announcements'}
+              {getFieldVal(hSec, 'Title', isAm ? 'የሰንበት ት/ቤት ማስታወቂያዎች' : 'Announcements', false)}
             </h1>
 
             <div className="an-hero-am-title">
-              ማስታወቂያዎች
+              {getFieldVal(hSec, 'Title', 'ማስታወቂያዎች', true)}
             </div>
 
             <p className="an-hero-subtitle">
-              {isAm
-                ? 'ከደብረ ዲዮስቆሮስ ቤተክርስቲያን ማኅበረሰብ የወጡ ወቅታዊ ማስታወቂያዎችና ጥሪዎች።'
-                : 'News and notices from the church community.'}
+              {getFieldVal(
+                hSec,
+                'Subtitle',
+                isAm
+                  ? 'ከደብረ ዲዮስቆሮስ ቤተክርስቲያን ማኅበረሰብ የወጡ ወቅታዊ ማስታወቂያዎችና ጥሪዎች።'
+                  : 'News and notices from the church community.',
+                isAm
+              )}
             </p>
 
             {/* 3 Suspended Notice Cards with Gold Pin Seal */}

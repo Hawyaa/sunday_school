@@ -1,695 +1,55 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { API, getSession } from '@/lib/auth';
+import {
+  INITIAL_PAGES_DATA,
+  INITIAL_HERO_MEDIA,
+  INITIAL_ABUNE_MEDIA,
+  SV,
+  type PageDef,
+  type SectionDef,
+  type FieldDef,
+  type HeroMediaConfig,
+  type AbuneMediaConfig,
+  type AbunePhotoItem,
+  type AbuneVideoItem,
+} from '@/lib/cmsDefaults';
+import {
+  fetchAdminCmsPages,
+  saveCmsPage,
+  savePagePermissions,
+  uploadCmsFile,
+  resolveMediaUrl,
+  mergePageWithDefaults,
+} from '@/lib/cmsStore';
+import {
+  getStoredReports,
+  saveStoredReports,
+  getStoredMezmurs,
+  saveStoredMezmurs,
+  getStoredTeachings,
+  saveStoredTeachings,
+  getStoredAnnouncements,
+  saveStoredAnnouncements,
+  getStoredEvents,
+  saveStoredEvents,
+  broadcastStoreUpdate,
+} from '@/lib/contentStore';
 import './public-pages.css';
 
-export interface FieldDef {
-  l: string;
-  v: string;
-  am?: string;
-  img?: boolean;
-  a?: boolean;
-  sel?: string[];
-  type?: string;
-  i?: number;
+interface GalleryPhotoItem {
+  id: string | number;
+  t: string;
+  cat: string;
+  alt: string;
+  src?: string;
+  c: string;
+  h: number;
+  nw?: boolean;
+  st?: string;
 }
-
-export interface SubTableDef {
-  l: string;
-  cols: string[];
-  items: string[][];
-  max?: number;
-}
-
-export interface SectionDef {
-  id: string;
-  n: string;
-  k: 'text' | 'list' | 'auto' | 'module' | 'gallery';
-  why?: string;
-  vis?: boolean;
-  nohide?: boolean;
-  mv?: boolean;
-  open?: boolean;
-  f?: FieldDef[];
-  intro?: FieldDef[];
-  cols?: string[];
-  items?: string[][];
-  max?: number;
-  sub?: SubTableDef;
-  extra?: FieldDef[];
-  info?: string;
-  mod?: {
-    cols: string[];
-    rows: string[][];
-    form: FieldDef[];
-  };
-}
-
-export interface PageDef {
-  n: string;
-  lock?: number;
-  sup?: number;
-  secs?: SectionDef[];
-}
-
-const SV = ['Draft', 'Published', 'Unpublished'];
-
-export const INITIAL_PAGES_DATA: Record<string, PageDef> = {
-  home: { n: 'Home', lock: 1 },
-  about: {
-    n: 'About',
-    secs: [
-      {
-        id: 'h',
-        n: 'Hero (title & tagline)',
-        k: 'text',
-        why: 'Top banner of the About page',
-        nohide: true,
-        f: [
-          { l: 'Title', v: 'About Us', am: 'ስለ እኛ' },
-          { l: 'Tagline', v: 'Our Faith. Our Mission. Our Community.' },
-        ],
-      },
-      {
-        id: 'hs',
-        n: 'Hero statistics',
-        k: 'list',
-        why: 'The 3 numbers beside the title',
-        cols: ['Label', 'Value'],
-        items: [
-          ['Serving since', '1998'],
-          ['Sunday school students', '200+'],
-          ['Active ministries', '4'],
-        ],
-        max: 4,
-      },
-      {
-        id: 'lg',
-        n: 'The Legacy of Abune Diskoros',
-        k: 'text',
-        why: 'Photo, years, story and 3 pillars',
-        mv: true,
-        f: [
-          { l: 'Heading', v: 'The Legacy of Abune Diskoros' },
-          { l: 'Story paragraph', v: 'Abune Diskoros was a visionary bishop, a man of deep faith…', a: true },
-          { l: 'Portrait photo', v: 'portrait.jpg', img: true },
-          { l: 'Years caption', v: '1930 – 1986' },
-          { l: 'Role caption', v: 'Shepherd & Teacher' },
-          { l: 'Button label', v: 'Our journey' },
-        ],
-        sub: {
-          l: 'Three pillars',
-          cols: ['Title', 'Short text'],
-          items: [
-            ['Gospel', 'Spread the truth'],
-            ['Church', 'Strengthened the faith'],
-            ['Faithful', 'Uplifted the soul'],
-          ],
-        },
-      },
-      {
-        id: 'tl',
-        n: 'Timeline: A Path of Faith and Service',
-        k: 'list',
-        why: 'Years on the dotted line. Add, remove or reorder',
-        mv: true,
-        intro: [
-          { l: 'Heading', v: 'A Path of Faith and Service' },
-          { l: 'Intro text', v: 'Every milestone grew from love and service…', a: true },
-        ],
-        cols: ['Year', 'Title', 'Description'],
-        items: [
-          ['1998', 'The Beginning', 'Our ministry began, gathering the faithful in prayer and study.'],
-          ['2006', 'Digital Platform', 'Teachings and sacred media reached the community online.'],
-          ['2012', 'Constant Expansion', 'Hymns, scripture study and new classes were added to our work.'],
-        ],
-      },
-      {
-        id: 'mv',
-        n: 'Mission · Vision · Values',
-        k: 'list',
-        why: 'The three cards under “Guided by Faith, Driven by Service”',
-        mv: true,
-        intro: [
-          { l: 'Heading', v: 'Guided by Faith, Driven by Service' },
-          { l: 'Intro text', v: 'We are committed to preserving and sharing the spiritual heritage…', a: true },
-        ],
-        cols: ['Card title', 'Text'],
-        items: [
-          ['Our Mission', 'To proclaim the Gospel, nurture the faithful…'],
-          ['Our Vision', 'A united, learned and compassionate church family…'],
-          ['Our Values', 'Faith, Knowledge, Integrity, Community, Compassion'],
-        ],
-        max: 3,
-      },
-      {
-        id: 'sc',
-        n: 'Scripture strip',
-        k: 'text',
-        mv: true,
-        f: [
-          { l: 'Verse', v: 'Faith, if it hath not works, is dead, being alone.' },
-          { l: 'Reference', v: 'James 2:17' },
-        ],
-      },
-      {
-        id: 'ss',
-        n: 'Sunday School Journey',
-        k: 'text',
-        why: 'Dark section with 3 numbers and the children quote',
-        mv: true,
-        f: [
-          { l: 'Heading', v: 'Sunday School Journey' },
-          { l: 'Subtitle', v: 'Teaching the next generation' },
-          { l: 'Paragraph', v: 'Our Sunday School gives children and young people a place to learn…', a: true },
-          { l: 'Quote', v: 'Let the little children come to me, and do not hinder them.', a: true },
-          { l: 'Quote reference', v: 'Mark 10:14' },
-        ],
-        sub: {
-          l: 'Numbers',
-          cols: ['Label', 'Value'],
-          items: [
-            ['Students', '200+'],
-            ['Teachers', '20'],
-            ['Years', '15'],
-          ],
-        },
-      },
-      {
-        id: 'mw',
-        n: 'More Ways to Serve',
-        k: 'list',
-        why: '4 service cards',
-        mv: true,
-        intro: [
-          { l: 'Heading', v: 'More Ways to Serve' },
-          { l: 'Intro text', v: 'Through our ministries, education and community programs…', a: true },
-        ],
-        cols: ['Title', 'Description', 'Link'],
-        items: [
-          ['Worship & Spiritual Music', 'Join the choir and sacred music…', '/media/mezmur'],
-          ['Community Service', 'Support families in need…', '/events'],
-          ['Cultural Heritage', 'Preserving heritage, language…', '/about'],
-          ['Events & Gatherings', 'Celebrate feasts, festivals…', '/events'],
-        ],
-        max: 6,
-      },
-      {
-        id: 'cta',
-        n: 'Closing banner',
-        k: 'text',
-        mv: true,
-        f: [
-          { l: 'Heading', v: 'Faith • Culture • Community' },
-          { l: 'Text', v: 'Our mission is to share the teachings and heritage of the Church with every generation.', a: true },
-          { l: 'Button 1', v: 'Start learning' },
-          { l: 'Button 1 link', v: '/teachings' },
-          { l: 'Button 2', v: 'Contact us' },
-          { l: 'Button 2 link', v: '/contact' },
-        ],
-      },
-    ],
-  },
-  events: {
-    n: 'Events',
-    secs: [
-      {
-        id: 'h',
-        n: 'Hero',
-        k: 'text',
-        nohide: true,
-        f: [
-          { l: 'Eyebrow', v: 'Church Events.' },
-          { l: 'Tagline', v: 'Gather. Worship. Serve together.' },
-        ],
-      },
-      {
-        id: 'ft',
-        n: 'Featured “Next gathering” card',
-        k: 'text',
-        why: 'The navy card at the top right',
-        f: [
-          { l: 'Which event?', v: 'Automatic: next upcoming', sel: ['Automatic: next upcoming', 'Pick manually: Annual Church Gathering'] },
-          { l: 'Button label', v: 'View details' },
-        ],
-      },
-      {
-        id: 'cal',
-        n: 'Month calendar strip',
-        k: 'auto',
-        info: 'Built automatically from published events. Nothing to edit.',
-      },
-      {
-        id: 'cat',
-        n: 'Event categories (filter chips)',
-        k: 'list',
-        why: 'Church Programs, Teaching, Community Service, Church Building, Feast Celebration',
-        cols: ['Category name'],
-        items: [['Church Programs'], ['Teaching'], ['Community Service'], ['Church Building'], ['Feast Celebration']],
-      },
-      {
-        id: 'ev',
-        n: 'Event list',
-        k: 'module',
-        why: 'Every row on the page. Order is by date',
-        mod: {
-          cols: ['Date', 'Title', 'Category', 'Status'],
-          rows: [
-            ['Nov 5', 'Church Renovation Fundraising', 'Church Building', 'Published'],
-            ['Nov 8', 'Spiritual Growth Seminar', 'Teaching', 'Published'],
-            ['Nov 15', 'Youth Fellowship Gathering', 'Church Programs', 'Published'],
-            ['Nov 22', 'Annual Church Gathering', 'Church Programs', 'Published'],
-            ['Nov 22', 'Charity & Support Program', 'Community Service', 'Draft'],
-            ['Nov 28', 'Feast Day Liturgy & Hymns', 'Feast Celebration', 'Published'],
-          ],
-          form: [
-            { l: 'Title', v: '', i: 1 },
-            { l: 'Date', v: '', i: 0, type: 'date' },
-            { l: 'Time', v: '8:00 AM – 5:00 PM' },
-            { l: 'Location', v: 'St. Gabriel Church, Addis Ababa' },
-            { l: 'Category', v: '', i: 2, sel: ['Church Programs', 'Teaching', 'Community Service', 'Church Building', 'Feast Celebration'] },
-            { l: 'Description', v: '', a: true },
-            { l: 'Image', v: '', img: true },
-            { l: 'Status', v: '', i: 3, sel: SV },
-            { l: 'Show in “Next gathering” card', v: 'No', sel: ['No', 'Yes'] },
-          ],
-        },
-      },
-      {
-        id: 'cta',
-        n: '“Want to help?” banner',
-        k: 'text',
-        f: [
-          { l: 'Heading', v: 'Want to help?' },
-          { l: 'Text', v: 'Join or support an upcoming event or ministry.', a: true },
-          { l: 'Button', v: 'Get involved' },
-          { l: 'Button link', v: '/contact' },
-        ],
-      },
-    ],
-  },
-  announcements: {
-    n: 'Announcements',
-    secs: [
-      {
-        id: 'h',
-        n: 'Hero',
-        k: 'text',
-        nohide: true,
-        f: [
-          { l: 'Title', v: 'Announcements', am: 'ማስታወቂያ' },
-          { l: 'Subtitle', v: 'News and notices from the church community.' },
-        ],
-      },
-      {
-        id: 'pin',
-        n: 'Pinned top 3 cards',
-        k: 'text',
-        why: 'The three tilted cards under the title',
-        f: [
-          { l: 'Card 1', v: 'Feast of the Holy Cross preparation', sel: ['Feast of the Holy Cross preparation', 'New Sunday school registration', 'Community charity and outreach'] },
-          { l: 'Card 2', v: 'New Sunday school registration', sel: ['Feast of the Holy Cross preparation', 'New Sunday school registration', 'Community charity and outreach'] },
-          { l: 'Card 3', v: 'Community charity and outreach', sel: ['Feast of the Holy Cross preparation', 'New Sunday school registration', 'Community charity and outreach'] },
-        ],
-      },
-      {
-        id: 'cat',
-        n: 'Categories',
-        k: 'list',
-        cols: ['Category name'],
-        items: [['Church'], ['Education'], ['Community']],
-      },
-      {
-        id: 'an',
-        n: 'Announcement list',
-        k: 'module',
-        why: 'The big featured item, the side items and the numbered list',
-        mod: {
-          cols: ['Date', 'Title', 'Category', 'Status'],
-          rows: [
-            ['Meskerem 17', 'Feast of the Holy Cross preparation', 'Church', 'Published'],
-            ['Meskerem 11', 'New Sunday school registration', 'Education', 'Published'],
-            ['Meskerem 22', 'Community charity and outreach', 'Community', 'Published'],
-            ['Meskerem 21', 'Announcement title 4', 'Church', 'Draft'],
-          ],
-          form: [
-            { l: 'Title', v: '', i: 1 },
-            { l: 'Date', v: '', i: 0 },
-            { l: 'Category', v: '', i: 2, sel: ['Church', 'Education', 'Community'] },
-            { l: 'Short summary', v: '', a: true },
-            { l: 'Full text', v: '', a: true },
-            { l: 'Image', v: '', img: true },
-            { l: 'Status', v: '', i: 3, sel: SV },
-            { l: 'Position on page', v: 'Normal list', sel: ['Big featured item', 'Side item', 'Pinned top card', 'Normal list'] },
-          ],
-        },
-      },
-    ],
-  },
-  reports: {
-    n: 'Reports',
-    secs: [
-      {
-        id: 'h',
-        n: 'Reports Hub hero',
-        k: 'text',
-        nohide: true,
-        f: [
-          { l: 'Eyebrow', v: 'Reports Hub' },
-          { l: 'Title', v: 'Reports' },
-          { l: 'Intro', v: 'Access and review various official church and administrative reports…', a: true },
-          { l: 'Button label', v: 'View all reports' },
-          { l: 'Scripture quote', v: 'For where your treasure is, there your heart will be also.', a: true },
-          { l: 'Reference', v: 'Matthew 6:21' },
-        ],
-      },
-      {
-        id: 'rl',
-        n: 'Reports list',
-        k: 'module',
-        why: 'Rows with PDF buttons. The year filters are made automatically',
-        mod: {
-          cols: ['Year', 'Title', 'Access', 'Status'],
-          rows: [
-            ['2026', 'mariaym', 'Public', 'Published'],
-            ['2025', 'Financial Management Report', 'Restricted', 'Published'],
-            ['2025', 'Choirs Service Performance Report', 'Public', 'Published'],
-            ['2025', 'Education Department Activity Report', 'Public', 'Published'],
-            ['2024', 'Audit Financial Report', 'Restricted', 'Published'],
-          ],
-          form: [
-            { l: 'Title', v: '', i: 1 },
-            { l: 'Year / period label', v: '', i: 0 },
-            { l: 'Short description', v: '', a: true },
-            { l: 'PDF file', v: 'report.pdf', img: true },
-            { l: 'Who can open it?', v: '', i: 2, sel: ['Public', 'Restricted'] },
-            { l: 'Status', v: '', i: 3, sel: SV },
-          ],
-        },
-      },
-      {
-        id: 'nb',
-        n: '“Need a specific report?” box',
-        k: 'text',
-        f: [
-          { l: 'Heading', v: 'Need a specific report?' },
-          { l: 'Text', v: 'If you can’t find the report you’re looking for, please contact the church administration.', a: true },
-          { l: 'Button', v: 'Contact Admin' },
-        ],
-      },
-      {
-        id: 'cq',
-        n: 'Closing quote',
-        k: 'text',
-        f: [
-          { l: 'Quote', v: 'May the Lord bless all who serve His Church with a pure heart.', a: true },
-          { l: 'Source', v: 'Abune Media' },
-        ],
-      },
-    ],
-  },
-  mezmur: {
-    n: 'Mezmur',
-    secs: [
-      {
-        id: 'h',
-        n: 'Hero',
-        k: 'text',
-        nohide: true,
-        f: [
-          { l: 'Title', v: 'Mezmur', am: 'መዝሙር' },
-          { l: 'Intro', v: 'Listen to spiritual hymns and sacred songs from the Ethiopian Orthodox tradition.', a: true },
-          { l: 'Button', v: 'Browse all mezmur' },
-        ],
-      },
-      {
-        id: 'ft',
-        n: 'Featured player card',
-        k: 'text',
-        why: 'The navy player card at the top right',
-        f: [{ l: 'Which mezmur?', v: 'Automatic: latest published', sel: ['Automatic: latest published', 'Pick manually…'] }],
-      },
-      {
-        id: 'ty',
-        n: 'Types (filter chips)',
-        k: 'list',
-        why: 'Currently All · Track · Station · Mezmur',
-        cols: ['Type name'],
-        items: [['Track'], ['Station'], ['Mezmur']],
-      },
-      {
-        id: 'ml',
-        n: 'Mezmur list',
-        k: 'module',
-        why: 'Numbered rows with Lyrics button',
-        mod: {
-          cols: ['Title', 'Choir', 'Type', 'Status'],
-          rows: [
-            ['Holy God', 'Abune Diskoros Choir', 'Mezmur', 'Published'],
-            ['Hail Mary', 'Abune Diskoros Choir', 'Mezmur', 'Published'],
-            ['God Be Praised', 'Abune Diskoros Choir', 'Track', 'Published'],
-            ['Come to the Wedding', 'Abune Diskoros Choir', 'Station', 'Published'],
-          ],
-          form: [
-            { l: 'Title', v: '', i: 0 },
-            { l: 'Amharic title', v: '', am: '' },
-            { l: 'Choir', v: '', i: 1 },
-            { l: 'Type', v: '', i: 2, sel: ['Track', 'Station', 'Mezmur'] },
-            { l: 'Audio file', v: 'audio.mp3', img: true },
-            { l: 'Lyrics (shown in the Lyrics panel)', v: '', a: true },
-            { l: 'Status', v: '', i: 3, sel: SV },
-          ],
-        },
-      },
-      {
-        id: 'cq',
-        n: 'Closing quote',
-        k: 'text',
-        f: [
-          { l: 'Quote', v: 'Sing to the Lord a new song, for He has done marvelous things.', a: true },
-          { l: 'Source', v: 'Psalm 98:1' },
-        ],
-      },
-    ],
-  },
-  teachings: {
-    n: 'Teachings',
-    secs: [
-      {
-        id: 'h',
-        n: 'Hero',
-        k: 'text',
-        nohide: true,
-        f: [
-          { l: 'Eyebrow', v: 'Sunday School & Spiritual Teaching' },
-          { l: 'Title', v: 'Teachings', am: 'ትምህርት' },
-          { l: 'Intro', v: 'Watch lessons, read study guides, and grow in the Ethiopian Orthodox faith at every age.', a: true },
-          { l: 'Button', v: 'Browse all teachings' },
-        ],
-      },
-      {
-        id: 'ft',
-        n: 'Featured teaching card',
-        k: 'text',
-        why: 'Top-right “Latest teaching” card',
-        f: [{ l: 'Which teaching?', v: 'Automatic: latest published', sel: ['Automatic: latest published', 'Pick manually: The Mystery of the Holy Trinity & Dogma'] }],
-      },
-      {
-        id: 'ct',
-        n: 'Categories (filter chips)',
-        k: 'list',
-        cols: ['Category name'],
-        items: [['Dogma'], ['Holy Bible'], ['Church History'], ['Patristics']],
-      },
-      {
-        id: 'tl',
-        n: 'Teaching list',
-        k: 'module',
-        why: 'Rows with thumbnail, Watch and PDF buttons',
-        mod: {
-          cols: ['Title', 'Category', 'Formats', 'Status'],
-          rows: [
-            ['The Mystery of the Holy Trinity & Dogma', 'Dogma', 'Video · PDF', 'Published'],
-            ['Spiritual Lessons from the Holy Bible', 'Holy Bible', 'PDF', 'Published'],
-            ['Orthodox Church History Overview', 'Church History', 'Video', 'Published'],
-            ['Faith and Salvation (Voice Sermon)', 'Dogma', 'Audio', 'Published'],
-            ['ew', 'Dogma', 'PDF', 'Draft'],
-          ],
-          form: [
-            { l: 'Title', v: '', i: 0 },
-            { l: 'Category', v: '', i: 1, sel: ['Dogma', 'Holy Bible', 'Church History', 'Patristics'] },
-            { l: 'Description', v: '', a: true },
-            { l: 'Speaker / author', v: 'Abba Mikael' },
-            { l: 'Duration or pages', v: '20 min' },
-            { l: 'Thumbnail', v: 'thumb.jpg', img: true },
-            { l: 'Video link or file', v: '' },
-            { l: 'PDF file', v: 'lesson.pdf', img: true },
-            { l: 'Audio file', v: '', img: true },
-            { l: 'Status', v: '', i: 3, sel: SV },
-          ],
-        },
-      },
-      {
-        id: 'cq',
-        n: 'Closing quote',
-        k: 'text',
-        f: [{ l: 'Quote', v: 'Learn the faith, live the faith.', a: true }],
-      },
-    ],
-  },
-  gallery: {
-    n: 'Gallery',
-    secs: [
-      {
-        id: 'h',
-        n: 'Hero text',
-        k: 'text',
-        nohide: true,
-        f: [
-          { l: 'Title', v: 'Gallery', am: 'ማዕከለ ስዕል' },
-          { l: 'Intro', v: 'Photos from worship, celebrations, services and community life.', a: true },
-        ],
-      },
-      {
-        id: 'g',
-        n: 'Photos, hero collage & categories',
-        k: 'gallery',
-        nohide: true,
-        open: true,
-      },
-    ],
-  },
-  contact: {
-    n: 'Contact',
-    secs: [
-      {
-        id: 'h',
-        n: 'Hero',
-        k: 'text',
-        nohide: true,
-        f: [
-          { l: 'Title', v: 'Contact', am: 'ያግኙን' },
-          { l: 'Intro', v: 'Questions, prayer requests or ideas? Reach us on our channels or send a message below.', a: true },
-        ],
-      },
-      {
-        id: 'on',
-        n: 'Find us online (navy card)',
-        k: 'list',
-        why: 'Telegram, YouTube, TikTok rows with Open buttons',
-        cols: ['Name', 'Handle shown', 'Link'],
-        items: [
-          ['Telegram', '@abune_media', 'https://t.me/…'],
-          ['YouTube', 'youtube.com/@abune_media', 'https://youtube.com/…'],
-          ['TikTok', '@abune_media', 'https://tiktok.com/…'],
-        ],
-        max: 6,
-      },
-      {
-        id: 'fm',
-        n: 'Message form',
-        k: 'text',
-        why: 'Heading, topic dropdown and thank-you text',
-        f: [
-          { l: 'Heading', v: 'Send us a message' },
-          { l: 'Intro', v: 'Tell us how we can help. We’ll reply as soon as we can.', a: true },
-          { l: 'Thank-you message', v: 'Thank you. Your message was sent.', a: true },
-        ],
-        sub: {
-          l: 'Topic dropdown options',
-          cols: ['Topic'],
-          items: [['General question'], ['Prayer request'], ['Volunteering']],
-        },
-      },
-      {
-        id: 'ot',
-        n: 'Other ways to reach us',
-        k: 'list',
-        cols: ['Label', 'Text', 'Link (optional)'],
-        items: [
-          ['Visit', 'Addis Ababa, Akume Werreda', 'map link'],
-          ['Call', '+251 977 123 456', 'tel:'],
-          ['Telegram', 't.me/abune_media', 'https://t.me/…'],
-        ],
-        max: 6,
-      },
-      {
-        id: 'cta',
-        n: '“You are always welcome” banner',
-        k: 'text',
-        f: [
-          { l: 'Text', v: 'You are always welcome.' },
-          { l: 'Subtext', v: 'Addis Ababa, Akume Werreda' },
-          { l: 'Button', v: 'Get Involved' },
-        ],
-      },
-    ],
-  },
-  shared: {
-    n: 'Header, footer & top bar',
-    sup: 1,
-    secs: [
-      {
-        id: 'tb',
-        n: 'Top notice bar',
-        k: 'text',
-        why: 'The thin navy strip above the header',
-        f: [
-          { l: 'Message', v: 'Attention: This week’s Abune Media…' },
-          { l: 'Link', v: '/announcements' },
-          { l: 'Link label', v: 'View updates' },
-        ],
-      },
-      {
-        id: 'hd',
-        n: 'Header menu',
-        k: 'list',
-        why: 'Order and visibility of menu items',
-        mv: true,
-        cols: ['Label', 'Link'],
-        items: [
-          ['Home', '/'],
-          ['About', '/about'],
-          ['Updates ▾', '/announcements'],
-          ['Media ▾', '/gallery'],
-          ['Contact', '/contact'],
-        ],
-        extra: [
-          { l: 'Header button label', v: 'Get Involved' },
-          { l: 'Header button link', v: '/contact' },
-        ],
-      },
-      {
-        id: 'ft',
-        n: 'Footer',
-        k: 'text',
-        f: [
-          { l: 'About text', v: 'A digital home for Sunday school teachings, spirituality, and Ethiopian Orthodox heritage.', a: true },
-          { l: 'Tagline', v: 'Faith. Culture. Community.' },
-          { l: 'Address', v: 'Addis Ababa, Akume Werreda' },
-          { l: 'Phone', v: '+251 977 123 456' },
-          { l: 'Email / Telegram', v: 't.me/abune_media' },
-          { l: 'Copyright line', v: '© 2026 Abune Media.' },
-        ],
-        sub: {
-          l: 'Footer links',
-          cols: ['Label', 'Link'],
-          items: [
-            ['Home', '/'],
-            ['About', '/about'],
-            ['Events', '/events'],
-            ['Reports', '/reports'],
-            ['Mezmur', '/media/mezmur'],
-            ['Teachings', '/teachings'],
-            ['Gallery', '/gallery'],
-            ['Contact', '/contact'],
-          ],
-        },
-      },
-    ],
-  },
-};
 
 const GALLERY_PALETTES = [
   '#C99A3B,#082052',
@@ -702,27 +62,13 @@ const GALLERY_PALETTES = [
   '#C99A3B,#2F5D9E',
 ];
 
-interface GalleryPhotoItem {
-  id: number;
-  t: string;
-  cat: string;
-  alt: string;
-  c: string;
-  h: number;
-  nw?: boolean;
-  st?: string;
-}
-
 const INITIAL_GALLERY_PHOTOS: GalleryPhotoItem[] = [
-  { id: 1, t: 'Divine Liturgy', cat: 'Worship', alt: 'Faithful gathered for the Divine Liturgy', c: GALLERY_PALETTES[0], h: 110 },
-  { id: 2, t: 'Procession in red', cat: 'Celebrations', alt: 'Priests in a festive procession', c: GALLERY_PALETTES[1], h: 150 },
-  { id: 3, t: 'Hilltop church at dusk', cat: 'Community', alt: 'Church on a hill at sunset', c: GALLERY_PALETTES[2], h: 90 },
-  { id: 4, t: 'The Last Supper icon', cat: 'Worship', alt: 'Icon of the Last Supper', c: GALLERY_PALETTES[3], h: 130 },
-  { id: 5, t: 'Candles and incense', cat: 'Worship', alt: 'Candles lit before an icon', c: GALLERY_PALETTES[4], h: 170 },
-  { id: 6, t: 'Icon of Mary', cat: 'Worship', alt: 'Icon of the Virgin Mary', c: GALLERY_PALETTES[5], h: 110 },
-  { id: 7, t: 'Feast crowd', cat: 'Celebrations', alt: 'Crowd at a feast day', c: GALLERY_PALETTES[6], h: 150 },
-  { id: 8, t: 'Youth choir', cat: 'Youth', alt: 'Young choir members singing', c: GALLERY_PALETTES[7], h: 90 },
-  { id: 9, t: 'Church interior', cat: 'Worship', alt: 'Painted church interior', c: GALLERY_PALETTES[0], h: 130 },
+  { id: 1, t: 'Holy Scripture & Cross', cat: 'Worship', alt: 'Holy Scripture & Sacred Cross Ceremony', src: '/images/gallery/gallery-worship-1.jpg', c: GALLERY_PALETTES[0], h: 110 },
+  { id: 2, t: 'Clergy Procession', cat: 'Celebrations', alt: 'Clergy Procession with Traditional Umbrellas', src: '/images/gallery/gallery-celebration-1.jpg', c: GALLERY_PALETTES[1], h: 150 },
+  { id: 3, t: 'Sunday School Choir', cat: 'Youth', alt: 'Sunday School Students & Sacred Choir', src: '/images/gallery/gallery-youth-1.jpg', c: GALLERY_PALETTES[2], h: 90 },
+  { id: 4, t: 'Congregation Worship', cat: 'Community', alt: 'Congregation Worship & Prayers', src: '/images/gallery/gallery-community-1.jpg', c: GALLERY_PALETTES[3], h: 130 },
+  { id: 5, t: 'Church Dome Sunset', cat: 'Celebrations', alt: 'Church Dome Sunset & Golden Cross', src: '/images/gallery/gallery-architecture-1.jpg', c: GALLERY_PALETTES[4], h: 170 },
+  { id: 6, t: 'Altar Service', cat: 'Worship', alt: 'Altar Service & Divine Liturgy', src: '/images/gallery/gallery-worship-2.jpg', c: GALLERY_PALETTES[5], h: 110 },
 ];
 
 interface PublicPageEditorProps {
@@ -730,35 +76,162 @@ interface PublicPageEditorProps {
   isSuper: boolean;
 }
 
+function authHeader(): Record<string, string> {
+  const s = getSession();
+  return s?.accessToken ? { Authorization: `Bearer ${s.accessToken}` } : {};
+}
+
 export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
   const [pages, setPages] = useState<Record<string, PageDef>>(INITIAL_PAGES_DATA);
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({ 'gallery.g': true });
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    'home.hero_bg': true,
+    'home.h': true,
+    'about.lg': true,
+    'abune-diskoros.hero': true,
+    'abune-diskoros.story': true,
+    'abune-diskoros.media': true,
+    'gallery.g': true,
+  });
   const [visibleSections, setVisibleSections] = useState<Record<string, boolean>>({});
+  const [pagePermissions, setPagePermissions] = useState<Record<string, Record<string, string>>>({});
   const [dirtyCount, setDirtyCount] = useState<number>(0);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
 
   // Gallery state
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhotoItem[]>(INITIAL_GALLERY_PHOTOS);
   const [galleryCategories, setGalleryCategories] = useState<string[]>(['Worship', 'Celebrations', 'Youth', 'Community']);
-  const [heroPhotoIds, setHeroPhotoIds] = useState<number[]>([1, 3, 5]);
+  const [heroPhotoIds, setHeroPhotoIds] = useState<(string | number)[]>([1, 3, 5]);
   const [galleryFilter, setGalleryFilter] = useState<string>('All');
 
-  // Modal State
+  // Module records loaded from backend (keyed by pageSlug)
+  const [moduleRawIds, setModuleRawIds] = useState<Record<string, string[]>>({});
+
+  // Generic Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
   const [modalContent, setModalContent] = useState<React.ReactNode>(null);
   const [modalOkText, setModalOkText] = useState<string | null>(null);
   const [modalOnOk, setModalOnOk] = useState<(() => void) | null>(null);
 
+  // Controlled Module Form Modal State
+  const [modModalOpen, setModModalOpen] = useState(false);
+  const [modModalSecId, setModModalSecId] = useState('');
+  const [modModalRowIdx, setModModalRowIdx] = useState(-1);
+  const [modFormValues, setModFormValues] = useState<Record<string, string>>({});
+  const [modSaving, setModSaving] = useState(false);
+
+  // Gallery Upload Modal State
+  const [galUploadOpen, setGalUploadOpen] = useState(false);
+  const [galPending, setGalPending] = useState<Array<{ t: string; alt: string; src: string }>>([]);
+  const [galPos, setGalPos] = useState<'top' | 'bot' | 'aft'>('top');
+  const [galAfterIdx, setGalAfterIdx] = useState(0);
+  const [galCat, setGalCat] = useState('Worship');
+  const [galStatus, setGalStatus] = useState('Published');
+
   // Toast State
   const [toastText, setToastText] = useState<string | null>(null);
-
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToastText(msg);
-    setTimeout(() => setToastText(null), 2800);
-  };
+    setTimeout(() => setToastText(null), 3200);
+  }, []);
 
   const markDirty = () => setDirtyCount((c) => c + 1);
   const closeModal = () => setModalOpen(false);
+
+  // Load CMS state from backend / store on mount and when pageSlug changes
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const data = await fetchAdminCmsPages();
+      if (!active) return;
+
+      const nextPages: Record<string, PageDef> = {};
+      for (const slug of Object.keys(INITIAL_PAGES_DATA)) {
+        const saved = data.draftPages[slug] ?? data.publishedPages[slug] ?? null;
+        nextPages[slug] = mergePageWithDefaults(slug, saved);
+      }
+      setPages(nextPages);
+      setVisibleSections(data.visibleSections || {});
+      setPagePermissions(data.pagePermissions || {});
+
+      // Hydrate gallery photos from gallery page CMS if saved
+      const galPage = nextPages.gallery as any;
+      if (galPage?.galleryPhotos && Array.isArray(galPage.galleryPhotos)) {
+        setGalleryPhotos(galPage.galleryPhotos);
+      }
+      if (galPage?.galleryCategories && Array.isArray(galPage.galleryCategories)) {
+        setGalleryCategories(galPage.galleryCategories);
+      }
+      if (galPage?.heroPhotoIds && Array.isArray(galPage.heroPhotoIds)) {
+        setHeroPhotoIds(galPage.heroPhotoIds);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [pageSlug]);
+
+  // Load real backend module records for events / announcements / reports / mezmur / teachings
+  useEffect(() => {
+    const endpointMap: Record<string, string> = {
+      events: '/api/admin/events?limit=50',
+      announcements: '/api/admin/announcements?limit=50',
+      reports: '/api/admin/reports?limit=50',
+      mezmur: '/api/admin/mezmur?limit=50',
+      teachings: '/api/admin/teachings?limit=50',
+    };
+    const ep = endpointMap[pageSlug];
+    if (!ep) return;
+
+    let active = true;
+    fetch(`${API}${ep}`, { headers: authHeader(), cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!active || !json?.data || !Array.isArray(json.data) || json.data.length === 0) return;
+        const items = json.data as any[];
+        const ids = items.map((x) => String(x.id));
+        setModuleRawIds((prev) => ({ ...prev, [pageSlug]: ids }));
+
+        const rows: string[][] = items.map((item) => {
+          const status = item.isPublished ? 'Published' : 'Draft';
+          if (pageSlug === 'events') {
+            const d = item.startDate ? String(item.startDate).slice(0, 10) : '';
+            return [d, item.title || '', item.category || 'Church Programs', status];
+          }
+          if (pageSlug === 'announcements') {
+            const d = item.publishedAt ? new Date(item.publishedAt).toLocaleDateString() : '';
+            return [d, item.title || '', item.category || 'Church', status];
+          }
+          if (pageSlug === 'reports') {
+            const yr = item.reportDate ? String(new Date(item.reportDate).getFullYear()) : '2026';
+            return [yr, item.title || '', 'Public', status];
+          }
+          if (pageSlug === 'mezmur') {
+            return [item.title || '', item.artistChoir || 'Abune Diskoros Choir', item.category || 'Mezmur', status];
+          }
+          // teachings
+          return [item.title || '', item.category || 'Dogma', item.mediaUrl ? 'Media' : 'Article', status];
+        });
+
+        setPages((prev) => {
+          const p = prev[pageSlug];
+          if (!p?.secs) return prev;
+          const secs = p.secs.map((s) =>
+            s.k === 'module' && s.mod ? { ...s, mod: { ...s.mod, rows } } : s
+          );
+          return { ...prev, [pageSlug]: { ...p, secs } };
+        });
+      })
+      .catch(() => {
+        // fallback to existing rows
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [pageSlug]);
 
   // Permissions check
   const isReportsViewOnly = !isSuper && pageSlug === 'reports';
@@ -768,25 +241,258 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
     return (
       <div className="ppm-root" style={{ width: '100%', padding: '24px 0' }}>
         <div className="ppm-note w" style={{ padding: 24, fontSize: 15 }}>
-          <b>Access Denied:</b> Super Administrator privileges are required to edit {pageSlug === 'shared' ? 'Header, footer & top bar' : 'Page Permissions'}.
+          <b>Access Denied:</b> Super Administrator privileges are required to edit{' '}
+          {pageSlug === 'shared' ? 'Header, footer & top bar' : 'Page Permissions'}.
         </div>
       </div>
     );
   }
 
-  // Section toggle open
+  // Update helpers for controlled fields
+  const updateSection = (secId: string, updater: (sec: SectionDef) => SectionDef) => {
+    setPages((prev) => {
+      const page = prev[pageSlug];
+      if (!page || !page.secs) return prev;
+      const secs = page.secs.map((s) => (s.id === secId ? updater(s) : s));
+      return { ...prev, [pageSlug]: { ...page, secs } };
+    });
+    markDirty();
+  };
+
+  const updateTextField = (secId: string, fIdx: number, prop: 'v' | 'am', val: string) => {
+    updateSection(secId, (sec) => {
+      if (!sec.f) return sec;
+      const f = sec.f.map((fld, idx) => (idx === fIdx ? { ...fld, [prop]: val } : fld));
+      return { ...sec, f };
+    });
+  };
+
+  const updateIntroField = (secId: string, iIdx: number, prop: 'v' | 'am', val: string) => {
+    updateSection(secId, (sec) => {
+      if (!sec.intro) return sec;
+      const intro = sec.intro.map((fld, idx) => (idx === iIdx ? { ...fld, [prop]: val } : fld));
+      return { ...sec, intro };
+    });
+  };
+
+  const updateExtraField = (secId: string, eIdx: number, val: string) => {
+    updateSection(secId, (sec) => {
+      if (!sec.extra) return sec;
+      const extra = sec.extra.map((fld, idx) => (idx === eIdx ? { ...fld, v: val } : fld));
+      return { ...sec, extra };
+    });
+  };
+
+  const updateListCell = (secId: string, rIdx: number, cIdx: number, val: string) => {
+    updateSection(secId, (sec) => {
+      if (!sec.items) return sec;
+      const items = sec.items.map((row, ri) =>
+        ri === rIdx ? row.map((cell, ci) => (ci === cIdx ? val : cell)) : row
+      );
+      return { ...sec, items };
+    });
+  };
+
+  const updateSubCell = (secId: string, rIdx: number, cIdx: number, val: string) => {
+    updateSection(secId, (sec) => {
+      if (!sec.sub) return sec;
+      const items = sec.sub.items.map((row, ri) =>
+        ri === rIdx ? row.map((cell, ci) => (ci === cIdx ? val : cell)) : row
+      );
+      return { ...sec, sub: { ...sec.sub, items } };
+    });
+  };
+
+  const updateHeroMedia = (secId: string, patch: Partial<HeroMediaConfig>) => {
+    updateSection(secId, (sec) => ({
+      ...sec,
+      heroMedia: { ...(sec.heroMedia || INITIAL_HERO_MEDIA), ...patch },
+    }));
+  };
+
+  // Real file upload for any field.img
+  const handleFieldFileUpload = async (secId: string, fIdx: number, file: File | null) => {
+    if (!file) return;
+    const key = `${secId}-${fIdx}`;
+    setUploadingKey(key);
+    try {
+      const uploaded = await uploadCmsFile(file);
+      updateTextField(secId, fIdx, 'v', uploaded.url);
+      showToast(`Uploaded "${uploaded.originalName}". Click Publish to make it live!`);
+    } catch (err: any) {
+      showToast(err?.message || 'Upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  // Hero background image(s) upload
+  const handleHeroImagesUpload = async (secId: string, files: FileList | null, replaceIdx?: number) => {
+    if (!files || files.length === 0) return;
+    setUploadingKey(`${secId}-hero-img`);
+    try {
+      const uploadedList: Array<{ src: string; alt: string; position: string }> = [];
+      for (let i = 0; i < files.length; i++) {
+        const res = await uploadCmsFile(files[i]);
+        uploadedList.push({
+          src: res.url,
+          alt: files[i].name.replace(/\.[^.]+$/, ''),
+          position: 'center 35%',
+        });
+      }
+      updateSection(secId, (sec) => {
+        const hm = sec.heroMedia || INITIAL_HERO_MEDIA;
+        const nextSlides = [...(hm.slides || [])];
+        if (replaceIdx !== undefined && uploadedList[0]) {
+          nextSlides[replaceIdx] = { ...nextSlides[replaceIdx], src: uploadedList[0].src };
+        } else {
+          nextSlides.push(...uploadedList);
+        }
+        return { ...sec, heroMedia: { ...hm, slides: nextSlides } };
+      });
+      showToast(`Uploaded ${uploadedList.length} hero image(s). Click Publish to go live!`);
+    } catch (err: any) {
+      showToast(err?.message || 'Image upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  // Hero background video upload
+  const handleHeroVideoUpload = async (secId: string, file: File | null) => {
+    if (!file) return;
+    setUploadingKey(`${secId}-hero-video`);
+    try {
+      const uploaded = await uploadCmsFile(file);
+      updateHeroMedia(secId, { bgType: 'video', videoUrl: uploaded.url });
+      showToast(`Video "${uploaded.originalName}" uploaded! Click Publish to go live.`);
+    } catch (err: any) {
+      showToast(err?.message || 'Video upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  const handleHeroPosterUpload = async (secId: string, file: File | null) => {
+    if (!file) return;
+    setUploadingKey(`${secId}-hero-poster`);
+    try {
+      const uploaded = await uploadCmsFile(file);
+      updateHeroMedia(secId, { videoPoster: uploaded.url });
+      showToast('Video poster image uploaded!');
+    } catch (err: any) {
+      showToast(err?.message || 'Poster upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  // Abune Diskoros story photos & videos helpers
+  const updateAbuneMedia = (secId: string, patch: Partial<AbuneMediaConfig>) => {
+    updateSection(secId, (sec) => ({
+      ...sec,
+      abuneMedia: { ...(sec.abuneMedia || INITIAL_ABUNE_MEDIA), ...patch },
+    }));
+  };
+
+  const handleAbunePhotosUpload = async (secId: string, files: FileList | null, replaceIdx?: number) => {
+    if (!files || files.length === 0) return;
+    setUploadingKey(`${secId}-abune-photo`);
+    try {
+      const uploadedItems: AbunePhotoItem[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const res = await uploadCmsFile(files[i]);
+        const title = files[i].name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+        uploadedItems.push({
+          src: res.url,
+          caption: title || 'Abune Diskoros Heritage',
+          year: '',
+          description: '',
+        });
+      }
+      updateSection(secId, (sec) => {
+        const am = sec.abuneMedia || INITIAL_ABUNE_MEDIA;
+        const nextPhotos = [...(am.photos || [])];
+        if (replaceIdx !== undefined && uploadedItems[0]) {
+          nextPhotos[replaceIdx] = { ...nextPhotos[replaceIdx], src: uploadedItems[0].src };
+        } else {
+          nextPhotos.push(...uploadedItems);
+        }
+        return { ...sec, abuneMedia: { ...am, photos: nextPhotos } };
+      });
+      showToast(`Uploaded ${uploadedItems.length} story photo(s). Click Publish to go live!`);
+    } catch (err: any) {
+      showToast(err?.message || 'Photo upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  const handleAbuneVideoUpload = async (secId: string, file: File | null, replaceIdx?: number) => {
+    if (!file) return;
+    setUploadingKey(`${secId}-abune-video-${replaceIdx ?? 'new'}`);
+    try {
+      const uploaded = await uploadCmsFile(file);
+      const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+      updateSection(secId, (sec) => {
+        const am = sec.abuneMedia || INITIAL_ABUNE_MEDIA;
+        const nextVideos = [...(am.videos || [])];
+        if (replaceIdx !== undefined && nextVideos[replaceIdx]) {
+          nextVideos[replaceIdx] = {
+            ...nextVideos[replaceIdx],
+            url: uploaded.url,
+            title: nextVideos[replaceIdx].title || cleanTitle,
+          };
+        } else {
+          nextVideos.push({
+            url: uploaded.url,
+            title: cleanTitle || 'Abune Diskoros Video Tribute',
+            description: '',
+            poster: '',
+            duration: '',
+          });
+        }
+        return { ...sec, abuneMedia: { ...am, videos: nextVideos } };
+      });
+      showToast(`Uploaded video "${uploaded.originalName}". Click Publish to go live!`);
+    } catch (err: any) {
+      showToast(err?.message || 'Video upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  const handleAbuneVideoPosterUpload = async (secId: string, file: File | null, vIdx: number) => {
+    if (!file) return;
+    setUploadingKey(`${secId}-abune-vposter-${vIdx}`);
+    try {
+      const uploaded = await uploadCmsFile(file);
+      updateSection(secId, (sec) => {
+        const am = sec.abuneMedia || INITIAL_ABUNE_MEDIA;
+        const nextVideos = (am.videos || []).map((v, idx) =>
+          idx === vIdx ? { ...v, poster: uploaded.url } : v
+        );
+        return { ...sec, abuneMedia: { ...am, videos: nextVideos } };
+      });
+      showToast('Video thumbnail uploaded!');
+    } catch (err: any) {
+      showToast(err?.message || 'Poster upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
+  // Section toggle open / vis / reorder
   const toggleSectionOpen = (key: string) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  // Section toggle visibility
   const toggleSectionVis = (key: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setVisibleSections((prev) => ({ ...prev, [key]: prev[key] === undefined ? false : !prev[key] }));
+    setVisibleSections((prev) => ({ ...prev, [key]: prev[key] === false ? true : false }));
     markDirty();
   };
 
-  // Section Reorder
   const moveSection = (idx: number, delta: number, e: React.MouseEvent) => {
     e.stopPropagation();
     setPages((prev) => {
@@ -794,168 +500,294 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
       if (!page || !page.secs) return prev;
       const secs = [...page.secs];
       const targetIdx = idx + delta;
-      if (targetIdx < 1 || targetIdx >= secs.length) return prev;
+      if (targetIdx < 0 || targetIdx >= secs.length) return prev;
       const temp = secs[idx];
       secs[idx] = secs[targetIdx];
       secs[targetIdx] = temp;
-      markDirty();
       return { ...prev, [pageSlug]: { ...page, secs } };
     });
+    markDirty();
   };
 
-  // List Item Reorder
   const moveListItem = (secId: string, idx: number, delta: number) => {
-    setPages((prev) => {
-      const page = prev[pageSlug];
-      if (!page || !page.secs) return prev;
-      const secs = page.secs.map((s) => {
-        if (s.id !== secId || !s.items) return s;
-        const items = [...s.items];
-        const targetIdx = idx + delta;
-        if (targetIdx < 0 || targetIdx >= items.length) return s;
-        const temp = items[idx];
-        items[idx] = items[targetIdx];
-        items[targetIdx] = temp;
-        return { ...s, items };
-      });
-      markDirty();
-      return { ...prev, [pageSlug]: { ...page, secs } };
+    updateSection(secId, (s) => {
+      if (!s.items) return s;
+      const items = [...s.items];
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= items.length) return s;
+      const temp = items[idx];
+      items[idx] = items[targetIdx];
+      items[targetIdx] = temp;
+      return { ...s, items };
     });
   };
 
   const removeListItem = (secId: string, idx: number) => {
-    setPages((prev) => {
-      const page = prev[pageSlug];
-      if (!page || !page.secs) return prev;
-      const s = page.secs.find((x) => x.id === secId);
-      if (s?.items && s.items.length < 2) {
-        showToast('At least one item is needed. Hide the section instead.');
-        return prev;
-      }
-      const secs = page.secs.map((sec) => {
-        if (sec.id !== secId || !sec.items) return sec;
-        const items = sec.items.filter((_, i) => i !== idx);
-        return { ...sec, items };
-      });
-      markDirty();
-      return { ...prev, [pageSlug]: { ...page, secs } };
-    });
+    const s = pages[pageSlug]?.secs?.find((x) => x.id === secId);
+    if (s?.items && s.items.length < 2) {
+      showToast('At least one item is needed. Hide the section instead.');
+      return;
+    }
+    updateSection(secId, (sec) => ({
+      ...sec,
+      items: sec.items ? sec.items.filter((_, i) => i !== idx) : [],
+    }));
   };
 
   const addListItem = (secId: string) => {
-    setPages((prev) => {
-      const page = prev[pageSlug];
-      if (!page || !page.secs) return prev;
-      const secs = page.secs.map((s) => {
-        if (s.id !== secId || !s.items || !s.cols) return s;
-        return { ...s, items: [...s.items, s.cols.map(() => '')] };
-      });
-      markDirty();
-      return { ...prev, [pageSlug]: { ...page, secs } };
-    });
+    updateSection(secId, (s) => ({
+      ...s,
+      items: s.items && s.cols ? [...s.items, s.cols.map(() => '')] : s.items,
+    }));
   };
 
-  // SubTable Reorder / Add / Remove
   const moveSubItem = (secId: string, idx: number, delta: number) => {
-    setPages((prev) => {
-      const page = prev[pageSlug];
-      if (!page || !page.secs) return prev;
-      const secs = page.secs.map((s) => {
-        if (s.id !== secId || !s.sub) return s;
-        const items = [...s.sub.items];
-        const targetIdx = idx + delta;
-        if (targetIdx < 0 || targetIdx >= items.length) return s;
-        const temp = items[idx];
-        items[idx] = items[targetIdx];
-        items[targetIdx] = temp;
-        return { ...s, sub: { ...s.sub, items } };
-      });
-      markDirty();
-      return { ...prev, [pageSlug]: { ...page, secs } };
+    updateSection(secId, (s) => {
+      if (!s.sub) return s;
+      const items = [...s.sub.items];
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= items.length) return s;
+      const temp = items[idx];
+      items[idx] = items[targetIdx];
+      items[targetIdx] = temp;
+      return { ...s, sub: { ...s.sub, items } };
     });
   };
 
   const removeSubItem = (secId: string, idx: number) => {
-    setPages((prev) => {
-      const page = prev[pageSlug];
-      if (!page || !page.secs) return prev;
-      const secs = page.secs.map((s) => {
-        if (s.id !== secId || !s.sub) return s;
-        return { ...s, sub: { ...s.sub, items: s.sub.items.filter((_, i) => i !== idx) } };
-      });
-      markDirty();
-      return { ...prev, [pageSlug]: { ...page, secs } };
+    updateSection(secId, (s) => {
+      if (!s.sub) return s;
+      return { ...s, sub: { ...s.sub, items: s.sub.items.filter((_, i) => i !== idx) } };
     });
   };
 
   const addSubItem = (secId: string) => {
-    setPages((prev) => {
-      const page = prev[pageSlug];
-      if (!page || !page.secs) return prev;
-      const secs = page.secs.map((s) => {
-        if (s.id !== secId || !s.sub) return s;
-        return { ...s, sub: { ...s.sub, items: [...s.sub.items, s.sub.cols.map(() => '')] } };
-      });
-      markDirty();
-      return { ...prev, [pageSlug]: { ...page, secs } };
+    updateSection(secId, (s) => {
+      if (!s.sub) return s;
+      return { ...s, sub: { ...s.sub, items: [...s.sub.items, s.sub.cols.map(() => '')] } };
     });
   };
 
-  // Module row form modal
+  // Controlled Module Form Open
   const openModuleForm = (secId: string, rowIdx: number) => {
     const s = pages[pageSlug]?.secs?.find((x) => x.id === secId);
     if (!s || !s.mod) return;
-
     const row = rowIdx >= 0 ? s.mod.rows[rowIdx] : null;
-
-    setModalTitle(rowIdx >= 0 ? 'Edit item' : 'Add new item');
-    setModalContent(
-      <div>
-        <div className="ppm-fg">
-          {s.mod.form.map((f, i) => (
-            <div key={i}>
-              <label>{f.l}</label>
-              {f.img ? (
-                <div className="ppm-img-upload">
-                  ⬆ {row && f.i !== undefined ? row[f.i] : f.v ? `Replace · ${f.v}` : 'Upload'}
-                </div>
-              ) : f.a ? (
-                <textarea
-                  rows={3}
-                  defaultValue={row && f.i !== undefined ? row[f.i] : f.v}
-                  onChange={markDirty}
-                />
-              ) : f.sel ? (
-                <select
-                  defaultValue={row && f.i !== undefined ? row[f.i] : f.v}
-                  onChange={markDirty}
-                >
-                  {f.sel.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  type={f.type || 'text'}
-                  defaultValue={row && f.i !== undefined ? row[f.i] : f.v}
-                  onChange={markDirty}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-        <div className="ppm-note" style={{ marginTop: 14 }}>
-          Saved as a draft until you publish. Public page updates the moment it’s published.
-        </div>
-      </div>
-    );
-    setModalOkText('Save');
-    setModalOnOk(() => () => {
-      closeModal();
-      showToast('Saved. Published items now appear on the public page');
-      markDirty();
+    const init: Record<string, string> = {};
+    s.mod.form.forEach((f) => {
+      init[f.l] = row && f.i !== undefined ? (row[f.i] ?? '') : (f.v || (f.sel ? f.sel[0] : ''));
     });
-    setModalOpen(true);
+    setModFormValues(init);
+    setModModalSecId(secId);
+    setModModalRowIdx(rowIdx);
+    setModModalOpen(true);
+  };
+
+  const handleSaveModuleItem = async () => {
+    const s = pages[pageSlug]?.secs?.find((x) => x.id === modModalSecId);
+    if (!s || !s.mod) return;
+
+    setModSaving(true);
+    try {
+      const formDefs = s.mod.form;
+      const newRow = s.mod.cols.map((_, cIdx) => {
+        const matchingField = formDefs.find((f) => f.i === cIdx);
+        return matchingField ? (modFormValues[matchingField.l] ?? '') : '';
+      });
+
+      const titleVal = modFormValues['Title'] || newRow[1] || newRow[0] || 'Untitled';
+      const statusVal = modFormValues['Status'] || 'Published';
+      const isPublished = statusVal === 'Published';
+      const existingBackendId = modModalRowIdx >= 0 ? moduleRawIds[pageSlug]?.[modModalRowIdx] : undefined;
+
+      // Sync to real backend module API if available
+      if (pageSlug === 'events') {
+        const payload = {
+          title: titleVal,
+          description: modFormValues['Description'] || titleVal,
+          location: modFormValues['Location'] || 'St. Gabriel Church',
+          startDate: modFormValues['Date'] ? new Date(modFormValues['Date']).toISOString() : new Date().toISOString(),
+          category: modFormValues['Category'] || 'Church Programs',
+          imageUrl: modFormValues['Image'] || undefined,
+          isPublished,
+        };
+        const url = existingBackendId ? `${API}/api/admin/events/${existingBackendId}` : `${API}/api/admin/events`;
+        await fetch(url, {
+          method: existingBackendId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeader() },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+
+        // Also mirror to contentStore
+        const evs = getStoredEvents();
+        if (modModalRowIdx >= 0 && evs[modModalRowIdx]) {
+          evs[modModalRowIdx] = {
+            ...evs[modModalRowIdx],
+            title: titleVal,
+            cat: payload.category,
+            date: modFormValues['Date'] || evs[modModalRowIdx].date,
+            place: payload.location,
+            time: modFormValues['Time'] || evs[modModalRowIdx].time,
+            img: payload.imageUrl || evs[modModalRowIdx].img,
+            description: payload.description,
+          };
+        } else {
+          evs.unshift({
+            id: `ev-${Date.now()}`,
+            title: titleVal,
+            cat: payload.category,
+            icon: 'church',
+            date: modFormValues['Date'] || new Date().toISOString().slice(0, 10),
+            place: payload.location,
+            time: modFormValues['Time'] || '9:00 AM',
+            img: payload.imageUrl || '/images/events/hero.jpg',
+            description: payload.description,
+          });
+        }
+        saveStoredEvents(evs);
+      } else if (pageSlug === 'announcements') {
+        const payload = {
+          title: titleVal,
+          summary: modFormValues['Short summary'] || titleVal,
+          content: modFormValues['Full text'] || modFormValues['Short summary'] || titleVal,
+          category: modFormValues['Category'] || 'Church',
+          imageUrl: modFormValues['Image'] || undefined,
+          isPinned: modFormValues['Position on page'] === 'Pinned top card',
+          isPublished,
+        };
+        const url = existingBackendId ? `${API}/api/admin/announcements/${existingBackendId}` : `${API}/api/admin/announcements`;
+        await fetch(url, {
+          method: existingBackendId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeader() },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+
+        const anns = getStoredAnnouncements();
+        anns.unshift({
+          id: `ann-${Date.now()}`,
+          title: titleVal,
+          summary: payload.summary,
+          content: payload.content,
+          category: 'Parish Notices',
+          priority: payload.isPinned ? 'Urgent' : 'Notice',
+          dateStr: modFormValues['Date'] || new Date().toLocaleDateString(),
+          author: 'Administration',
+          imageUrl: payload.imageUrl,
+          isPinned: payload.isPinned,
+          publishedAt: new Date().toISOString(),
+        });
+        saveStoredAnnouncements(anns);
+      } else if (pageSlug === 'reports') {
+        const yr = modFormValues['Year / period label'] || '2026';
+        const payload = {
+          title: titleVal,
+          summary: modFormValues['Short description'] || titleVal,
+          content: modFormValues['Short description'] || titleVal,
+          category: 'Administrative',
+          fileUrl: modFormValues['PDF file'] || undefined,
+          reportDate: new Date(`${yr}-01-01`).toISOString(),
+          isPublished,
+        };
+        const url = existingBackendId ? `${API}/api/admin/reports/${existingBackendId}` : `${API}/api/admin/reports`;
+        await fetch(url, {
+          method: existingBackendId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeader() },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+
+        const reps = getStoredReports();
+        reps.unshift({
+          id: `rep-${Date.now()}`,
+          title: titleVal,
+          category: 'Administrative',
+          dateStr: yr,
+          description: payload.summary,
+          fileSize: '1.0 MB',
+          fileUrl: payload.fileUrl || '#',
+          isRestricted: modFormValues['Who can open it?'] === 'Restricted',
+        });
+        saveStoredReports(reps);
+      } else if (pageSlug === 'mezmur') {
+        const payload = {
+          title: titleVal,
+          originalTitle: modFormValues['Amharic title'] || titleVal,
+          lyrics: modFormValues['Lyrics (shown in the Lyrics panel)'] || '',
+          category: modFormValues['Type'] || 'Mezmur',
+          artistChoir: modFormValues['Choir'] || 'Abune Diskoros Choir',
+          audioUrl: modFormValues['Audio file'] || undefined,
+          isPublished,
+        };
+        const url = existingBackendId ? `${API}/api/admin/mezmur/${existingBackendId}` : `${API}/api/admin/mezmur`;
+        await fetch(url, {
+          method: existingBackendId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeader() },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+
+        const mezs = getStoredMezmurs();
+        mezs.unshift({
+          id: `mez-${Date.now()}`,
+          title: payload.originalTitle || titleVal,
+          titleEn: titleVal,
+          category: 'hymns',
+          addedAt: new Date().toISOString().slice(0, 10),
+          audioUrl: payload.audioUrl,
+          lyrics: payload.lyrics ? payload.lyrics.split('\n') : [],
+        });
+        saveStoredMezmurs(mezs);
+      } else if (pageSlug === 'teachings') {
+        const payload = {
+          title: titleVal,
+          content: modFormValues['Description'] || titleVal,
+          author: modFormValues['Speaker / author'] || 'Abba Mikael',
+          category: modFormValues['Category'] || 'Dogma',
+          mediaUrl: modFormValues['Video link or file'] || modFormValues['PDF file'] || modFormValues['Audio file'] || undefined,
+          isPublished,
+        };
+        const url = existingBackendId ? `${API}/api/admin/teachings/${existingBackendId}` : `${API}/api/admin/teachings`;
+        await fetch(url, {
+          method: existingBackendId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeader() },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+
+        const tchs = getStoredTeachings();
+        tchs.unshift({
+          id: `tch-${Date.now()}`,
+          title: titleVal,
+          content: payload.content,
+          description: payload.content,
+          author: payload.author,
+          category: payload.category,
+          subject: payload.category,
+          format: modFormValues['Video link or file'] ? 'video' : modFormValues['PDF file'] ? 'pdf' : 'audio',
+          videoUrl: modFormValues['Video link or file'] || undefined,
+          pdfUrl: modFormValues['PDF file'] || undefined,
+          audioUrl: modFormValues['Audio file'] || undefined,
+          imageUrl: modFormValues['Thumbnail'] || undefined,
+          isPublished,
+          publishedAt: new Date().toISOString().slice(0, 10),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+        saveStoredTeachings(tchs);
+      }
+
+      // Update editor table rows
+      updateSection(modModalSecId, (sec) => {
+        if (!sec.mod) return sec;
+        const rows = [...sec.mod.rows];
+        if (modModalRowIdx >= 0) rows[modModalRowIdx] = newRow;
+        else rows.unshift(newRow);
+        return { ...sec, mod: { ...sec.mod, rows } };
+      });
+
+      broadcastStoreUpdate(pageSlug);
+      setModModalOpen(false);
+      showToast('Saved! Changes are synced to the public website.');
+    } finally {
+      setModSaving(false);
+    }
   };
 
   const deleteModuleRow = (secId: string, rowIdx: number) => {
@@ -969,16 +801,24 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
       </p>
     );
     setModalOkText('Delete');
-    setModalOnOk(() => () => {
-      setPages((prev) => {
-        const page = prev[pageSlug];
-        if (!page || !page.secs) return prev;
-        const secs = page.secs.map((sec) => {
-          if (sec.id !== secId || !sec.mod) return sec;
-          const rows = sec.mod.rows.filter((_, i) => i !== rowIdx);
-          return { ...sec, mod: { ...sec.mod, rows } };
-        });
-        return { ...prev, [pageSlug]: { ...page, secs } };
+    setModalOnOk(() => async () => {
+      const existingId = moduleRawIds[pageSlug]?.[rowIdx];
+      const epMap: Record<string, string> = {
+        events: 'events',
+        announcements: 'announcements',
+        reports: 'reports',
+        mezmur: 'mezmur',
+        teachings: 'teachings',
+      };
+      if (existingId && epMap[pageSlug]) {
+        await fetch(`${API}/api/admin/${epMap[pageSlug]}/${existingId}`, {
+          method: 'DELETE',
+          headers: authHeader(),
+        }).catch(() => {});
+      }
+      updateSection(secId, (sec) => {
+        if (!sec.mod) return sec;
+        return { ...sec, mod: { ...sec.mod, rows: sec.mod.rows.filter((_, i) => i !== rowIdx) } };
       });
       closeModal();
       showToast('Deleted');
@@ -994,9 +834,9 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
       const targetIdx =
         dir === 'top' ? 0 : dir === 'bot' ? next.length : Math.max(0, Math.min(next.length, idx + dir));
       next.splice(targetIdx, 0, photo);
-      markDirty();
       return next;
     });
+    markDirty();
   };
 
   const deleteGalleryPhoto = (idx: number) => {
@@ -1004,13 +844,13 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
     setModalTitle('Delete this photo?');
     setModalContent(
       <p style={{ color: 'var(--slate)' }}>
-        “{photo.t}” disappears from the public gallery. If it’s used in the hero collage you’ll be asked to pick another.
+        “{photo.t}” disappears from the public gallery.
       </p>
     );
     setModalOkText('Delete');
     setModalOnOk(() => () => {
       setGalleryPhotos((prev) => prev.filter((_, i) => i !== idx));
-      setHeroPhotoIds((prev) => prev.map((h) => (h === photo.id ? galleryPhotos[0].id : h)));
+      setHeroPhotoIds((prev) => prev.map((h) => (h === photo.id ? galleryPhotos[0]?.id ?? 1 : h)));
       closeModal();
       showToast('Photo deleted');
       markDirty();
@@ -1020,17 +860,22 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
 
   const editGalleryPhoto = (idx: number) => {
     const photo = galleryPhotos[idx];
+    let nextTitle = photo.t;
+    let nextCat = photo.cat;
+    let nextAlt = photo.alt;
+    let nextSrc = photo.src || '';
+
     setModalTitle('Edit photo');
     setModalContent(
       <div>
         <div className="ppm-fg">
           <div>
             <label>Title</label>
-            <input defaultValue={photo.t} onChange={markDirty} />
+            <input defaultValue={photo.t} onChange={(e) => { nextTitle = e.target.value; }} />
           </div>
           <div>
             <label>Category</label>
-            <select defaultValue={photo.cat} onChange={markDirty}>
+            <select defaultValue={photo.cat} onChange={(e) => { nextCat = e.target.value; }}>
               {galleryCategories.map((c) => (
                 <option key={c}>{c}</option>
               ))}
@@ -1038,13 +883,30 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
           </div>
         </div>
         <label>Alt text (describes the photo for screen readers) *</label>
-        <input defaultValue={photo.alt} onChange={markDirty} />
+        <input defaultValue={photo.alt} onChange={(e) => { nextAlt = e.target.value; }} />
         <label>Replace image</label>
-        <div className="ppm-img-upload">⬆ Upload a new file (keeps its position #{idx + 1})</div>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            try {
+              const up = await uploadCmsFile(f);
+              nextSrc = up.url;
+              showToast('Image uploaded! Click Save.');
+            } catch {
+              showToast('Failed to upload image');
+            }
+          }}
+        />
       </div>
     );
     setModalOkText('Save');
     setModalOnOk(() => () => {
+      setGalleryPhotos((prev) =>
+        prev.map((p, i) => (i === idx ? { ...p, t: nextTitle, cat: nextCat, alt: nextAlt, src: nextSrc } : p))
+      );
       closeModal();
       showToast('Photo updated');
       markDirty();
@@ -1085,7 +947,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
             <label>{['Large photo', 'Small photo (top)', 'Small photo (bottom)'][i]}</label>
             <select
               id={`heroPick${i}`}
-              defaultValue={heroPhotoIds[i]}
+              defaultValue={String(heroPhotoIds[i] ?? '')}
               style={{ width: '100%', padding: '8px' }}
             >
               {galleryPhotos.map((g) => (
@@ -1101,7 +963,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
     setModalOkText('Save');
     setModalOnOk(() => () => {
       const newHero = [0, 1, 2].map(
-        (i) => +((document.getElementById(`heroPick${i}`) as HTMLSelectElement)?.value || galleryPhotos[0].id)
+        (i) => (document.getElementById(`heroPick${i}`) as HTMLSelectElement)?.value || galleryPhotos[0]?.id
       );
       setHeroPhotoIds(newHero);
       closeModal();
@@ -1111,180 +973,90 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
     setModalOpen(true);
   };
 
-  const openUploadModal = () => {
-    let pendingFiles = [
-      { t: `photo-${galleryPhotos.length + 1}`, alt: 'Worship celebration' },
-      { t: `photo-${galleryPhotos.length + 2}`, alt: 'Church choir singing' },
-    ];
-    let pos: 'top' | 'bot' | 'aft' = 'top';
-    let afterIdx = 0;
-    let selectedCat = galleryCategories[0];
-    let selectedStatus = 'Published';
+  const handleGalleryFileSelect = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploadingKey('gallery-modal');
+    try {
+      const added: Array<{ t: string; alt: string; src: string }> = [];
+      for (let i = 0; i < files.length; i++) {
+        const up = await uploadCmsFile(files[i]);
+        const name = files[i].name.replace(/\.[^.]+$/, '');
+        added.push({ t: name, alt: name, src: up.url });
+      }
+      setGalPending((prev) => [...prev, ...added]);
+      showToast(`Uploaded ${added.length} photo(s)`);
+    } catch (err: any) {
+      showToast(err?.message || 'Upload failed');
+    } finally {
+      setUploadingKey(null);
+    }
+  };
 
-    const renderUploadBody = () => (
-      <div>
-        <div
-          className="ppm-img-upload"
-          style={{ height: 80, cursor: 'pointer' }}
-          onClick={() => showToast('File dialog opened')}
-        >
-          ⬆ Click to choose images (JPG, PNG, WebP · max 5 MB each)
-        </div>
-        <div style={{ marginTop: 12 }}>
-          {pendingFiles.map((f, i) => (
-            <div
-              key={i}
-              className="ppm-lr"
-              style={{ gridTemplateColumns: '60px 1fr 1fr auto', marginBottom: 8 }}
-            >
-              <div
-                style={{
-                  height: 44,
-                  borderRadius: 6,
-                  background: `linear-gradient(135deg, ${GALLERY_PALETTES[(i + 3) % 8]})`,
-                }}
-              />
-              <input placeholder="Title" defaultValue={f.t} />
-              <input placeholder="Alt text *" defaultValue={f.alt} />
-              <button
-                className="ppm-ib"
-                onClick={() => {
-                  pendingFiles = pendingFiles.filter((_, idx) => idx !== i);
-                  setModalContent(renderUploadBody());
-                }}
-              >
-                ✕
-              </button>
-            </div>
-          ))}
-        </div>
+  const handleConfirmGalleryUpload = () => {
+    if (galPending.length === 0) {
+      showToast('Please upload at least one image first.');
+      return;
+    }
+    const newItems: GalleryPhotoItem[] = galPending.map((f, i) => ({
+      id: Date.now() + i,
+      t: f.t || `Photo ${galleryPhotos.length + i + 1}`,
+      cat: galCat,
+      alt: f.alt || f.t || 'Sunday School photo',
+      src: f.src,
+      c: GALLERY_PALETTES[(galleryPhotos.length + i) % 8],
+      h: [110, 150, 130][i % 3],
+      nw: true,
+      st: galStatus,
+    }));
 
-        <div className="ppm-fg" style={{ marginTop: 12 }}>
-          <div>
-            <label>Category</label>
-            <select
-              defaultValue={selectedCat}
-              onChange={(e) => {
-                selectedCat = e.target.value;
-              }}
-            >
-              {galleryCategories.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label>Status</label>
-            <select
-              defaultValue={selectedStatus}
-              onChange={(e) => {
-                selectedStatus = e.target.value;
-              }}
-            >
-              <option>Published</option>
-              <option>Draft</option>
-            </select>
-          </div>
-        </div>
-
-        <label style={{ marginTop: 14 }}>Where should these photos appear in the gallery?</label>
-        <div className="ppm-pos">
-          <label className={`o ${pos === 'top' ? 'on' : ''}`}>
-            <input
-              type="radio"
-              name="pp"
-              checked={pos === 'top'}
-              onChange={() => {
-                pos = 'top';
-                setModalContent(renderUploadBody());
-              }}
-            />
-            <span>
-              <b>Add at the top</b>
-              <br />
-              <small style={{ color: 'var(--slate)' }}>Becomes the first photo(s) on the page</small>
-            </span>
-          </label>
-          <label className={`o ${pos === 'bot' ? 'on' : ''}`}>
-            <input
-              type="radio"
-              name="pp"
-              checked={pos === 'bot'}
-              onChange={() => {
-                pos = 'bot';
-                setModalContent(renderUploadBody());
-              }}
-            />
-            <span>
-              <b>Add at the bottom</b>
-              <br />
-              <small style={{ color: 'var(--slate)' }}>Becomes the last photo(s)</small>
-            </span>
-          </label>
-          <label className={`o ${pos === 'aft' ? 'on' : ''}`}>
-            <input
-              type="radio"
-              name="pp"
-              checked={pos === 'aft'}
-              onChange={() => {
-                pos = 'aft';
-                setModalContent(renderUploadBody());
-              }}
-            />
-            <span style={{ flex: 1 }}>
-              <b>Insert after a specific photo</b>
-              {pos === 'aft' && (
-                <select
-                  style={{ marginTop: 6 }}
-                  defaultValue={afterIdx}
-                  onChange={(e) => {
-                    afterIdx = +e.target.value;
-                  }}
-                >
-                  {galleryPhotos.map((g, i) => (
-                    <option key={g.id} value={i}>
-                      #{i + 1} · {g.t}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </span>
-          </label>
-        </div>
-      </div>
-    );
-
-    setModalTitle('Upload photos');
-    setModalContent(renderUploadBody());
-    setModalOkText('Add to gallery');
-    setModalOnOk(() => () => {
-      const newItems: GalleryPhotoItem[] = pendingFiles.map((f, i) => ({
-        id: Date.now() + i,
-        t: f.t,
-        cat: selectedCat,
-        alt: f.alt,
-        c: GALLERY_PALETTES[(galleryPhotos.length + i) % 8],
-        h: [110, 150, 130][i % 3],
-        nw: true,
-        st: selectedStatus,
-      }));
-
-      setGalleryPhotos((prev) => {
-        const next = [...prev];
-        if (pos === 'top') next.unshift(...newItems);
-        else if (pos === 'bot') next.push(...newItems);
-        else next.splice(afterIdx + 1, 0, newItems[0], ...newItems.slice(1));
-        return next;
-      });
-
-      closeModal();
-      showToast(`${newItems.length} photos added to gallery`);
-      markDirty();
+    setGalleryPhotos((prev) => {
+      const next = [...prev];
+      if (galPos === 'top') next.unshift(...newItems);
+      else if (galPos === 'bot') next.push(...newItems);
+      else next.splice(galAfterIdx + 1, 0, ...newItems);
+      return next;
     });
-    setModalOpen(true);
+
+    setGalPending([]);
+    setGalUploadOpen(false);
+    showToast(`${newItems.length} photo(s) added to gallery. Click Publish to go live!`);
+    markDirty();
+  };
+
+  // Persist Draft or Publish
+  const handlePersistPage = async (publish: boolean) => {
+    setSaving(true);
+    try {
+      let pageToSave: any = pages[pageSlug] || INITIAL_PAGES_DATA[pageSlug];
+      if (pageSlug === 'gallery') {
+        pageToSave = {
+          ...pageToSave,
+          galleryPhotos,
+          galleryCategories,
+          heroPhotoIds,
+        };
+      }
+      await saveCmsPage(pageSlug, pageToSave, visibleSections, publish);
+      setDirtyCount(0);
+      showToast(
+        publish
+          ? `Published! The public ${curPageDef.n} page is updated live.`
+          : 'Draft saved successfully.'
+      );
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to save changes');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const curPageDef = pages[pageSlug] || pages.about;
+  const liveHref =
+    pageSlug === 'shared' || pageSlug === 'home'
+      ? '/'
+      : pageSlug === 'abune-diskoros'
+      ? '/about/abune-diskoros'
+      : `/${pageSlug}`;
 
   return (
     <div className="ppm-root" style={{ width: '100%', background: 'none', border: 'none', padding: 0 }}>
@@ -1309,22 +1081,29 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(pages)
-                  .filter(([k]) => k !== 'home')
-                  .map(([k, v]) => (
+                {Object.entries(pages).map(([k, v]) => {
+                  const rowPerms = pagePermissions[k] || {};
+                  const updatePerm = async (roleKey: string, val: string) => {
+                    const next = {
+                      ...pagePermissions,
+                      [k]: { ...rowPerms, [roleKey]: val },
+                    };
+                    setPagePermissions(next);
+                    await savePagePermissions(next);
+                    showToast(`Permissions for ${v.n} updated`);
+                  };
+                  return (
                     <tr key={k}>
+                      <td><b>{v.n}</b></td>
                       <td>
-                        <b>{v.n}</b>
-                      </td>
-                      <td>
-                        <select disabled defaultValue="Edit">
+                        <select disabled value="Edit">
                           <option>Edit</option>
                         </select>
                       </td>
                       <td>
                         <select
-                          defaultValue={k === 'shared' ? '—' : k === 'reports' ? 'View' : 'Edit'}
-                          onChange={() => showToast(`Permissions for ${v.n} updated`)}
+                          value={rowPerms.admin ?? (k === 'shared' ? '—' : k === 'reports' ? 'View' : 'Edit')}
+                          onChange={(e) => updatePerm('admin', e.target.value)}
                         >
                           <option>Edit</option>
                           <option>View</option>
@@ -1333,8 +1112,8 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                       </td>
                       <td>
                         <select
-                          defaultValue={k === 'events' || k === 'announcements' ? 'Edit' : '—'}
-                          onChange={() => showToast(`Permissions for ${v.n} updated`)}
+                          value={rowPerms.events ?? (k === 'events' || k === 'announcements' ? 'Edit' : '—')}
+                          onChange={(e) => updatePerm('events', e.target.value)}
                         >
                           <option>Edit</option>
                           <option>View</option>
@@ -1343,8 +1122,8 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                       </td>
                       <td>
                         <select
-                          defaultValue={k === 'gallery' ? 'Edit' : '—'}
-                          onChange={() => showToast(`Permissions for ${v.n} updated`)}
+                          value={rowPerms.media ?? (k === 'gallery' ? 'Edit' : '—')}
+                          onChange={(e) => updatePerm('media', e.target.value)}
                         >
                           <option>Edit</option>
                           <option>View</option>
@@ -1352,7 +1131,8 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                         </select>
                       </td>
                     </tr>
-                  ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -1360,56 +1140,18 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
             “—” hides the page from that role completely. “View” shows it read-only. Super Admin always has full access.
           </div>
         </div>
-      ) : curPageDef.lock ? (
-        /* ── View 2: Locked Home Page ── */
-        <div>
-          <div className="ppm-top">
-            <div>
-              <h1>Home</h1>
-              <p>The approved homepage design is locked.</p>
-            </div>
-          </div>
-          <div className="ppm-card" style={{ padding: 20 }}>
-            <div className="ppm-note w">
-              Home isn’t editable here. Its three live lists update by themselves from the modules:
-            </div>
-            {[
-              ['Upcoming events', 'Events page records'],
-              ['Gallery highlights', 'Gallery photos (first ones in order)'],
-              ['Latest announcements', 'Announcements records'],
-            ].map(([feed, source], i) => (
-              <div
-                key={i}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '12px 0',
-                  borderBottom: '1px solid var(--line)',
-                }}
-              >
-                <b>{feed}</b>
-                <span className="ppm-tag ppm-t-auto">Automatic · {source}</span>
-              </div>
-            ))}
-          </div>
-        </div>
       ) : (
-        /* ── View 3: Full Page Editor ── */
+        /* ── Full Editable Page Studio (INCLUDING HOME!) ── */
         <div>
           <div className="ppm-top">
             <div>
               <h1>{curPageDef.n}</h1>
               <p>
                 Everything you can change on the public{' '}
-                {curPageDef.n === 'Header, footer & top bar' ? 'site chrome' : `${curPageDef.n} page`}, in the same order as the page.
+                {curPageDef.n === 'Header, footer & top bar' ? 'site chrome' : `${curPageDef.n} page`}, synced live when published.
               </p>
             </div>
-            <Link
-              href={pageSlug === 'shared' ? '/' : `/${pageSlug}`}
-              target="_blank"
-              className="ppm-btn o"
-            >
+            <Link href={liveHref} target="_blank" className="ppm-btn o">
               View live page ↗
             </Link>
           </div>
@@ -1424,40 +1166,24 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                 {dirtyCount ? `${dirtyCount} unsaved change${dirtyCount > 1 ? 's' : ''}` : 'All changes saved'}
               </span>
               <span className="sp" />
+              <Link href={liveHref} target="_blank" className="ppm-btn o">
+                Open live site ↗
+              </Link>
               <button
+                type="button"
                 className="ppm-btn o"
-                onClick={() => showToast('Opening draft preview in a new window')}
+                disabled={saving}
+                onClick={() => handlePersistPage(false)}
               >
-                Preview draft
+                {saving ? 'Saving…' : 'Save draft'}
               </button>
               <button
-                className="ppm-btn o"
-                onClick={() => {
-                  setDirtyCount(0);
-                  showToast('Draft saved successfully');
-                }}
-              >
-                Save draft
-              </button>
-              <button
+                type="button"
                 className="ppm-btn g"
-                onClick={() => {
-                  setModalTitle('Publish changes?');
-                  setModalContent(
-                    <p style={{ color: 'var(--slate)' }}>
-                      Your edits go live on the public {curPageDef.n} page immediately.
-                    </p>
-                  );
-                  setModalOkText('Publish');
-                  setModalOnOk(() => () => {
-                    closeModal();
-                    setDirtyCount(0);
-                    showToast(`Published. The public ${curPageDef.n} page is updated.`);
-                  });
-                  setModalOpen(true);
-                }}
+                disabled={saving}
+                onClick={() => handlePersistPage(true)}
               >
-                Publish
+                {saving ? 'Publishing…' : 'Publish'}
               </button>
             </div>
           )}
@@ -1467,7 +1193,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
             {curPageDef.secs?.map((s, i) => {
               const key = `${pageSlug}.${s.id}`;
               const isOpen = openSections[key] ?? s.open ?? false;
-              const isVis = visibleSections[key] ?? true;
+              const isVis = visibleSections[key] !== false;
 
               const tagConfig = {
                 text: { label: 'Text', cls: 'ppm-t-text' },
@@ -1475,6 +1201,8 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                 auto: { label: 'Automatic', cls: 'ppm-t-auto' },
                 module: { label: 'Records', cls: 'ppm-t-mod' },
                 gallery: { label: 'Photos', cls: 'ppm-t-gal' },
+                heroMedia: { label: 'Background', cls: 'ppm-t-gal' },
+                abuneMedia: { label: 'Photos & Videos', cls: 'ppm-t-gal' },
               }[s.k];
 
               return (
@@ -1490,6 +1218,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                     {s.mv && (
                       <div style={{ display: 'inline-flex', gap: 3 }}>
                         <button
+                          type="button"
                           className="ppm-ib"
                           onClick={(e) => moveSection(i, -1, e)}
                           title="Move section up"
@@ -1497,6 +1226,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                           ↑
                         </button>
                         <button
+                          type="button"
                           className="ppm-ib"
                           onClick={(e) => moveSection(i, 1, e)}
                           title="Move section down"
@@ -1517,47 +1247,706 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
 
                   {isOpen && (
                     <div className="ppm-body">
+                      {/* 0. HERO BACKGROUND (VIDEO OR MULTIPLE IMAGES) */}
+                      {s.k === 'heroMedia' && (() => {
+                        const hm = s.heroMedia || INITIAL_HERO_MEDIA;
+                        return (
+                          <div>
+                            <label style={{ marginTop: 0 }}>Background type</label>
+                            <div className="ppm-chips" style={{ marginTop: 6, marginBottom: 14 }}>
+                              <button
+                                type="button"
+                                className={`ppm-chip ${hm.bgType === 'images' ? 'on' : ''}`}
+                                onClick={() => updateHeroMedia(s.id, { bgType: 'images' })}
+                              >
+                                🖼️ Multiple Images (Slideshow)
+                              </button>
+                              <button
+                                type="button"
+                                className={`ppm-chip ${hm.bgType === 'video' ? 'on' : ''}`}
+                                onClick={() => updateHeroMedia(s.id, { bgType: 'video' })}
+                              >
+                                🎬 Background Video
+                              </button>
+                            </div>
+
+                            {hm.bgType === 'images' ? (
+                              <div>
+                                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+                                  <label className="ppm-btn g" style={{ margin: 0, cursor: 'pointer' }}>
+                                    {uploadingKey === `${s.id}-hero-img` ? 'Uploading…' : '⬆ Upload hero images (single or multiple)'}
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      multiple
+                                      style={{ display: 'none' }}
+                                      onChange={(e) => handleHeroImagesUpload(s.id, e.target.files)}
+                                    />
+                                  </label>
+
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <small style={{ color: 'var(--slate)', fontWeight: 600 }}>Change every (seconds):</small>
+                                    <input
+                                      type="number"
+                                      min={2}
+                                      max={30}
+                                      value={hm.intervalSeconds || 6}
+                                      onChange={(e) => updateHeroMedia(s.id, { intervalSeconds: Math.max(2, Number(e.target.value) || 6) })}
+                                      style={{ width: 72 }}
+                                    />
+                                  </div>
+                                </div>
+
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 }}>
+                                  {(hm.slides || []).map((slide, sIdx) => (
+                                    <div
+                                      key={sIdx}
+                                      style={{
+                                        border: '1px solid var(--line)',
+                                        borderRadius: 10,
+                                        overflow: 'hidden',
+                                        background: '#fff',
+                                      }}
+                                    >
+                                      <div style={{ position: 'relative', height: 120, background: '#082052' }}>
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                          src={resolveMediaUrl(slide.src)}
+                                          alt={slide.alt || `Slide ${sIdx + 1}`}
+                                          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: slide.position || 'center 35%' }}
+                                        />
+                                        <span
+                                          style={{
+                                            position: 'absolute',
+                                            top: 6,
+                                            left: 6,
+                                            background: 'rgba(8,32,82,0.85)',
+                                            color: '#fff',
+                                            padding: '2px 8px',
+                                            borderRadius: 99,
+                                            fontSize: 11,
+                                            fontWeight: 700,
+                                          }}
+                                        >
+                                          Slide #{sIdx + 1}
+                                        </span>
+                                      </div>
+                                      <div style={{ padding: 10 }}>
+                                        <label style={{ marginTop: 0, fontSize: 11 }}>Image URL or uploaded path</label>
+                                        <input
+                                          value={slide.src}
+                                          onChange={(e) => {
+                                            const slides = hm.slides.map((x, xi) => (xi === sIdx ? { ...x, src: e.target.value } : x));
+                                            updateHeroMedia(s.id, { slides });
+                                          }}
+                                          style={{ fontSize: 12 }}
+                                        />
+                                        <label style={{ marginTop: 6, fontSize: 11 }}>Alt description</label>
+                                        <input
+                                          value={slide.alt}
+                                          onChange={(e) => {
+                                            const slides = hm.slides.map((x, xi) => (xi === sIdx ? { ...x, alt: e.target.value } : x));
+                                            updateHeroMedia(s.id, { slides });
+                                          }}
+                                          style={{ fontSize: 12 }}
+                                        />
+                                        <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+                                          <label className="ppm-btn o s" style={{ margin: 0, cursor: 'pointer' }}>
+                                            Replace
+                                            <input
+                                              type="file"
+                                              accept="image/*"
+                                              style={{ display: 'none' }}
+                                              onChange={(e) => handleHeroImagesUpload(s.id, e.target.files, sIdx)}
+                                            />
+                                          </label>
+                                          <button
+                                            type="button"
+                                            className="ppm-ib"
+                                            disabled={sIdx === 0}
+                                            onClick={() => {
+                                              if (sIdx === 0) return;
+                                              const slides = [...hm.slides];
+                                              [slides[sIdx - 1], slides[sIdx]] = [slides[sIdx], slides[sIdx - 1]];
+                                              updateHeroMedia(s.id, { slides });
+                                            }}
+                                          >
+                                            ↑
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="ppm-ib"
+                                            disabled={sIdx === hm.slides.length - 1}
+                                            onClick={() => {
+                                              if (sIdx >= hm.slides.length - 1) return;
+                                              const slides = [...hm.slides];
+                                              [slides[sIdx + 1], slides[sIdx]] = [slides[sIdx], slides[sIdx + 1]];
+                                              updateHeroMedia(s.id, { slides });
+                                            }}
+                                          >
+                                            ↓
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="ppm-ib"
+                                            style={{ color: 'var(--red)', marginLeft: 'auto' }}
+                                            disabled={hm.slides.length <= 1}
+                                            onClick={() => {
+                                              if (hm.slides.length <= 1) return;
+                                              updateHeroMedia(s.id, {
+                                                slides: hm.slides.filter((_, xi) => xi !== sIdx),
+                                              });
+                                            }}
+                                          >
+                                            ✕
+                                          </button>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <button
+                                  type="button"
+                                  className="ppm-btn o s"
+                                  style={{ marginTop: 10 }}
+                                  onClick={() =>
+                                    updateHeroMedia(s.id, {
+                                      slides: [
+                                        ...(hm.slides || []),
+                                        { src: '/images/hero/hero-3.jpg', alt: 'Hero slide', position: 'center 35%' },
+                                      ],
+                                    })
+                                  }
+                                >
+                                  + Add slide slot
+                                </button>
+                              </div>
+                            ) : (
+                              <div>
+                                <div className="ppm-fg">
+                                  <div>
+                                    <label>Upload background video (MP4 / WebM)</label>
+                                    <label
+                                      className="ppm-img-upload"
+                                      style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}
+                                    >
+                                      <span>
+                                        {uploadingKey === `${s.id}-hero-video`
+                                          ? '⏳ Uploading video…'
+                                          : hm.videoUrl
+                                          ? '🎬 Replace background video'
+                                          : '⬆ Click to upload video file (.mp4, .webm)'}
+                                      </span>
+                                      <input
+                                        type="file"
+                                        accept="video/mp4,video/webm,video/quicktime"
+                                        style={{ display: 'none' }}
+                                        onChange={(e) => handleHeroVideoUpload(s.id, e.target.files?.[0] || null)}
+                                      />
+                                    </label>
+                                    <label style={{ marginTop: 8 }}>Or paste video URL (MP4 or YouTube)</label>
+                                    <input
+                                      value={hm.videoUrl || ''}
+                                      placeholder="https://... or /uploads/video.mp4 or YouTube link"
+                                      onChange={(e) => updateHeroMedia(s.id, { videoUrl: e.target.value })}
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label>Fallback / poster image</label>
+                                    <label className="ppm-img-upload" style={{ cursor: 'pointer', flexDirection: 'column', gap: 6 }}>
+                                      {hm.videoPoster && (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img
+                                          src={resolveMediaUrl(hm.videoPoster)}
+                                          alt="Video poster"
+                                          style={{ height: 64, borderRadius: 6, objectFit: 'cover' }}
+                                        />
+                                      )}
+                                      <span>
+                                        {uploadingKey === `${s.id}-hero-poster` ? 'Uploading…' : '⬆ Upload / Replace poster image'}
+                                      </span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        style={{ display: 'none' }}
+                                        onChange={(e) => handleHeroPosterUpload(s.id, e.target.files?.[0] || null)}
+                                      />
+                                    </label>
+                                  </div>
+                                </div>
+
+                                {hm.videoUrl && !hm.videoUrl.includes('youtube.com') && !hm.videoUrl.includes('youtu.be') && (
+                                  <div style={{ marginTop: 12 }}>
+                                    <label>Video preview</label>
+                                    <video
+                                      src={resolveMediaUrl(hm.videoUrl)}
+                                      poster={resolveMediaUrl(hm.videoPoster)}
+                                      controls
+                                      muted
+                                      loop
+                                      style={{ width: '100%', maxHeight: 220, borderRadius: 10, background: '#000' }}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                      {/* 0B. ABUNE DISKOROS STORY PHOTOS & VIDEOS */}
+                      {s.k === 'abuneMedia' && (() => {
+                        const am = s.abuneMedia || INITIAL_ABUNE_MEDIA;
+                        const photos = am.photos || [];
+                        const videos = am.videos || [];
+                        return (
+                          <div>
+                            <div className="ppm-note" style={{ marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                              <span>
+                                Photos and videos uploaded here appear on the dedicated <b>Abune Diskoros Story Page</b> when visitors click <b>&ldquo;Read more&rdquo;</b> on the About page.
+                              </span>
+                              <Link href="/about/abune-diskoros" target="_blank" className="ppm-btn o s">
+                                Preview Story Page ↗
+                              </Link>
+                            </div>
+
+                            {/* Story Photos */}
+                            <div style={{ marginBottom: 22 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+                                <label style={{ margin: 0, fontSize: 13 }}>Story Photos ({photos.length})</label>
+                                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                  <label className="ppm-btn g s" style={{ margin: 0, cursor: 'pointer' }}>
+                                    {uploadingKey === `${s.id}-abune-photo` ? 'Uploading…' : '⬆ Upload story photos'}
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      multiple
+                                      style={{ display: 'none' }}
+                                      onChange={(e) => handleAbunePhotosUpload(s.id, e.target.files)}
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    className="ppm-btn o s"
+                                    onClick={() =>
+                                      updateAbuneMedia(s.id, {
+                                        photos: [
+                                          ...photos,
+                                          { src: '/images/abune-diskoros-portrait.png', caption: 'Archival Photo', year: '', description: '' },
+                                        ],
+                                      })
+                                    }
+                                  >
+                                    + Add photo slot
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
+                                {photos.map((photo, pIdx) => (
+                                  <div
+                                    key={pIdx}
+                                    style={{
+                                      border: '1px solid var(--line)',
+                                      borderRadius: 10,
+                                      overflow: 'hidden',
+                                      background: '#fff',
+                                    }}
+                                  >
+                                    <div style={{ position: 'relative', height: 130, background: '#082052' }}>
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={resolveMediaUrl(photo.src)}
+                                        alt={photo.caption || `Photo ${pIdx + 1}`}
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                      />
+                                      <span
+                                        style={{
+                                          position: 'absolute',
+                                          top: 6,
+                                          left: 6,
+                                          background: 'rgba(8,32,82,0.85)',
+                                          color: '#fff',
+                                          padding: '2px 8px',
+                                          borderRadius: 99,
+                                          fontSize: 11,
+                                          fontWeight: 700,
+                                        }}
+                                      >
+                                        Photo #{pIdx + 1}
+                                      </span>
+                                    </div>
+                                    <div style={{ padding: 10 }}>
+                                      <label style={{ marginTop: 0, fontSize: 11 }}>Caption / Title</label>
+                                      <input
+                                        value={photo.caption || ''}
+                                        placeholder="e.g. Serving at Debre Dioskoros"
+                                        onChange={(e) => {
+                                          const next = photos.map((x, xi) => (xi === pIdx ? { ...x, caption: e.target.value } : x));
+                                          updateAbuneMedia(s.id, { photos: next });
+                                        }}
+                                        style={{ fontSize: 12 }}
+                                      />
+                                      <label style={{ marginTop: 6, fontSize: 11 }}>Year / Era (optional)</label>
+                                      <input
+                                        value={photo.year || ''}
+                                        placeholder="e.g. 1995 or Liturgy"
+                                        onChange={(e) => {
+                                          const next = photos.map((x, xi) => (xi === pIdx ? { ...x, year: e.target.value } : x));
+                                          updateAbuneMedia(s.id, { photos: next });
+                                        }}
+                                        style={{ fontSize: 12 }}
+                                      />
+                                      <label style={{ marginTop: 6, fontSize: 11 }}>Story description (optional)</label>
+                                      <textarea
+                                        rows={2}
+                                        value={photo.description || ''}
+                                        placeholder="Tell the story behind this photo..."
+                                        onChange={(e) => {
+                                          const next = photos.map((x, xi) => (xi === pIdx ? { ...x, description: e.target.value } : x));
+                                          updateAbuneMedia(s.id, { photos: next });
+                                        }}
+                                        style={{ fontSize: 12 }}
+                                      />
+                                      <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+                                        <label className="ppm-btn o s" style={{ margin: 0, cursor: 'pointer' }}>
+                                          Replace image
+                                          <input
+                                            type="file"
+                                            accept="image/*"
+                                            style={{ display: 'none' }}
+                                            onChange={(e) => handleAbunePhotosUpload(s.id, e.target.files, pIdx)}
+                                          />
+                                        </label>
+                                        <button
+                                          type="button"
+                                          className="ppm-ib"
+                                          disabled={pIdx === 0}
+                                          onClick={() => {
+                                            if (pIdx === 0) return;
+                                            const next = [...photos];
+                                            [next[pIdx - 1], next[pIdx]] = [next[pIdx], next[pIdx - 1]];
+                                            updateAbuneMedia(s.id, { photos: next });
+                                          }}
+                                        >
+                                          ↑
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="ppm-ib"
+                                          disabled={pIdx >= photos.length - 1}
+                                          onClick={() => {
+                                            if (pIdx >= photos.length - 1) return;
+                                            const next = [...photos];
+                                            [next[pIdx + 1], next[pIdx]] = [next[pIdx], next[pIdx + 1]];
+                                            updateAbuneMedia(s.id, { photos: next });
+                                          }}
+                                        >
+                                          ↓
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="ppm-ib"
+                                          style={{ color: 'var(--red)', marginLeft: 'auto' }}
+                                          onClick={() =>
+                                            updateAbuneMedia(s.id, { photos: photos.filter((_, xi) => xi !== pIdx) })
+                                          }
+                                        >
+                                          ✕
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Story Videos */}
+                            <div style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+                                <label style={{ margin: 0, fontSize: 13 }}>Story Videos ({videos.length})</label>
+                                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                  <label className="ppm-btn g s" style={{ margin: 0, cursor: 'pointer' }}>
+                                    {uploadingKey === `${s.id}-abune-video-new` ? 'Uploading video…' : '⬆ Upload video (.mp4 / .webm)'}
+                                    <input
+                                      type="file"
+                                      accept="video/mp4,video/webm,video/quicktime"
+                                      style={{ display: 'none' }}
+                                      onChange={(e) => handleAbuneVideoUpload(s.id, e.target.files?.[0] || null)}
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    className="ppm-btn o s"
+                                    onClick={() =>
+                                      updateAbuneMedia(s.id, {
+                                        videos: [
+                                          ...videos,
+                                          { url: '', title: 'Video Tribute', description: '', poster: '', duration: '' },
+                                        ],
+                                      })
+                                    }
+                                  >
+                                    + Add video URL / YouTube
+                                  </button>
+                                </div>
+                              </div>
+
+                              {videos.length === 0 ? (
+                                <div style={{ padding: 14, border: '1px dashed var(--line)', borderRadius: 10, color: 'var(--slate)', fontSize: 12.5, background: '#fcfaf6' }}>
+                                  No videos added yet. Upload an MP4/WebM recording or click <b>&ldquo;+ Add video URL / YouTube&rdquo;</b> to embed teachings, documentaries, or tributes about Abune Diskoros.
+                                </div>
+                              ) : (
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>
+                                  {videos.map((vid, vIdx) => (
+                                    <div
+                                      key={vIdx}
+                                      style={{
+                                        border: '1px solid var(--line)',
+                                        borderRadius: 10,
+                                        padding: 12,
+                                        background: '#fff',
+                                      }}
+                                    >
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                                        <b style={{ fontSize: 12.5, color: 'var(--navy)' }}>Video #{vIdx + 1}</b>
+                                        <div style={{ display: 'flex', gap: 4 }}>
+                                          <button
+                                            type="button"
+                                            className="ppm-ib"
+                                            disabled={vIdx === 0}
+                                            onClick={() => {
+                                              if (vIdx === 0) return;
+                                              const next = [...videos];
+                                              [next[vIdx - 1], next[vIdx]] = [next[vIdx], next[vIdx - 1]];
+                                              updateAbuneMedia(s.id, { videos: next });
+                                            }}
+                                          >
+                                            ↑
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="ppm-ib"
+                                            disabled={vIdx >= videos.length - 1}
+                                            onClick={() => {
+                                              if (vIdx >= videos.length - 1) return;
+                                              const next = [...videos];
+                                              [next[vIdx + 1], next[vIdx]] = [next[vIdx], next[vIdx + 1]];
+                                              updateAbuneMedia(s.id, { videos: next });
+                                            }}
+                                          >
+                                            ↓
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="ppm-ib"
+                                            style={{ color: 'var(--red)' }}
+                                            onClick={() =>
+                                              updateAbuneMedia(s.id, { videos: videos.filter((_, xi) => xi !== vIdx) })
+                                            }
+                                          >
+                                            ✕
+                                          </button>
+                                        </div>
+                                      </div>
+
+                                      <label style={{ marginTop: 0, fontSize: 11 }}>Video Title</label>
+                                      <input
+                                        value={vid.title || ''}
+                                        placeholder="e.g. Life & Teachings of Abune Diskoros"
+                                        onChange={(e) => {
+                                          const next = videos.map((x, xi) => (xi === vIdx ? { ...x, title: e.target.value } : x));
+                                          updateAbuneMedia(s.id, { videos: next });
+                                        }}
+                                        style={{ fontSize: 12 }}
+                                      />
+
+                                      <label style={{ marginTop: 6, fontSize: 11 }}>Video File or YouTube URL</label>
+                                      <input
+                                        value={vid.url || ''}
+                                        placeholder="https://youtube.com/... or /api/cms/upload?file=..."
+                                        onChange={(e) => {
+                                          const next = videos.map((x, xi) => (xi === vIdx ? { ...x, url: e.target.value } : x));
+                                          updateAbuneMedia(s.id, { videos: next });
+                                        }}
+                                        style={{ fontSize: 12 }}
+                                      />
+
+                                      <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                                        <label className="ppm-btn o s" style={{ margin: 0, cursor: 'pointer' }}>
+                                          {uploadingKey === `${s.id}-abune-video-${vIdx}` ? 'Uploading…' : '⬆ Upload video file'}
+                                          <input
+                                            type="file"
+                                            accept="video/mp4,video/webm,video/quicktime"
+                                            style={{ display: 'none' }}
+                                            onChange={(e) => handleAbuneVideoUpload(s.id, e.target.files?.[0] || null, vIdx)}
+                                          />
+                                        </label>
+                                        <label className="ppm-btn o s" style={{ margin: 0, cursor: 'pointer' }}>
+                                          {uploadingKey === `${s.id}-abune-vposter-${vIdx}` ? 'Uploading…' : '🖼️ Thumbnail'}
+                                          <input
+                                            type="file"
+                                            accept="image/*"
+                                            style={{ display: 'none' }}
+                                            onChange={(e) => handleAbuneVideoPosterUpload(s.id, e.target.files?.[0] || null, vIdx)}
+                                          />
+                                        </label>
+                                      </div>
+
+                                      <label style={{ marginTop: 6, fontSize: 11 }}>Duration / Year (optional)</label>
+                                      <input
+                                        value={vid.duration || ''}
+                                        placeholder="e.g. 12:40 · 2004 Documentary"
+                                        onChange={(e) => {
+                                          const next = videos.map((x, xi) => (xi === vIdx ? { ...x, duration: e.target.value } : x));
+                                          updateAbuneMedia(s.id, { videos: next });
+                                        }}
+                                        style={{ fontSize: 12 }}
+                                      />
+
+                                      <label style={{ marginTop: 6, fontSize: 11 }}>Description</label>
+                                      <textarea
+                                        rows={2}
+                                        value={vid.description || ''}
+                                        placeholder="Describe what this video shares about Abune Diskoros..."
+                                        onChange={(e) => {
+                                          const next = videos.map((x, xi) => (xi === vIdx ? { ...x, description: e.target.value } : x));
+                                          updateAbuneMedia(s.id, { videos: next });
+                                        }}
+                                        style={{ fontSize: 12 }}
+                                      />
+
+                                      {vid.url && !vid.url.includes('youtube.com') && !vid.url.includes('youtu.be') && (
+                                        <video
+                                          src={resolveMediaUrl(vid.url)}
+                                          poster={vid.poster ? resolveMediaUrl(vid.poster) : undefined}
+                                          controls
+                                          style={{ width: '100%', maxHeight: 150, borderRadius: 8, marginTop: 8, background: '#000' }}
+                                        />
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
+
                       {/* 1. TEXT SECTION */}
                       {s.k === 'text' && (
                         <>
-                          <div className="ppm-fg">
-                            {s.f?.map((field, fIdx) => (
-                              <div key={fIdx}>
-                                <label>{field.l}</label>
-                                {field.img ? (
-                                  <div className="ppm-img-upload">
-                                    ⬆ {field.v ? `Replace · ${field.v}` : 'Upload'}
-                                  </div>
-                                ) : field.a ? (
-                                  <textarea
-                                    rows={3}
-                                    defaultValue={field.v}
-                                    onChange={markDirty}
-                                  />
-                                ) : field.sel ? (
-                                  <select defaultValue={field.v} onChange={markDirty}>
-                                    {field.sel.map((o) => (
-                                      <option key={o}>{o}</option>
-                                    ))}
-                                  </select>
-                                ) : (
-                                  <input
-                                    type={field.type || 'text'}
-                                    defaultValue={field.v}
-                                    onChange={markDirty}
-                                  />
-                                )}
-                                {field.am !== undefined && (
-                                  <input
-                                    className="am"
-                                    style={{ marginTop: 6 }}
-                                    defaultValue={field.am}
-                                    placeholder="አማርኛ"
-                                    onChange={markDirty}
-                                  />
-                                )}
+                          {pageSlug === 'about' && s.id === 'lg' && (
+                            <div className="ppm-note" style={{ marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                              <span>
+                                On the About page, this story automatically truncates after a couple of sentences with a <b>&ldquo;Read more →&rdquo;</b> link to the dedicated Abune Diskoros story, photos &amp; videos page.
+                              </span>
+                              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                <Link href="/admin/pages/abune-diskoros" className="ppm-btn g s">
+                                  Manage Full Story, Photos &amp; Videos →
+                                </Link>
+                                <Link href="/about/abune-diskoros" target="_blank" className="ppm-btn o s">
+                                  Open Live Page ↗
+                                </Link>
                               </div>
-                            ))}
+                            </div>
+                          )}
+                          <div className="ppm-fg">
+                            {s.f?.map((field, fIdx) => {
+                              const uploadId = `${s.id}-${fIdx}`;
+                              const isUploading = uploadingKey === uploadId;
+                              const resolvedUrl = resolveMediaUrl(field.v);
+                              const isImagePreview =
+                                field.img &&
+                                field.v &&
+                                (!field.accept || field.accept.includes('image')) &&
+                                (field.v.startsWith('/') || field.v.startsWith('http') || field.v.startsWith('data:'));
+
+                              return (
+                                <div key={fIdx}>
+                                  <label>{field.l}</label>
+                                  {field.img ? (
+                                    <div>
+                                      <label
+                                        className="ppm-img-upload"
+                                        style={{
+                                          cursor: 'pointer',
+                                          flexDirection: 'column',
+                                          gap: 6,
+                                          padding: 12,
+                                          minHeight: 84,
+                                        }}
+                                      >
+                                        {isImagePreview && (
+                                          // eslint-disable-next-line @next/next/no-img-element
+                                          <img
+                                            src={resolvedUrl}
+                                            alt={field.l}
+                                            style={{ maxHeight: 96, maxWidth: '100%', borderRadius: 6, objectFit: 'cover' }}
+                                          />
+                                        )}
+                                        <span style={{ fontSize: 12 }}>
+                                          {isUploading
+                                            ? '⏳ Uploading…'
+                                            : field.v
+                                            ? `⬆ Replace · ${field.v.split('/').pop()?.slice(0, 32)}`
+                                            : '⬆ Click to upload file'}
+                                        </span>
+                                        <input
+                                          type="file"
+                                          accept={field.accept || 'image/*'}
+                                          style={{ display: 'none' }}
+                                          onChange={(e) =>
+                                            handleFieldFileUpload(s.id, fIdx, e.target.files?.[0] || null)
+                                          }
+                                        />
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={field.v}
+                                        placeholder="Uploaded path or image URL"
+                                        onChange={(e) => updateTextField(s.id, fIdx, 'v', e.target.value)}
+                                        style={{ marginTop: 6, fontSize: 12 }}
+                                      />
+                                    </div>
+                                  ) : field.a ? (
+                                    <textarea
+                                      rows={3}
+                                      value={field.v}
+                                      onChange={(e) => updateTextField(s.id, fIdx, 'v', e.target.value)}
+                                    />
+                                  ) : field.sel ? (
+                                    <select
+                                      value={field.v}
+                                      onChange={(e) => updateTextField(s.id, fIdx, 'v', e.target.value)}
+                                    >
+                                      {field.sel.map((o) => (
+                                        <option key={o} value={o}>
+                                          {o}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <input
+                                      type={field.type || 'text'}
+                                      value={field.v}
+                                      onChange={(e) => updateTextField(s.id, fIdx, 'v', e.target.value)}
+                                    />
+                                  )}
+                                  {field.am !== undefined && (
+                                    <input
+                                      className="am"
+                                      style={{ marginTop: 6 }}
+                                      value={field.am}
+                                      placeholder="አማርኛ"
+                                      onChange={(e) => updateTextField(s.id, fIdx, 'am', e.target.value)}
+                                    />
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
 
                           {/* Text Sub-table */}
@@ -1575,32 +1964,27 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                                   {s.sub?.cols.map((col, cIdx) => (
                                     <div key={cIdx}>
                                       <label style={{ margin: '0 0 2px', fontSize: 10 }}>{col}</label>
-                                      <input defaultValue={row[cIdx] || ''} onChange={markDirty} />
+                                      <input
+                                        value={row[cIdx] || ''}
+                                        onChange={(e) => updateSubCell(s.id, rIdx, cIdx, e.target.value)}
+                                      />
                                     </div>
                                   ))}
                                   <div className="ac">
-                                    <button
-                                      className="ppm-ib"
-                                      onClick={() => moveSubItem(s.id, rIdx, -1)}
-                                    >
+                                    <button type="button" className="ppm-ib" onClick={() => moveSubItem(s.id, rIdx, -1)}>
                                       ↑
                                     </button>
-                                    <button
-                                      className="ppm-ib"
-                                      onClick={() => moveSubItem(s.id, rIdx, 1)}
-                                    >
+                                    <button type="button" className="ppm-ib" onClick={() => moveSubItem(s.id, rIdx, 1)}>
                                       ↓
                                     </button>
-                                    <button
-                                      className="ppm-ib"
-                                      onClick={() => removeSubItem(s.id, rIdx)}
-                                    >
+                                    <button type="button" className="ppm-ib" onClick={() => removeSubItem(s.id, rIdx)}>
                                       ✕
                                     </button>
                                   </div>
                                 </div>
                               ))}
                               <button
+                                type="button"
                                 className="ppm-btn o s"
                                 style={{ marginTop: 8 }}
                                 onClick={() => addSubItem(s.id)}
@@ -1621,9 +2005,25 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                                 <div key={iIdx}>
                                   <label>{f.l}</label>
                                   {f.a ? (
-                                    <textarea rows={3} defaultValue={f.v} onChange={markDirty} />
+                                    <textarea
+                                      rows={3}
+                                      value={f.v}
+                                      onChange={(e) => updateIntroField(s.id, iIdx, 'v', e.target.value)}
+                                    />
                                   ) : (
-                                    <input defaultValue={f.v} onChange={markDirty} />
+                                    <input
+                                      value={f.v}
+                                      onChange={(e) => updateIntroField(s.id, iIdx, 'v', e.target.value)}
+                                    />
+                                  )}
+                                  {f.am !== undefined && (
+                                    <input
+                                      className="am"
+                                      style={{ marginTop: 6 }}
+                                      value={f.am}
+                                      placeholder="አማርኛ"
+                                      onChange={(e) => updateIntroField(s.id, iIdx, 'am', e.target.value)}
+                                    />
                                   )}
                                 </div>
                               ))}
@@ -1642,26 +2042,20 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                               {s.cols?.map((c, cIdx) => (
                                 <div key={cIdx}>
                                   <label style={{ margin: '0 0 2px', fontSize: 10 }}>{c}</label>
-                                  <input defaultValue={r[cIdx] || ''} onChange={markDirty} />
+                                  <input
+                                    value={r[cIdx] || ''}
+                                    onChange={(e) => updateListCell(s.id, rIdx, cIdx, e.target.value)}
+                                  />
                                 </div>
                               ))}
                               <div className="ac">
-                                <button
-                                  className="ppm-ib"
-                                  onClick={() => moveListItem(s.id, rIdx, -1)}
-                                >
+                                <button type="button" className="ppm-ib" onClick={() => moveListItem(s.id, rIdx, -1)}>
                                   ↑
                                 </button>
-                                <button
-                                  className="ppm-ib"
-                                  onClick={() => moveListItem(s.id, rIdx, 1)}
-                                >
+                                <button type="button" className="ppm-ib" onClick={() => moveListItem(s.id, rIdx, 1)}>
                                   ↓
                                 </button>
-                                <button
-                                  className="ppm-ib"
-                                  onClick={() => removeListItem(s.id, rIdx)}
-                                >
+                                <button type="button" className="ppm-ib" onClick={() => removeListItem(s.id, rIdx)}>
                                   ✕
                                 </button>
                               </div>
@@ -1670,6 +2064,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
 
                           {!s.max || (s.items && s.items.length < s.max) ? (
                             <button
+                              type="button"
                               className="ppm-btn o s"
                               style={{ marginTop: 8 }}
                               onClick={() => addListItem(s.id)}
@@ -1687,7 +2082,10 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                               {s.extra.map((f, eIdx) => (
                                 <div key={eIdx}>
                                   <label>{f.l}</label>
-                                  <input defaultValue={f.v} onChange={markDirty} />
+                                  <input
+                                    value={f.v}
+                                    onChange={(e) => updateExtraField(s.id, eIdx, e.target.value)}
+                                  />
                                 </div>
                               ))}
                             </div>
@@ -1702,15 +2100,11 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                       {s.k === 'module' && s.mod && (
                         <>
                           <div className="ppm-note w">
-                            Edit text here or manage the full records. Anything published here appears on the public
-                            page
-                            {pageSlug === 'events' || pageSlug === 'announcements'
-                              ? ' and in the member portal'
-                              : ''}
-                            .
+                            Manage live records below. Saving an item updates the backend database and the public page immediately.
                           </div>
                           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                             <button
+                              type="button"
                               className="ppm-btn g s"
                               onClick={() => openModuleForm(s.id, -1)}
                             >
@@ -1745,12 +2139,14 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                                     ))}
                                     <td style={{ whiteSpace: 'nowrap' }}>
                                       <button
+                                        type="button"
                                         className="ppm-btn o s"
                                         onClick={() => openModuleForm(s.id, rIdx)}
                                       >
                                         Edit
                                       </button>{' '}
                                       <button
+                                        type="button"
                                         className="ppm-btn r s"
                                         onClick={() => deleteModuleRow(s.id, rIdx)}
                                       >
@@ -1769,8 +2165,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                       {s.k === 'gallery' && (
                         <div>
                           <div className="ppm-note w">
-                            <b>Order matters.</b> The photos below appear on the public Gallery in exactly this order
-                            (1 = top-left). New uploads let you choose where they go.
+                            <b>Order matters.</b> The photos below appear on the public Gallery in exactly this order.
                           </div>
 
                           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 14 }}>
@@ -1782,14 +2177,19 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                                   return (
                                     <div
                                       key={hIdx}
-                                      style={{ background: `linear-gradient(135deg, ${p.c})` }}
+                                      style={{
+                                        background: p?.src
+                                          ? `url(${resolveMediaUrl(p.src)}) center/cover`
+                                          : `linear-gradient(135deg, ${p?.c || GALLERY_PALETTES[0]})`,
+                                      }}
                                     >
-                                      {hIdx === 0 ? 'Large' : 'Small'}: {p.t}
+                                      {hIdx === 0 ? 'Large' : 'Small'}: {p?.t}
                                     </div>
                                   );
                                 })}
                               </div>
                               <button
+                                type="button"
                                 className="ppm-btn o s"
                                 style={{ marginTop: 8 }}
                                 onClick={pickHeroCollage}
@@ -1815,11 +2215,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                                     </b>
                                   </span>
                                 ))}
-                                <span
-                                  className="ppm-chip on"
-                                  style={{ cursor: 'pointer' }}
-                                  onClick={addCategory}
-                                >
+                                <span className="ppm-chip on" style={{ cursor: 'pointer' }} onClick={addCategory}>
                                   + Add category
                                 </span>
                               </div>
@@ -1838,7 +2234,15 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                               borderTop: '1px solid var(--line)',
                             }}
                           >
-                            <button className="ppm-btn g" onClick={openUploadModal}>
+                            <button
+                              type="button"
+                              className="ppm-btn g"
+                              onClick={() => {
+                                setGalPending([]);
+                                setGalCat(galleryCategories[0] || 'Worship');
+                                setGalUploadOpen(true);
+                              }}
+                            >
                               ⬆ Upload photos
                             </button>
                             <div className="ppm-chips" style={{ flex: 1 }}>
@@ -1852,9 +2256,7 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                                 </span>
                               ))}
                             </div>
-                            <small style={{ color: 'var(--slate)' }}>
-                              {galleryPhotos.length} photos
-                            </small>
+                            <small style={{ color: 'var(--slate)' }}>{galleryPhotos.length} photos</small>
                           </div>
 
                           {/* Photos Masonry Columns */}
@@ -1867,60 +2269,39 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
                                     className="ph"
                                     style={{
                                       height: g.h,
-                                      background: `linear-gradient(135deg, ${g.c})`,
+                                      background: g.src
+                                        ? `url(${resolveMediaUrl(g.src)}) center/cover`
+                                        : `linear-gradient(135deg, ${g.c})`,
                                     }}
                                   >
                                     <span className="nb">#{pIdx + 1}</span>
                                     {g.nw && <span className="nw">NEW</span>}
-                                    {g.t}
+                                    {!g.src && g.t}
                                   </div>
                                   <div className="ft">
                                     <b>{g.t}</b>
                                     <small>
-                                      {g.cat} ·{' '}
-                                      {g.alt ? (
-                                        'alt ✓'
-                                      ) : (
-                                        <span style={{ color: 'var(--red)' }}>no alt text</span>
-                                      )}
+                                      {g.cat} · {g.alt ? 'alt ✓' : <span style={{ color: 'var(--red)' }}>no alt text</span>}
                                     </small>
                                   </div>
                                   <div className="bt">
-                                    <button
-                                      className="ppm-ib"
-                                      title="Move to top"
-                                      onClick={() => moveGalleryPhoto(pIdx, 'top')}
-                                    >
+                                    <button type="button" className="ppm-ib" title="Move to top" onClick={() => moveGalleryPhoto(pIdx, 'top')}>
                                       ⤒
                                     </button>
-                                    <button
-                                      className="ppm-ib"
-                                      title="Move up"
-                                      onClick={() => moveGalleryPhoto(pIdx, -1)}
-                                    >
+                                    <button type="button" className="ppm-ib" title="Move up" onClick={() => moveGalleryPhoto(pIdx, -1)}>
                                       ↑
                                     </button>
-                                    <button
-                                      className="ppm-ib"
-                                      title="Move down"
-                                      onClick={() => moveGalleryPhoto(pIdx, 1)}
-                                    >
+                                    <button type="button" className="ppm-ib" title="Move down" onClick={() => moveGalleryPhoto(pIdx, 1)}>
                                       ↓
                                     </button>
-                                    <button
-                                      className="ppm-ib"
-                                      title="Move to bottom"
-                                      onClick={() => moveGalleryPhoto(pIdx, 'bot')}
-                                    >
+                                    <button type="button" className="ppm-ib" title="Move to bottom" onClick={() => moveGalleryPhoto(pIdx, 'bot')}>
                                       ⤓
                                     </button>
-                                    <button
-                                      className="ppm-ib"
-                                      onClick={() => editGalleryPhoto(pIdx)}
-                                    >
+                                    <button type="button" className="ppm-ib" onClick={() => editGalleryPhoto(pIdx)}>
                                       Edit
                                     </button>
                                     <button
+                                      type="button"
                                       className="ppm-ib"
                                       style={{ color: 'var(--red)' }}
                                       onClick={() => deleteGalleryPhoto(pIdx)}
@@ -1942,6 +2323,218 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
         </div>
       )}
 
+      {/* ── Controlled Module Item Modal ── */}
+      {modModalOpen && (() => {
+        const s = pages[pageSlug]?.secs?.find((x) => x.id === modModalSecId);
+        if (!s?.mod) return null;
+        return (
+          <div className="ppm-modal" onClick={() => setModModalOpen(false)}>
+            <div className="card" onClick={(e) => e.stopPropagation()}>
+              <h3>{modModalRowIdx >= 0 ? 'Edit item' : 'Add new item'}</h3>
+              <div className="ppm-fg">
+                {s.mod.form.map((f, i) => (
+                  <div key={i}>
+                    <label>{f.l}</label>
+                    {f.img ? (
+                      <div>
+                        <label className="ppm-img-upload" style={{ cursor: 'pointer' }}>
+                          <span>
+                            {uploadingKey === `mod-${f.l}`
+                              ? '⏳ Uploading…'
+                              : modFormValues[f.l]
+                              ? `⬆ Replace · ${modFormValues[f.l].split('/').pop()?.slice(0, 26)}`
+                              : '⬆ Upload file'}
+                          </span>
+                          <input
+                            type="file"
+                            accept={f.accept || 'image/*'}
+                            style={{ display: 'none' }}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              setUploadingKey(`mod-${f.l}`);
+                              try {
+                                const up = await uploadCmsFile(file);
+                                setModFormValues((prev) => ({ ...prev, [f.l]: up.url }));
+                                showToast(`Uploaded ${up.originalName}`);
+                              } catch (err: any) {
+                                showToast(err?.message || 'Upload failed');
+                              } finally {
+                                setUploadingKey(null);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                    ) : f.a ? (
+                      <textarea
+                        rows={3}
+                        value={modFormValues[f.l] ?? ''}
+                        onChange={(e) => setModFormValues((prev) => ({ ...prev, [f.l]: e.target.value }))}
+                      />
+                    ) : f.sel ? (
+                      <select
+                        value={modFormValues[f.l] ?? f.sel[0]}
+                        onChange={(e) => setModFormValues((prev) => ({ ...prev, [f.l]: e.target.value }))}
+                      >
+                        {f.sel.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type={f.type || 'text'}
+                        value={modFormValues[f.l] ?? ''}
+                        onChange={(e) => setModFormValues((prev) => ({ ...prev, [f.l]: e.target.value }))}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
+                <button type="button" className="ppm-btn o" onClick={() => setModModalOpen(false)}>
+                  Cancel
+                </button>
+                <button type="button" className="ppm-btn g" disabled={modSaving} onClick={handleSaveModuleItem}>
+                  {modSaving ? 'Saving…' : 'Save'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── Controlled Gallery Upload Modal ── */}
+      {galUploadOpen && (
+        <div className="ppm-modal" onClick={() => setGalUploadOpen(false)}>
+          <div className="card" onClick={(e) => e.stopPropagation()}>
+            <h3>Upload photos</h3>
+            <label className="ppm-img-upload" style={{ height: 80, cursor: 'pointer' }}>
+              {uploadingKey === 'gallery-modal'
+                ? '⏳ Uploading selected images…'
+                : '⬆ Click to choose images (JPG, PNG, WebP)'}
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                style={{ display: 'none' }}
+                onChange={(e) => handleGalleryFileSelect(e.target.files)}
+              />
+            </label>
+
+            {galPending.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                {galPending.map((f, i) => (
+                  <div
+                    key={i}
+                    className="ppm-lr"
+                    style={{ gridTemplateColumns: '60px 1fr 1fr auto', marginBottom: 8 }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={resolveMediaUrl(f.src)}
+                      alt={f.alt}
+                      style={{ width: 60, height: 44, objectFit: 'cover', borderRadius: 6 }}
+                    />
+                    <input
+                      placeholder="Title"
+                      value={f.t}
+                      onChange={(e) =>
+                        setGalPending((prev) => prev.map((x, xi) => (xi === i ? { ...x, t: e.target.value } : x)))
+                      }
+                    />
+                    <input
+                      placeholder="Alt text *"
+                      value={f.alt}
+                      onChange={(e) =>
+                        setGalPending((prev) => prev.map((x, xi) => (xi === i ? { ...x, alt: e.target.value } : x)))
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="ppm-ib"
+                      onClick={() => setGalPending((prev) => prev.filter((_, xi) => xi !== i))}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="ppm-fg" style={{ marginTop: 12 }}>
+              <div>
+                <label>Category</label>
+                <select value={galCat} onChange={(e) => setGalCat(e.target.value)}>
+                  {galleryCategories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label>Status</label>
+                <select value={galStatus} onChange={(e) => setGalStatus(e.target.value)}>
+                  <option value="Published">Published</option>
+                  <option value="Draft">Draft</option>
+                </select>
+              </div>
+            </div>
+
+            <label style={{ marginTop: 14 }}>Where should these photos appear in the gallery?</label>
+            <div className="ppm-pos">
+              <label className={`o ${galPos === 'top' ? 'on' : ''}`}>
+                <input type="radio" name="pp" checked={galPos === 'top'} onChange={() => setGalPos('top')} />
+                <span>
+                  <b>Add at the top</b>
+                  <br />
+                  <small style={{ color: 'var(--slate)' }}>Becomes the first photo(s) on the page</small>
+                </span>
+              </label>
+              <label className={`o ${galPos === 'bot' ? 'on' : ''}`}>
+                <input type="radio" name="pp" checked={galPos === 'bot'} onChange={() => setGalPos('bot')} />
+                <span>
+                  <b>Add at the bottom</b>
+                  <br />
+                  <small style={{ color: 'var(--slate)' }}>Becomes the last photo(s)</small>
+                </span>
+              </label>
+              <label className={`o ${galPos === 'aft' ? 'on' : ''}`}>
+                <input type="radio" name="pp" checked={galPos === 'aft'} onChange={() => setGalPos('aft')} />
+                <span style={{ flex: 1 }}>
+                  <b>Insert after a specific photo</b>
+                  {galPos === 'aft' && (
+                    <select
+                      style={{ marginTop: 6 }}
+                      value={galAfterIdx}
+                      onChange={(e) => setGalAfterIdx(+e.target.value)}
+                    >
+                      {galleryPhotos.map((g, i) => (
+                        <option key={g.id} value={i}>
+                          #{i + 1} · {g.t}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </span>
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
+              <button type="button" className="ppm-btn o" onClick={() => setGalUploadOpen(false)}>
+                Cancel
+              </button>
+              <button type="button" className="ppm-btn g" onClick={handleConfirmGalleryUpload}>
+                Add to gallery
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Generic Modal ── */}
       {modalOpen && (
         <div className="ppm-modal" onClick={closeModal}>
@@ -1949,11 +2542,12 @@ export function PublicPageEditor({ pageSlug, isSuper }: PublicPageEditorProps) {
             <h3>{modalTitle}</h3>
             <div>{modalContent}</div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
-              <button className="ppm-btn o" onClick={closeModal}>
+              <button type="button" className="ppm-btn o" onClick={closeModal}>
                 Cancel
               </button>
               {modalOkText && (
                 <button
+                  type="button"
                   className="ppm-btn g"
                   onClick={() => {
                     if (modalOnOk) modalOnOk();

@@ -4,11 +4,13 @@
  * Using native fetch avoids AxiosError rejections and dev-overlay interceptions on 401.
  */
 
+import { getSession, clearSession } from '@/lib/auth';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 function getAuthToken(): string {
   if (typeof window === 'undefined') return '';
-  return localStorage.getItem('abune_access_token') || '';
+  return getSession()?.accessToken || '';
 }
 
 export interface ContactSubmission {
@@ -68,9 +70,7 @@ export async function fetchAdminContactMessages(params?: {
 
     if (!res.ok) {
       if (res.status === 401 && typeof window !== 'undefined') {
-        localStorage.removeItem('abune_access_token');
-        localStorage.removeItem('abune_session');
-        localStorage.removeItem('abune_admin_user');
+        clearSession();
       }
       return { messages: [], total: 0, unreadCount: 0 };
     }

@@ -26,8 +26,7 @@ export async function fetchSchedules(params?: {
       `/schedule${qs}`
     );
     return res.data?.data ?? [];
-  } catch (error) {
-    console.error('Failed to fetch schedules:', error);
+  } catch {
     return [];
   }
 }
@@ -38,8 +37,7 @@ export async function fetchScheduleById(id: string): Promise<ScheduleItem | null
       `/schedule/${id}`
     );
     return res.data?.data ?? null;
-  } catch (error) {
-    console.error(`Failed to fetch schedule ${id}:`, error);
+  } catch {
     return null;
   }
 }
