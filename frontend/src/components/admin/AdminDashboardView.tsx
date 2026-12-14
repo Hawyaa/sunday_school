@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AdminSection } from './AdminSidebar';
 import {
   IconAnnouncement,
@@ -12,6 +12,7 @@ import {
   IconTrash,
   IconCheck,
 } from './AdminIcons';
+import { fetchDashboardStats, fetchAdminUsers, createAdminUser } from '@/services/admin';
 
 interface SectionAdminRow {
   id: string;
@@ -28,62 +29,49 @@ interface AdminDashboardViewProps {
 }
 
 export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProps) {
-  const [admins, setAdmins] = useState<SectionAdminRow[]>([
-    {
-      id: '1',
-      section: 'announcements',
-      sectionLabel: 'Announcements',
-      adminName: 'Tigist Mengistu',
-      adminEmail: 'tigist.m@abunemedia.org',
-      canDo: 'Create, edit, and publish parish notices & flash announcements',
-      status: 'Active',
-    },
-    {
-      id: '2',
-      section: 'events',
-      sectionLabel: 'Events',
-      adminName: 'Daniel Kassaye',
-      adminEmail: 'daniel.k@abunemedia.org',
-      canDo: 'Manage calendar, banquet RSVP, venue details, and schedule',
-      status: 'Active',
-    },
-    {
-      id: '3',
-      section: 'reports',
-      sectionLabel: 'Reports',
-      adminName: 'Abebe Kebede (Super)',
-      adminEmail: 'abebe.k@abunemedia.org',
-      canDo: 'Full administrative access: upload quarterly PDFs and audits',
-      status: 'Active',
-    },
-    {
-      id: '4',
-      section: 'mezmur',
-      sectionLabel: 'Mezmur',
-      adminName: 'Yonas Berhanu',
-      adminEmail: 'yonas.b@abunemedia.org',
-      canDo: 'Upload hymn audio, edit Ge\'ez lyrics, categorize seasons',
-      status: 'Active',
-    },
-    {
-      id: '5',
-      section: 'teachings',
-      sectionLabel: 'Teachings',
-      adminName: 'Deacon Ermias',
-      adminEmail: 'ermias.d@abunemedia.org',
-      canDo: 'Publish dogmatic teachings, audio lessons, and scripture studies',
-      status: 'Active',
-    },
-    {
-      id: '6',
-      section: 'gallery',
-      sectionLabel: 'Gallery',
-      adminName: 'Selam Wolde',
-      adminEmail: 'selam.w@abunemedia.org',
-      canDo: 'Upload feast photography, organize albums and photo tags',
-      status: 'Invited',
-    },
-  ]);
+  const [admins, setAdmins] = useState<SectionAdminRow[]>([]);
+  const [counts, setCounts] = useState({
+    announcements: 0,
+    events: 0,
+    reports: 0,
+    mezmur: 0,
+    teachings: 0,
+  });
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const [dashStats, adminRes] = await Promise.all([
+          fetchDashboardStats().catch(() => null),
+          fetchAdminUsers().catch(() => ({ users: [] })),
+        ]);
+        if (dashStats) {
+          setCounts({
+            announcements: dashStats.announcementsCount,
+            events: dashStats.eventsCount,
+            reports: dashStats.reportsCount,
+            mezmur: dashStats.mezmurCount,
+            teachings: dashStats.teachingsCount,
+          });
+        }
+        if (adminRes && adminRes.users) {
+          const mapped: SectionAdminRow[] = adminRes.users.map((u, i) => ({
+            id: u.id,
+            section: (['announcements', 'events', 'reports', 'mezmur', 'teachings', 'gallery'][i % 6]) as AdminSection,
+            sectionLabel: u.role === 'SUPER_ADMIN' ? 'All Modules' : 'Content Management',
+            adminName: u.name,
+            adminEmail: u.email,
+            canDo: u.role === 'SUPER_ADMIN' ? 'Full administrative access and user management' : 'Section content management',
+            status: u.isActive ? 'Active' : 'Suspended',
+          }));
+          setAdmins(mapped);
+        }
+      } catch (e) {
+        console.error('Failed to load dashboard view data:', e);
+      }
+    }
+    loadData();
+  }, []);
 
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteForm, setInviteForm] = useState({
@@ -105,17 +93,17 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
       id: 'announcements',
       title: 'Announcements',
       description: 'News, urgent alerts, and weekly notices for the Sunday School community.',
-      adminName: 'Tigist M.',
+      adminName: 'Content Team',
       icon: <IconAnnouncement className="w-6 h-6 text-[#C8952F]" />,
-      stats: '3 active · 1 scheduled',
+      stats: `${counts.announcements} published`,
     },
     {
       id: 'events',
       title: 'Events',
       description: 'Feasts, seasonal celebrations, choir rehearsals, and general assemblies.',
-      adminName: 'Daniel K.',
+      adminName: 'Events Team',
       icon: <IconEvents className="w-6 h-6 text-[#C8952F]" />,
-      stats: '5 upcoming · 1 this week',
+      stats: `${counts.events} upcoming`,
     },
     {
       id: 'reports',
@@ -123,31 +111,31 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
       description: 'Quarterly financial reports, annual audits, and Sunday School achievements.',
       adminName: 'Super Admin',
       icon: <IconReports className="w-6 h-6 text-[#C8952F]" />,
-      stats: '12 published · 2 drafts',
+      stats: `${counts.reports} published`,
     },
     {
       id: 'mezmur',
       title: 'Mezmur',
       description: 'Spiritual hymns with high-fidelity audio streams and complete Ge\'ez lyrics.',
-      adminName: 'Yonas B.',
+      adminName: 'Mezmur Team',
       icon: <IconMezmur className="w-6 h-6 text-[#C8952F]" />,
-      stats: '48 hymns · 6 categories',
+      stats: `${counts.mezmur} hymns`,
     },
     {
       id: 'teachings',
       title: 'Teachings',
       description: 'Spiritual articles, patristic studies, audio lectures, and PDF study guides.',
-      adminName: 'Deacon Ermias',
+      adminName: 'Teachings Team',
       icon: <IconTeachings className="w-6 h-6 text-[#C8952F]" />,
-      stats: '26 articles & audio',
+      stats: `${counts.teachings} articles`,
     },
     {
       id: 'gallery',
       title: 'Gallery',
       description: 'High-resolution photo albums from church feasts, retreats, and parish life.',
-      adminName: 'Selam W.',
+      adminName: 'Media Team',
       icon: <IconGallery className="w-6 h-6 text-[#C8952F]" />,
-      stats: '120 photos · 8 albums',
+      stats: 'Feasts & retreats',
     },
   ];
 
@@ -155,28 +143,12 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
     e.preventDefault();
     if (!inviteForm.name || !inviteForm.email) return;
 
-    const sectionLabels: Record<AdminSection, string> = {
-      dashboard: 'Dashboard',
-      announcements: 'Announcements',
-      events: 'Events',
-      reports: 'Reports',
-      mezmur: 'Mezmur',
-      teachings: 'Teachings',
-      gallery: 'Gallery',
-      users: 'Users & Admins',
-    };
+    createAdminUser({
+      name: inviteForm.name,
+      email: inviteForm.email,
+      role: 'ADMIN',
+    }).catch(console.error);
 
-    const newAdmin: SectionAdminRow = {
-      id: Date.now().toString(),
-      section: inviteForm.section,
-      sectionLabel: sectionLabels[inviteForm.section],
-      adminName: inviteForm.name,
-      adminEmail: inviteForm.email,
-      canDo: inviteForm.canDo || `Manage ${sectionLabels[inviteForm.section]} content and status`,
-      status: 'Invited',
-    };
-
-    setAdmins((prev) => [...prev, newAdmin]);
     setShowInviteModal(false);
     setInviteForm({ name: '', email: '', section: 'mezmur', canDo: '' });
   };
@@ -192,7 +164,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
       {/* 6 Section Management Cards */}
       <div>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="font-serif text-lg font-bold text-[#0F1B3E]">
+          <h2 className="font-serif text-lg font-bold text-[#082052]">
             Content Management Modules
           </h2>
           <span className="text-xs text-[#6B7897]">
@@ -218,7 +190,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
                 </div>
 
                 {/* Card Title & Description */}
-                <h3 className="font-serif text-lg font-bold text-[#0F1B3E] mb-1">
+                <h3 className="font-serif text-lg font-bold text-[#082052] mb-1">
                   {card.title}
                 </h3>
                 <p className="text-xs text-[#6B7897] leading-relaxed mb-3">
@@ -233,14 +205,14 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
               <div className="pt-4 border-t border-[#F2EFE9] flex items-center justify-between gap-3">
                 <button
                   onClick={() => onNavigateSection(card.id, true)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F1B3E] hover:text-[#C8952F] transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#082052] hover:text-[#C8952F] transition-colors"
                 >
                   <IconPlus className="w-3.5 h-3.5" />
                   <span>+ Add new</span>
                 </button>
                 <button
                   onClick={() => onNavigateSection(card.id, false)}
-                  className="px-4 py-1.5 rounded-lg bg-[#0F1B3E] hover:bg-[#1A2D66] text-white text-xs font-semibold shadow-xs transition-colors"
+                  className="px-4 py-1.5 rounded-lg bg-[#082052] hover:bg-[#1A2D66] text-white text-xs font-semibold shadow-xs transition-colors"
                 >
                   Manage
                 </button>
@@ -255,7 +227,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
         {/* Table Header */}
         <div className="px-6 py-4.5 border-b border-[#EAE6DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="font-serif text-lg font-bold text-[#0F1B3E]">
+            <h3 className="font-serif text-lg font-bold text-[#082052]">
               Section admins
             </h3>
             <p className="text-xs text-[#6B7897]">
@@ -286,11 +258,11 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
             <tbody className="divide-y divide-[#F2EFE9]">
               {admins.map((adm) => (
                 <tr key={adm.id} className="hover:bg-[#FAF9F5] transition-colors">
-                  <td className="py-4 px-6 font-semibold text-[#0F1B3E]">
+                  <td className="py-4 px-6 font-semibold text-[#082052]">
                     <span className="capitalize">{adm.sectionLabel}</span>
                   </td>
                   <td className="py-4 px-6">
-                    <div className="font-medium text-[#0F1B3E]">{adm.adminName}</div>
+                    <div className="font-medium text-[#082052]">{adm.adminName}</div>
                     <div className="text-[11px] text-[#7C88A8]">{adm.adminEmail}</div>
                   </td>
                   <td className="py-4 px-6 text-[#4A5568] max-w-xs truncate">
@@ -315,7 +287,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
                   <td className="py-4 px-6 text-right space-x-2">
                     <button
                       onClick={() => onNavigateSection(adm.section)}
-                      className="p-1.5 text-[#5A6479] hover:text-[#0F1B3E] hover:bg-[#F2EFE9] rounded-md transition-colors"
+                      className="p-1.5 text-[#5A6479] hover:text-[#082052] hover:bg-[#F2EFE9] rounded-md transition-colors"
                       title="View section"
                     >
                       <IconEdit className="w-3.5 h-3.5" />
@@ -339,7 +311,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
       {showInviteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#EAE6DF] animate-in fade-in zoom-in-95 duration-150">
-            <h3 className="font-serif text-xl font-bold text-[#0F1B3E] mb-1">
+            <h3 className="font-serif text-xl font-bold text-[#082052] mb-1">
               Invite Section Admin
             </h3>
             <p className="text-xs text-[#6B7897] mb-5">
@@ -348,7 +320,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
 
             <form onSubmit={handleInviteSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0F1B3E] mb-1">
+                <label className="block text-xs font-semibold text-[#082052] mb-1">
                   Full Name
                 </label>
                 <input
@@ -362,7 +334,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F1B3E] mb-1">
+                <label className="block text-xs font-semibold text-[#082052] mb-1">
                   Email Address
                 </label>
                 <input
@@ -376,7 +348,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F1B3E] mb-1">
+                <label className="block text-xs font-semibold text-[#082052] mb-1">
                   Assigned Section
                 </label>
                 <select
@@ -396,7 +368,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F1B3E] mb-1">
+                <label className="block text-xs font-semibold text-[#082052] mb-1">
                   Custom Permissions Note (Optional)
                 </label>
                 <input
@@ -418,7 +390,7 @@ export function AdminDashboardView({ onNavigateSection }: AdminDashboardViewProp
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0F1B3E] hover:bg-[#1A2D66] text-white text-xs font-semibold transition-colors"
+                  className="px-4 py-2 rounded-lg bg-[#082052] hover:bg-[#1A2D66] text-white text-xs font-semibold transition-colors"
                 >
                   Send Invitation
                 </button>

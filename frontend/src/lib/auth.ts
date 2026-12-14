@@ -56,34 +56,54 @@ const RAW_API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api';
 // Normalize so API base does not double the /api prefix if path already has /api
 export const API = RAW_API.replace(/\/api\/?$/, '');
 
-/* ── session storage (browser only) ─────────────────────────────────────── */
+/* ── session storage (per-tab isolated browser storage) ─────────────────── */
+
+const SESSION_EVENT = 'abune_session_changed';
+
+function purgeLegacyLocalAuth() {
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem('abune_access_token');
+    localStorage.removeItem('abune_admin_user');
+  } catch {
+    // ignore
+  }
+}
 
 export function getSession(): Session | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = sessionStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as Session) : null;
   } catch {
     return null;
   }
 }
 
+export function getAuthToken(): string {
+  return getSession()?.accessToken || '';
+}
+
 export function saveSession(s: Session) {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(KEY, JSON.stringify(s));
+  purgeLegacyLocalAuth();
+  sessionStorage.setItem(KEY, JSON.stringify(s));
   if (s.accessToken) {
-    localStorage.setItem('abune_access_token', s.accessToken);
+    sessionStorage.setItem('abune_access_token', s.accessToken);
   }
   if (s.user) {
-    localStorage.setItem('abune_admin_user', JSON.stringify(s.user));
+    sessionStorage.setItem('abune_admin_user', JSON.stringify(s.user));
   }
+  window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 export function clearSession() {
   if (typeof window === 'undefined') return;
-  localStorage.removeItem(KEY);
-  localStorage.removeItem('abune_access_token');
-  localStorage.removeItem('abune_admin_user');
+  purgeLegacyLocalAuth();
+  sessionStorage.removeItem(KEY);
+  sessionStorage.removeItem('abune_access_token');
+  sessionStorage.removeItem('abune_admin_user');
+  window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 /* ── helpers ────────────────────────────────────────────────────────────── */
@@ -112,11 +132,18 @@ export async function loginAdmin(email: string, password: string): Promise<Sessi
   const json = await post('/api/auth/login', { email, password });
   const d = json.data ?? {};
   const admin = d.admin ?? {};
+  const isAttendanceTaker = (admin.role === 'EDITOR' || admin.role === 'TEACHER') && admin.canTakeAttendance;
   const session: Session = {
-    role: 'admin',
+    role: isAttendanceTaker ? 'teacher' : 'admin',
     accessToken: d.accessToken,
     refreshToken: d.refreshToken,
-    user: { name: admin.name ?? email, email: admin.email ?? email, backendRole: admin.role },
+    user: {
+      name: admin.name ?? email,
+      email: admin.email ?? email,
+      backendRole: admin.role,
+      canTakeAttendance: admin.canTakeAttendance,
+      assignedClasses: admin.assignedClasses,
+    },
   };
   saveSession(session);
   return session;
@@ -126,6 +153,21 @@ export async function loginMember(name: string, password: string): Promise<Sessi
   const json = await post('/api/registration/login', { name, password });
   const d = json.data ?? json;
   const m = d.member ?? {};
+
+  // Frontend status guard — backend also enforces this, but check here too
+  // so we can show a helpful message even if the backend response slips through.
+  const memberStatus: string | undefined = m.status;
+  if (memberStatus && memberStatus !== 'APPROVED') {
+    if (memberStatus === 'PENDING') {
+      throw new Error(
+        'Your registration is awaiting administrative approval. Please check back later.'
+      );
+    }
+    throw new Error(
+      'Your registration was not approved. Please contact the administration.'
+    );
+  }
+
   const session: Session = {
     role: 'member',
     accessToken: d.accessToken ?? d.token ?? '',

@@ -1,26 +1,33 @@
 'use client';
 
 /**
- * app/portal/page.tsx — Abune Media Member Portal (Design v3)
+ * app/portal/page.tsx — Abune Media Member Portal
  *
- * Implements:
- * - Full responsive layout with sticky sidebar and header
+ * Fully integrated with real backend APIs and MySQL database records:
  * - Dynamic view routing: Dashboard (home), Profile (prof), Notices (not),
  *   Attendance (att), Notifications (notif), Settings (set), Logout (out)
- * - Real session detection with fallback to student demo profile
- * - Interactive profile editing for contact and emergency details
- * - Interactive attendance ring chart, KPI cards, and history table
- * - Notice filtering by member group (Sunday School, Choir, or Both)
- * - Notification read / mark-all-read states
- * - Interactive switches for notifications and password change
- * - Mobile responsive drawer with backdrop overlay
- * - Interactive preview toolbar to test different student states
+ * - Real session verification with redirection to /login if unauthenticated
+ * - Real profile loading and profile editing via PUT /api/members/me
+ * - Real attendance history and statistics from database sessions
+ * - Real student notices targeted to member/division
+ * - Real password change connected to backend
+ * - Zero mock data, zero simulated toolbars
  */
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { getSession, clearSession } from '@/lib/auth';
+import { getSession, clearSession, logout } from '@/lib/auth';
+import {
+  fetchMemberProfile,
+  updateMemberProfile,
+  fetchMemberNotices,
+  fetchMemberAttendance,
+  markMemberNoticeRead,
+  markAllMemberNoticesRead,
+  type MemberProfile,
+} from '@/services/portal';
+import { formatEthiopianDate } from '@/lib/ethiopianDate';
 import './portal.css';
 
 /* ── SVG Icons ─────────────────────────────────────────────────────────── */
@@ -45,8 +52,7 @@ function Icon({ name, style }: { name: string; style?: React.CSSProperties }) {
 }
 
 /* ── Types & Static Definitions ────────────────────────────────────────── */
-type PortalView = 'home' | 'prof' | 'not' | 'att' | 'notif' | 'set' | 'out';
-type MemberType = 's' | 'c' | 'b'; // Sunday School, Choir, Both
+type PortalView = 'home' | 'prof' | 'att' | 'notif' | 'set' | 'out';
 
 interface NotificationItem {
   id: string;
@@ -54,6 +60,7 @@ interface NotificationItem {
   s: string;
   w: string;
   r: number;
+  body?: string;
 }
 
 interface NoticeItem {
@@ -63,17 +70,34 @@ interface NoticeItem {
   d: string;
   m: string;
   r: number;
-  forGroup?: 'all' | 's' | 'c';
 }
 
-const NAV_ITEMS: [PortalView, string, string][] = [
-  ['home', 'home', 'Dashboard'],
-  ['prof', 'user', 'My profile'],
-  ['not', 'mail', 'My notices'],
-  ['att', 'check', 'My attendance'],
-  ['notif', 'bell', 'Notifications'],
-  ['set', 'gear', 'Account settings'],
-  ['out', 'out', 'Log out'],
+interface AttendanceRecordItem {
+  date: string;
+  session: string;
+  status: 'Present' | 'Late' | 'Absent';
+}
+
+const NAV_GROUPS: { group: string; items: [PortalView, string, string][] }[] = [
+  {
+    group: 'Overview',
+    items: [['home', 'home', 'Dashboard']],
+  },
+  {
+    group: 'Academic',
+    items: [
+      ['att', 'check', 'My attendance'],
+      ['notif', 'bell', 'Notifications'],
+    ],
+  },
+  {
+    group: 'Account',
+    items: [
+      ['prof', 'user', 'My profile'],
+      ['set', 'gear', 'Account settings'],
+      ['out', 'out', 'Log out'],
+    ],
+  },
 ];
 
 export default function MemberPortalPage() {
@@ -84,136 +108,218 @@ export default function MemberPortalPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Toast feedback state
   const [toastMessage, setToastMessage] = useState('');
   const [toastActive, setToastActive] = useState(false);
 
-  // Student Profile Data
-  const [studentName, setStudentName] = useState('Meron Tesfaye');
-  const [christianName] = useState('ማርያም ወልደ');
-  const [regNo, setRegNo] = useState('ABN-2026-0142');
-  const [division, setDivision] = useState('Intermediate');
-  const [phone, setPhone] = useState('+251 911 000 000');
-  const [address, setAddress] = useState('Adama');
-  const [kebele, setKebele] = useState('05 / 214');
-  const [emergencyName, setEmergencyName] = useState('Almaz Haile');
-  const [emergencyRel, setEmergencyRel] = useState('Mother');
-  const [emergencyPhone, setEmergencyPhone] = useState('+251 922 000 000');
+  // Real Student Profile Data (populated from database)
+  const [profile, setProfile] = useState<MemberProfile | null>(null);
+  const [studentName, setStudentName] = useState('');
+  const [christianName, setChristianName] = useState('');
+  const [regNo, setRegNo] = useState('');
+  const [division, setDivision] = useState('');
+  const [gender, setGender] = useState('');
+  const [age, setAge] = useState<number | string>('');
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [registrationType, setRegistrationType] = useState('Long term');
+  const [assignedClass, setAssignedClass] = useState('');
+  const [groupType, setGroupType] = useState('Sunday School');
+  const [status, setStatus] = useState('Approved');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [kebele, setKebele] = useState('');
+  const [emergencyName, setEmergencyName] = useState('');
+  const [emergencyRel, setEmergencyRel] = useState('');
+  const [emergencyPhone, setEmergencyPhone] = useState('');
+  const [parentName, setParentName] = useState('');
+  const [parentConsent, setParentConsent] = useState(false);
 
-  // Preview simulation controls
-  const [memberType, setMemberType] = useState<MemberType>('b');
-  const [hasNotices, setHasNotices] = useState<'y' | 'n'>('y');
-  const [deptAssigned, setDeptAssigned] = useState<'y' | 'n'>('y');
-  const [hasAttendance, setHasAttendance] = useState<'y' | 'n'>('y');
+  // Real Notices, Attendance, & Notifications
+  const [memberNoticesList, setMemberNoticesList] = useState<NoticeItem[]>([]);
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecordItem[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
-  // Notification toggles in settings
+  // Settings State
   const [notifNotices, setNotifNotices] = useState(true);
   const [notifUpdates, setNotifUpdates] = useState(true);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passLoading, setPassLoading] = useState(false);
 
-  // Notifications State
-  const [notifications, setNotifications] = useState<NotificationItem[]>([
-    { id: '1', t: 'Your registration was approved', s: 'Account', w: '2 days ago', r: 0 },
-    { id: '2', t: 'New notice: Choir practice time', s: 'My notices', w: 'Yesterday', r: 0 },
-    { id: '3', t: 'Your phone number was updated', s: 'Account', w: '5 days ago', r: 1 },
-  ]);
-
-  // Sync with authenticated session if available
+  // Sync with authenticated session and fetch real member data from database
   useEffect(() => {
     const session = getSession();
-    if (session?.user) {
+    if (!session || (!session.accessToken && !session.user)) {
+      router.replace('/login?next=/portal');
+      return;
+    }
+
+    if (session.user) {
       if (session.user.name) setStudentName(session.user.name);
       if (session.user.registrationNumber) setRegNo(session.user.registrationNumber);
       if (session.user.division) setDivision(session.user.division);
+      if (session.user.status) setStatus(session.user.status);
     }
-  }, []);
+
+    let isMounted = true;
+
+    async function loadPortalData() {
+      setLoading(true);
+      try {
+        const p = await fetchMemberProfile();
+        if (p && isMounted) {
+          setProfile(p);
+          if (p.fullName) setStudentName(p.fullName);
+          if (p.christianName) setChristianName(p.christianName);
+          if (p.registrationNumber) setRegNo(p.registrationNumber);
+          if (p.division) setDivision(p.division);
+          if (p.gender) setGender(p.gender);
+          if (p.age) setAge(p.age);
+          if (p.dateOfBirth) setDateOfBirth(p.dateOfBirth);
+          if (p.registrationType) setRegistrationType(p.registrationType);
+          if (p.assignedClass) setAssignedClass(p.assignedClass);
+          if (p.groupType) setGroupType(p.groupType);
+          if (p.status) setStatus(p.status);
+          if (p.phoneNumber) setPhone(p.phoneNumber);
+          if (p.address) setAddress(p.address);
+          if (p.kebele) setKebele(p.kebele);
+          if (p.emergencyContactName) setEmergencyName(p.emergencyContactName);
+          if (p.emergencyRelationship) setEmergencyRel(p.emergencyRelationship);
+          if (p.emergencyContactPhone) setEmergencyPhone(p.emergencyContactPhone);
+          if (p.parentName) setParentName(p.parentName);
+          if (typeof p.parentConsent === 'boolean') setParentConsent(p.parentConsent);
+        }
+
+        const notices = await fetchMemberNotices();
+        if (isMounted) {
+          const mappedNotices: NoticeItem[] = (notices || []).map((n) => {
+            const d = new Date(n.createdAt);
+            const senderName = n.createdBy?.name
+              ? n.createdBy.role === 'SUPER_ADMIN'
+                ? `${n.createdBy.name} (Super Admin)`
+                : `${n.createdBy.name} (Admin)`
+              : 'Parish Administration';
+            const audience = n.targetClass || n.targetDivision || 'All Members';
+            return {
+              id: n.id,
+              t: n.title,
+              g: `${n.category || 'Notice'} · From ${senderName} · ${audience}`,
+              d: isNaN(d.getTime()) ? 'Recent' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+              m: n.content,
+              r: n.isRead ? 1 : 0,
+            };
+          });
+          setMemberNoticesList(mappedNotices);
+
+          // Build real notifications
+          const notifs: NotificationItem[] = [];
+          if (p?.status === 'APPROVED' || session?.user?.status === 'APPROVED') {
+            notifs.push({
+              id: 'status-approved',
+              t: 'Your Sunday School registration has been approved',
+              s: 'Membership Account · Verified by Administration',
+              w: p?.createdAt ? new Date(p.createdAt).toLocaleDateString() : 'Official',
+              r: 1,
+            });
+          }
+          mappedNotices.forEach((n) => {
+            notifs.push({
+              id: n.id,
+              t: n.t,
+              s: n.g,
+              w: n.d,
+              r: n.r,
+              body: n.m,
+            });
+          });
+          setNotifications(notifs);
+        }
+
+        const attendance = await fetchMemberAttendance();
+        if (isMounted) {
+          const mappedAttendance = (attendance || []).map((r: any) => {
+            const d = new Date(r.date || r.session?.date || r.createdAt);
+            const dateStr = isNaN(d.getTime()) ? 'Recent' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const sessionName = r.className || r.session?.className || r.sessionType || r.session?.sessionType || 'Sunday School session';
+            const statusLabel = r.status === 'PRESENT' ? 'Present' : r.status === 'LATE' ? 'Late' : 'Absent';
+            return {
+              date: dateStr,
+              session: sessionName,
+              status: statusLabel as 'Present' | 'Late' | 'Absent',
+            };
+          });
+          setAttendanceRecords(mappedAttendance);
+        }
+      } catch (err) {
+        console.error('Failed to load portal data:', err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+
+    loadPortalData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [router]);
+
+  const handleSaveProfile = async () => {
+    try {
+      await updateMemberProfile({
+        phoneNumber: phone,
+        address,
+        emergencyContactName: emergencyName,
+        emergencyRelationship: emergencyRel,
+        emergencyContactPhone: emergencyPhone,
+      });
+      setIsEditingProfile(false);
+      showToast('Profile updated successfully');
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || 'Failed to update profile');
+    }
+  };
+
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPassword || newPassword.length < 6) {
+      showToast('New password must be at least 6 characters');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showToast('New passwords do not match');
+      return;
+    }
+    setPassLoading(true);
+    try {
+      await updateMemberProfile({
+        newPassword,
+      } as any);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      showToast('Password updated successfully');
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || 'Failed to update password');
+    } finally {
+      setPassLoading(false);
+    }
+  };
 
   // Helper Toast trigger
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setToastActive(true);
-    setTimeout(() => setToastActive(false), 2200);
+    setTimeout(() => setToastActive(false), 2400);
   };
 
-  // Label for current member type
-  const getMemberLabel = (type = memberType) => {
-    switch (type) {
-      case 's': return 'Sunday School';
-      case 'c': return 'Choir';
-      case 'b': return 'Sunday School & Choir';
-    }
-  };
-
-  // Computed unread counts
+  // Computed unread count
   const unreadNotifCount = notifications.filter((n) => !n.r).length;
 
-  // Filtered notices
-  const allNotices: NoticeItem[] = [
-    {
-      id: 'n1',
-      t: 'Sunday School class starts at 9:00 AM',
-      g: 'Sunday School',
-      d: 'Meskerem 20',
-      m: 'Please arrive 15 minutes early with your notebook and Bible.',
-      r: 0,
-      forGroup: 's',
-    },
-    {
-      id: 'n2',
-      t: 'Choir practice time updated',
-      g: 'Choir',
-      d: 'Meskerem 19',
-      m: 'This week’s practice moves to Saturday afternoon in the main rehearsal hall.',
-      r: 0,
-      forGroup: 'c',
-    },
-    {
-      id: 'n3',
-      t: 'Reminder to keep your contact details current',
-      g: 'All members',
-      d: 'Meskerem 12',
-      m: 'Use “Edit my details” on your profile if your address or emergency phone number has changed.',
-      r: 1,
-      forGroup: 'all',
-    },
-  ];
-
-  const filteredNotices = hasNotices === 'n'
-    ? []
-    : allNotices.filter((n) => {
-        if (n.forGroup === 'all') return true;
-        if (memberType === 'b') return true;
-        return n.forGroup === memberType;
-      });
-
-  const unreadNoticeCount = filteredNotices.filter((n) => !n.r).length;
-
-  // Attendance Records
-  const attendanceRaw: [string, number][] = [
-    ['Meskerem 27', 0],
-    ['Meskerem 20', 0],
-    ['Meskerem 13', 1],
-    ['Meskerem 6', 0],
-    ['Nehase 29', 0],
-    ['Nehase 22', 0],
-    ['Nehase 15', 1],
-    ['Nehase 8', 0],
-  ];
-
-  const attendanceRecords = hasAttendance === 'n'
-    ? []
-    : attendanceRaw.map(([date, isAbsent], idx) => {
-        const sessionName =
-          memberType === 'c' || (memberType === 'b' && idx % 2 === 1)
-            ? 'Choir practice'
-            : 'Sunday School session';
-        return {
-          date,
-          session: sessionName,
-          status: isAbsent ? 'Absent' : 'Present',
-        };
-      });
-
+  // Real attendance computations
   const attendedCount = attendanceRecords.filter((r) => r.status === 'Present').length;
   const totalSessions = attendanceRecords.length;
   const absenceCount = totalSessions - attendedCount;
@@ -228,30 +334,41 @@ export default function MemberPortalPage() {
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const markAllNotifsRead = () => {
+  const markAllNotifsRead = async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, r: 1 })));
+    await markAllMemberNoticesRead();
     showToast('All notifications marked as read');
   };
 
-  const markSingleNotifRead = (id: string) => {
+  const markSingleNotifRead = async (id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, r: 1 } : n))
     );
+    if (id !== 'status-approved') {
+      await markMemberNoticeRead(id);
+    }
   };
 
-  const handleLogout = () => {
-    clearSession();
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch {
+      clearSession();
+    }
     router.push('/login');
   };
 
   const initials = studentName
-    .split(' ')
-    .map((w) => w.charAt(0))
-    .join('')
-    .substring(0, 2)
-    .toUpperCase() || 'MT';
+    ? studentName
+        .split(' ')
+        .filter(Boolean)
+        .map((w) => w.charAt(0))
+        .join('')
+        .substring(0, 2)
+        .toUpperCase()
+    : 'ST';
 
-  const firstName = studentName.split(' ')[0] || 'Meron';
+  const firstName = studentName ? studentName.split(' ')[0] : 'Student';
 
   return (
     <div className="portal-root">
@@ -262,39 +379,42 @@ export default function MemberPortalPage() {
         aria-hidden="true"
       />
 
-      {/* ── Left Sidebar ──────────────────────────────────────────────── */}
+      {/* ── Left Sidebar (Matching Admin Studio Navy Design) ────────────── */}
       <aside className={mobileOpen ? 'open' : ''}>
         <Link href="/" className="logo">
           <b>አ</b>
           <div>
             <span>Abune Media</span>
-            <small>MEMBER SPACE</small>
+            <small>STUDENT STUDIO</small>
           </div>
         </Link>
 
-        <nav className="nav-list">
-          {NAV_ITEMS.map(([key, icon, label]) => {
-            const isCurrent = cur === key;
-            const badgeCount =
-              key === 'notif' && unreadNotifCount
-                ? unreadNotifCount
-                : key === 'not' && unreadNoticeCount
-                ? unreadNoticeCount
-                : 0;
+        <div className="portal-role-badge">
+          🎓 STUDENT MEMBER
+        </div>
 
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`nv ${isCurrent ? 'on' : ''}`}
-                onClick={() => navigateTo(key)}
-              >
-                <Icon name={icon} />
-                <span>{label}</span>
-                {badgeCount > 0 && <em>{badgeCount}</em>}
-              </button>
-            );
-          })}
+        <nav className="nav-list">
+          {NAV_GROUPS.map((grp) => (
+            <React.Fragment key={grp.group}>
+              <div className="nav-grp">{grp.group}</div>
+              {grp.items.map(([key, icon, label]) => {
+                const isCurrent = cur === key;
+                const badgeCount = key === 'notif' && unreadNotifCount ? unreadNotifCount : 0;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`nv ${isCurrent ? 'on' : ''}`}
+                    onClick={() => navigateTo(key)}
+                  >
+                    <Icon name={icon} />
+                    <span>{label}</span>
+                    {badgeCount > 0 && <em>{badgeCount}</em>}
+                  </button>
+                );
+              })}
+            </React.Fragment>
+          ))}
         </nav>
 
         <div className="verse">
@@ -323,8 +443,8 @@ export default function MemberPortalPage() {
             <svg className="i" viewBox="0 0 24 24">
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </svg>
-            <span className="lg">Back to Main Website</span>
-            <span className="sm">Main Website</span>
+            <span className="lg">Back to Website</span>
+            <span className="sm">Website</span>
           </Link>
 
           {/* Greeting */}
@@ -333,6 +453,10 @@ export default function MemberPortalPage() {
           </div>
 
           <div className="sp" />
+
+          <span className="hdr-member-pill">
+            {division || 'Student'} · {regNo || 'Member'}
+          </span>
 
           {/* Notification Bell */}
           <button
@@ -359,9 +483,9 @@ export default function MemberPortalPage() {
 
             <div className={`menu ${userMenuOpen ? 'on' : ''}`}>
               <div className="who">
-                <b style={{ color: 'var(--text)' }}>{studentName}</b>
+                <b style={{ color: 'var(--text)' }}>{studentName || 'Student'}</b>
                 <br />
-                {regNo}
+                {regNo || 'Sunday School Member'}
               </div>
               <hr />
               <button type="button" onClick={() => navigateTo('prof')}>
@@ -393,7 +517,7 @@ export default function MemberPortalPage() {
               <div className="hero">
                 <div className="av">{initials}</div>
                 <div>
-                  <small>{getMemberLabel().toUpperCase()} MEMBER</small>
+                  <small>{(groupType || 'Sunday School').toUpperCase()} MEMBER</small>
                   <h1>Welcome back, {firstName}</h1>
                   <p>Glad to see you again. Here’s your personal student space.</p>
                 </div>
@@ -403,60 +527,30 @@ export default function MemberPortalPage() {
               <div className="grid g4">
                 <div className="card info">
                   <small>Registration no.</small>
-                  <b>{regNo}</b>
+                  <b>{regNo || '—'}</b>
                 </div>
                 <div className="card info">
                   <small>Status</small>
                   <b>
                     <span className="tag pub" style={{ font: '600 12px Inter, sans-serif' }}>
-                      Approved
+                      {status || 'Approved'}
                     </span>
                   </b>
                 </div>
                 <div className="card info">
                   <small>Division / group</small>
                   <b>
-                    {division} · {getMemberLabel()}
+                    {division || 'General'} · {groupType || 'Sunday School'}
                   </b>
                 </div>
-                {deptAssigned === 'y' && (
-                  <div className="card info">
-                    <small>Department / class</small>
-                    <b>Mezmur · Mezmur A</b>
-                  </div>
-                )}
+                <div className="card info">
+                  <small>Department / class</small>
+                  <b>{assignedClass || 'Not assigned yet'}</b>
+                </div>
               </div>
 
               {/* Split 2-column Content */}
               <div className="grid g2" style={{ marginTop: 22 }}>
-                <div>
-                  <div className="sh">
-                    <h2>My notices</h2>
-                    <a onClick={() => navigateTo('not')}>Open →</a>
-                  </div>
-                  <div className="grid">
-                    {filteredNotices.length > 0 ? (
-                      filteredNotices.slice(0, 2).map((n) => (
-                        <div key={n.id} className={`card notice ${n.r ? 'rd' : ''}`}>
-                          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                            <span className="tag bl">{n.g}</span>
-                            <small style={{ color: 'var(--slate)' }}>{n.d}</small>
-                            {!n.r && <span className="tag dr">New</span>}
-                          </div>
-                          <h3 style={{ fontSize: 22, margin: '8px 0 4px' }}>{n.t}</h3>
-                          <p style={{ color: 'var(--slate)' }}>{n.m}</p>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="empty">
-                        <Icon name="mail" />
-                        <b>No notices for you right now</b>
-                        Notices for {getMemberLabel()} members will appear here.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
                 <div>
                   <div className="sh">
                     <h2>My attendance</h2>
@@ -499,21 +593,36 @@ export default function MemberPortalPage() {
                       </div>
                     )}
                   </div>
+                </div>
 
-                  <div className="sh" style={{ marginTop: 22 }}>
-                    <h2>Recent notifications</h2>
+                <div>
+                  <div className="sh">
+                    <h2>Notifications & Notices</h2>
                     <a onClick={() => navigateTo('notif')}>Open →</a>
                   </div>
-                  <div className="card" style={{ padding: '4px 20px' }}>
-                    {notifications.slice(0, 3).map((n) => (
-                      <div key={n.id} className={`nt ${n.r ? 'rd' : ''}`}>
-                        <i className="d" />
-                        <div>
-                          <b>{n.t}</b>
-                          <small>{n.w}</small>
+                  <div className="card" style={{ padding: '8px 20px' }}>
+                    {notifications.length > 0 ? (
+                      notifications.slice(0, 4).map((n) => (
+                        <div key={n.id} className={`nt ${n.r ? 'rd' : ''}`} style={{ padding: '12px 0' }}>
+                          <i className="d" />
+                          <div style={{ flex: 1 }}>
+                            <b>{n.t}</b>
+                            <small>{n.s} · {n.w}</small>
+                            {n.body && (
+                              <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--slate)', lineHeight: 1.4 }}>
+                                {n.body.length > 100 ? n.body.slice(0, 100) + '...' : n.body}
+                              </p>
+                            )}
+                          </div>
                         </div>
+                      ))
+                    ) : (
+                      <div className="empty" style={{ padding: 22 }}>
+                        <Icon name="bell" />
+                        <b style={{ fontSize: 18 }}>No notifications right now</b>
+                        Official notices and updates will appear here.
                       </div>
-                    ))}
+                    )}
                   </div>
                 </div>
               </div>
@@ -542,13 +651,15 @@ export default function MemberPortalPage() {
                   {initials}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <h2 style={{ fontSize: 34 }}>{studentName}</h2>
-                  <span className="am" style={{ color: 'var(--ochre)' }}>
-                    {christianName}
-                  </span>
+                  <h2 style={{ fontSize: 34 }}>{studentName || 'Student'}</h2>
+                  {christianName && (
+                    <span className="am" style={{ color: 'var(--ochre)' }}>
+                      {christianName}
+                    </span>
+                  )}
                   <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-                    <span className="tag pub">Approved</span>
-                    <span className="tag bl">{getMemberLabel()}</span>
+                    <span className="tag pub">{status || 'Approved'}</span>
+                    <span className="tag bl">{groupType || 'Sunday School'}</span>
                   </div>
                 </div>
                 {!isEditingProfile && (
@@ -574,7 +685,7 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      {studentName}
+                      {studentName || '—'}
                     </div>
                     <div>
                       <small>
@@ -583,7 +694,7 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      {christianName}
+                      {christianName || '—'}
                     </div>
                     <div>
                       <small>
@@ -592,7 +703,7 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      {regNo}
+                      {regNo || '—'}
                     </div>
                     <div>
                       <small>
@@ -601,20 +712,20 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      Female
+                      {gender || '—'}
                     </div>
                     <div>
                       <small>
-                        Date of birth{' '}
+                        Date of birth (E.C.){' '}
                         <span className="lk">
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      12 Mar 2010
+                      {dateOfBirth ? formatEthiopianDate(dateOfBirth) : '—'}
                     </div>
                     <div>
                       <small>Age</small>
-                      16
+                      {age || '—'}
                     </div>
                     <div>
                       <small>
@@ -623,7 +734,7 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      {division}
+                      {division || '—'}
                     </div>
                     <div>
                       <small>
@@ -632,7 +743,7 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      Long term
+                      {registrationType || 'Long term'}
                     </div>
                   </div>
                 </div>
@@ -660,22 +771,22 @@ export default function MemberPortalPage() {
                       <input
                         value={kebele}
                         onChange={(e) => setKebele(e.target.value)}
-                        placeholder="05 / 214"
+                        placeholder="Kebele / House number"
                       />
                     </div>
                   ) : (
                     <div className="kv">
                       <div>
                         <small>Phone</small>
-                        {phone}
+                        {phone || '—'}
                       </div>
                       <div>
                         <small>Address</small>
-                        {address}
+                        {address || '—'}
                       </div>
                       <div>
                         <small>Kebele / house no.</small>
-                        {kebele}
+                        {kebele || '—'}
                       </div>
                     </div>
                   )}
@@ -708,15 +819,15 @@ export default function MemberPortalPage() {
                     <div className="kv">
                       <div>
                         <small>Name</small>
-                        {emergencyName}
+                        {emergencyName || '—'}
                       </div>
                       <div>
                         <small>Relationship</small>
-                        {emergencyRel}
+                        {emergencyRel || '—'}
                       </div>
                       <div>
                         <small>Phone</small>
-                        {emergencyPhone}
+                        {emergencyPhone || '—'}
                       </div>
                     </div>
                   )}
@@ -733,7 +844,7 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      {emergencyName}
+                      {parentName || emergencyName || '—'}
                     </div>
                     <div>
                       <small>
@@ -742,11 +853,11 @@ export default function MemberPortalPage() {
                           <Icon name="lock" style={{ width: 11, height: 11 }} />
                         </span>
                       </small>
-                      Given
+                      {parentConsent ? 'Given' : 'N/A'}
                     </div>
                   </div>
                   <p style={{ color: 'var(--slate)', fontSize: 12, marginTop: 12 }}>
-                    Shown only for members under 18 years of age.
+                    Applicable for Sunday School members under 18 years of age.
                   </p>
                 </div>
               </div>
@@ -756,10 +867,7 @@ export default function MemberPortalPage() {
                   <button
                     type="button"
                     className="btn g"
-                    onClick={() => {
-                      setIsEditingProfile(false);
-                      showToast('Profile updated successfully');
-                    }}
+                    onClick={handleSaveProfile}
                   >
                     Save changes
                   </button>
@@ -784,44 +892,12 @@ export default function MemberPortalPage() {
                 }}
               >
                 <Icon name="lock" style={{ width: 13, height: 13 }} />
-                Locked fields are managed by the administration. Contact the church administration to change them.
+                Locked fields are official parish records. Contact the administration office to request changes.
               </p>
             </div>
           )}
 
-          {/* 3. NOTICES VIEW (not) */}
-          {cur === 'not' && (
-            <div>
-              <div className="pt">
-                <h1>My notices</h1>
-                <p>Messages meant for {getMemberLabel()} members. Others never see them.</p>
-              </div>
-
-              {filteredNotices.length > 0 ? (
-                <div className="grid">
-                  {filteredNotices.map((n) => (
-                    <div key={n.id} className={`card notice ${n.r ? 'rd' : ''}`}>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <span className="tag bl">{n.g}</span>
-                        <small style={{ color: 'var(--slate)' }}>{n.d}</small>
-                        {!n.r && <span className="tag dr">New</span>}
-                      </div>
-                      <h3 style={{ fontSize: 24, margin: '8px 0 4px' }}>{n.t}</h3>
-                      <p style={{ color: 'var(--slate)', lineHeight: 1.6 }}>{n.m}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="empty">
-                  <Icon name="mail" />
-                  <b>No notices for you right now</b>
-                  Notices for {getMemberLabel()} members will appear here.
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* 4. ATTENDANCE VIEW (att) */}
+          {/* 3. ATTENDANCE VIEW (att) */}
           {cur === 'att' && (
             <div>
               <div className="pt">
@@ -845,13 +921,13 @@ export default function MemberPortalPage() {
                       <b>{absenceCount}</b>
                     </div>
                     <div className="card info">
-                      <small>Attendance</small>
+                      <small>Attendance rate</small>
                       <b>{attendancePercent}%</b>
                     </div>
                   </div>
 
                   <div className="card">
-                    <h3 style={{ fontSize: 24, marginBottom: 12 }}>History</h3>
+                    <h3 style={{ fontSize: 24, marginBottom: 12 }}>Attendance History</h3>
                     <div className="tw">
                       <table>
                         <thead>
@@ -867,7 +943,7 @@ export default function MemberPortalPage() {
                               <td>{r.date}</td>
                               <td>{r.session}</td>
                               <td>
-                                <span className={`tag ${r.status === 'Present' ? 'pub' : 'rd2'}`}>
+                                <span className={`tag ${r.status === 'Present' ? 'pub' : r.status === 'Late' ? 'dr' : 'rd2'}`}>
                                   {r.status}
                                 </span>
                               </td>
@@ -882,7 +958,7 @@ export default function MemberPortalPage() {
                 <div className="empty">
                   <Icon name="check" />
                   <b>No attendance recorded yet</b>
-                  Your sessions will appear here once roll-call starts. Nothing is shown until real records exist.
+                  Your attendance will appear here after roll-call begins.
                 </div>
               )}
             </div>
@@ -916,28 +992,43 @@ export default function MemberPortalPage() {
                 )}
               </div>
 
-              <div className="card" style={{ padding: '6px 22px' }}>
-                {notifications.map((n) => (
-                  <div key={n.id} className={`nt ${n.r ? 'rd' : ''}`}>
-                    <i className="d" />
-                    <div style={{ flex: 1 }}>
-                      <b>{n.t}</b>
-                      <small>
-                        {n.s} · {n.w}
-                      </small>
+              {notifications.length > 0 ? (
+                <div className="card" style={{ padding: '6px 22px' }}>
+                  {notifications.map((n) => (
+                    <div key={n.id} className={`nt ${n.r ? 'rd' : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 6, padding: '14px 0', borderBottom: '1px solid var(--border)' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                        <i className="d" style={{ marginTop: 5 }} />
+                        <div style={{ flex: 1 }}>
+                          <b>{n.t}</b>
+                          <small style={{ display: 'block', marginTop: 2 }}>
+                            {n.s} · {n.w}
+                          </small>
+                        </div>
+                        {!n.r && (
+                          <button
+                            type="button"
+                            className="btn o s"
+                            onClick={() => markSingleNotifRead(n.id)}
+                          >
+                            Mark read
+                          </button>
+                        )}
+                      </div>
+                      {n.body && (
+                        <div style={{ paddingLeft: 22, color: 'var(--slate)', fontSize: 13, lineHeight: 1.5 }}>
+                          {n.body}
+                        </div>
+                      )}
                     </div>
-                    {!n.r && (
-                      <button
-                        type="button"
-                        className="btn o s"
-                        onClick={() => markSingleNotifRead(n.id)}
-                      >
-                        Mark read
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty">
+                  <Icon name="bell" />
+                  <b>No notifications right now</b>
+                  You are all caught up!
+                </div>
+              )}
             </div>
           )}
 
@@ -955,15 +1046,15 @@ export default function MemberPortalPage() {
                   <div className="kv">
                     <div>
                       <small>Name</small>
-                      {studentName}
+                      {studentName || '—'}
                     </div>
                     <div>
                       <small>Registration no.</small>
-                      {regNo}
+                      {regNo || '—'}
                     </div>
                     <div>
                       <small>Member group</small>
-                      {getMemberLabel()}
+                      {groupType || 'Sunday School'}
                     </div>
                   </div>
 
@@ -1002,20 +1093,30 @@ export default function MemberPortalPage() {
 
                 <div className="card">
                   <h3 style={{ fontSize: 24, marginBottom: 4 }}>Change password</h3>
-                  <label>Current password</label>
-                  <input type="password" placeholder="••••••••" />
-                  <label>New password</label>
-                  <input type="password" placeholder="At least 6 characters" />
-                  <label>Confirm new password</label>
-                  <input type="password" placeholder="Confirm new password" />
-                  <button
-                    type="button"
-                    className="btn g"
-                    style={{ marginTop: 18 }}
-                    onClick={() => showToast('Password updated successfully')}
-                  >
-                    Update password
-                  </button>
+                  <form onSubmit={handlePasswordUpdate}>
+                    <label>New password</label>
+                    <input
+                      type="password"
+                      placeholder="At least 6 characters"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                    <label>Confirm new password</label>
+                    <input
+                      type="password"
+                      placeholder="Confirm new password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      className="btn g"
+                      disabled={passLoading}
+                      style={{ marginTop: 18 }}
+                    >
+                      {passLoading ? 'Updating…' : 'Update password'}
+                    </button>
+                  </form>
                 </div>
               </div>
             </div>
@@ -1041,52 +1142,6 @@ export default function MemberPortalPage() {
           )}
         </main>
       </div>
-
-      {/* ── Interactive Preview Simulator (Fixed at Bottom-Right) ──────── */}
-      <aside className="pv" aria-label="Portal interactive simulator">
-        <b>DESIGN PREVIEW ONLY</b>
-        <label>
-          Member
-          <select
-            value={memberType}
-            onChange={(e) => setMemberType(e.target.value as MemberType)}
-          >
-            <option value="s">Sunday School</option>
-            <option value="c">Choir</option>
-            <option value="b">Both</option>
-          </select>
-        </label>
-        <label>
-          Notices
-          <select
-            value={hasNotices}
-            onChange={(e) => setHasNotices(e.target.value as 'y' | 'n')}
-          >
-            <option value="y">Some</option>
-            <option value="n">None</option>
-          </select>
-        </label>
-        <label>
-          Official dept.
-          <select
-            value={deptAssigned}
-            onChange={(e) => setDeptAssigned(e.target.value as 'y' | 'n')}
-          >
-            <option value="n">Not assigned</option>
-            <option value="y">Assigned</option>
-          </select>
-        </label>
-        <label>
-          Attendance
-          <select
-            value={hasAttendance}
-            onChange={(e) => setHasAttendance(e.target.value as 'y' | 'n')}
-          >
-            <option value="n">No records yet</option>
-            <option value="y">Has records</option>
-          </select>
-        </label>
-      </aside>
 
       {/* ── Toast notification feedback ────────────────────────────────── */}
       <div className={`toast ${toastActive ? 'on' : ''}`}>

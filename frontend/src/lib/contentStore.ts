@@ -496,6 +496,10 @@ function notifyStoreUpdate(key: string) {
   }
 }
 
+export function broadcastStoreUpdate(key: string) {
+  notifyStoreUpdate(key);
+}
+
 // Reports
 export function getStoredReports(): ChurchReport[] {
   if (typeof window === 'undefined') return INITIAL_REPORTS;

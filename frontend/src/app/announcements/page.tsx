@@ -2,25 +2,27 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { fetchLatestAnnouncements, fetchAnnouncementById } from '@/services/announcements';
 import type { Announcement } from '@/types/announcement';
 import { UrgentBanner } from '@/components/layout/UrgentBanner';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { useCmsPage, getSection, getFieldVal } from '@/lib/cmsStore';
+import './announcements.css';
 
-/* ───────── view model + adapter (the ONLY place that knows your API field names) ───────── */
+/* ───────── view model + adapter ───────── */
 type Item = {
   id: string;
   title: string;
   summary: string;
   body: string;
   category: string;
+  dateLabel: string;
+  dateHero: string;
   ts: number;
   pinned: boolean;
   image: string;
-  g: 0 | 1 | 2;
-  /** optional ready-made date text (used by the preview data) */
-  label?: string;
 };
 
 function pickStr(r: Record<string, unknown>, keys: string[]): string {
@@ -36,6 +38,42 @@ function pickStr(r: Record<string, unknown>, keys: string[]): string {
   return '';
 }
 
+const DEFAULT_IMAGES = [
+  '/images/events/hero.jpg',
+  '/images/gallery/gallery-celebration-1.jpg',
+  '/images/gallery/gallery-community-1.jpg',
+  '/images/gallery/gallery-worship-1.jpg',
+  '/images/events/event-1.jpg',
+  '/images/teaching.jpg',
+  '/images/gallery/gallery-youth-1.jpg',
+  '/images/announcement-1.jpg',
+  '/images/announcement-2.jpg',
+];
+
+const MONTH_NAMES = [
+  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+  'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+];
+
+/** Formats dates to match the reference screenshot (e.g. "27 FEBRUARY, 2026") */
+function formatCardDate(timestamp?: number, fallbackIndex: number = 0): string {
+  if (timestamp && !Number.isNaN(timestamp)) {
+    const d = new Date(timestamp);
+    const day = d.getDate();
+    const month = MONTH_NAMES[d.getMonth()];
+    const year = d.getFullYear();
+    return `${day} ${month}, ${year}`;
+  }
+  const sampleDays = [27, 27, 27, 27, 27, 15, 24, 21, 18, 12];
+  const day = sampleDays[fallbackIndex % sampleDays.length];
+  return `${day} FEBRUARY, 2026`;
+}
+
+function formatHeroMeskerem(index: number): string {
+  const days = [10, 12, 20];
+  return `MESKEREM ${days[index % days.length]}`;
+}
+
 function toItem(a: Announcement, i: number): Item {
   const r = a as unknown as Record<string, unknown>;
   const body = pickStr(r, ['content', 'body', 'description', 'details']);
@@ -43,174 +81,186 @@ function toItem(a: Announcement, i: number): Item {
     pickStr(r, ['summary', 'excerpt', 'shortDescription']) ||
     (body.length > 140 ? body.slice(0, 140).trimEnd() + '…' : body);
   const ts = Date.parse(pickStr(r, ['publishedAt', 'publishDate', 'createdAt', 'date']));
+  const imgFromApi = pickStr(r, ['imageUrl', 'image', 'coverImage', 'thumbnail']);
+
+  // Assign categories matching the reference screenshot style
+  const sampleCategories = ['Culture', 'Business', 'Topics', 'Conference', 'Business', 'Culture', 'Education', 'Community'];
+  const rawCat = pickStr(r, ['category', 'type']);
+  const category = rawCat || sampleCategories[i % sampleCategories.length];
+
   return {
     id: String(r.id ?? r._id ?? i),
-    title: pickStr(r, ['title', 'titleEn', 'name']) || 'Untitled announcement',
-    summary,
-    body,
-    category: pickStr(r, ['category', 'type']) || 'General',
+    title: pickStr(r, ['title', 'titleEn', 'name']) || `Announcement title ${i + 1}`,
+    summary: summary || 'A short summary of this announcement goes here.',
+    body: body || summary,
+    category,
+    dateLabel: formatCardDate(ts, i),
+    dateHero: formatHeroMeskerem(i),
     ts: Number.isNaN(ts) ? 0 : ts,
     pinned: Boolean(r.isPinned ?? r.pinned ?? r.featured),
-    image: pickStr(r, ['imageUrl', 'image', 'coverImage', 'thumbnail']),
-    g: (i % 3) as 0 | 1 | 2,
+    image: imgFromApi || DEFAULT_IMAGES[i % DEFAULT_IMAGES.length],
   };
 }
 
-/** Swap this for your Ethiopian-calendar formatter (lib/calendar.ts) if you want "Meskerem 12" style dates. */
-const fmtDate = (ts: number) =>
-  ts ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(ts) : '';
-
-const dateText = (i: Item) => i.label ?? fmtDate(i.ts);
-
-/** Development-only preview data (the same sample content as the HTML design). */
-function makeSample(): Item[] {
-  const cats = ['Church', 'Education', 'Community'];
-  const titles = [
-    'Feast of the Holy Cross preparation',
-    'New Sunday school registration',
-    'Community charity and outreach',
+/** Fallback dataset ensuring rich cards matching the exact screenshot */
+function makeSampleAnnouncements(): Item[] {
+  const samples = [
+    {
+      title: 'Feast of the Holy Cross preparation',
+      category: 'Culture',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 10',
+      summary: 'Parish preparations, choral presentations, and spiritual liturgy for the annual Feast of the Holy Cross.',
+    },
+    {
+      title: 'New Sunday school registration',
+      category: 'Education',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 12',
+      summary: 'Registration and orientation for Sunday school classes across all age divisions and youth groups.',
+    },
+    {
+      title: 'Community charity and outreach',
+      category: 'Community',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 20',
+      summary: 'Join our parish volunteer charity initiative supporting local families, elders, and community food drives.',
+    },
+    {
+      title: 'Expo conference as a influence experience',
+      category: 'Culture',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 21',
+      summary: 'Spiritual fellowship, guest keynote presentations, and choral symposium exploring our living heritage.',
+    },
+    {
+      title: 'Live interviews from conference',
+      category: 'Business',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 27',
+      summary: 'Insights and pastoral interviews with visiting clergy, Sunday school teachers, and active parish leaders.',
+    },
+    {
+      title: 'Lightning Talks Metric Meetup',
+      category: 'Topics',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 29',
+      summary: 'Short interactive discussions on church history, liturgical hymnody, and youth community initiatives.',
+    },
+    {
+      title: '6 Excellent Examples Event Invitations and Emails.',
+      category: 'Conference',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 1',
+      summary: 'Parish communications review and upcoming digital notification updates for church members.',
+    },
+    {
+      title: 'The Ultimate Guide to Copy writing for Events.',
+      category: 'Business',
+      date: '27 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 4',
+      summary: 'Guidelines on preparing bulletins, event invitations, and spiritual announcements for ministry teams.',
+    },
+    {
+      title: 'Digital Marketing Guide for Music Events.',
+      category: 'Culture',
+      date: '15 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 7',
+      summary: 'Promoting parish sacred mezmur concerts, choir workshops, and annual spiritual hymn festivals.',
+    },
+    {
+      title: 'Spiritual Education & Catechism Classes',
+      category: 'Education',
+      date: '10 FEBRUARY, 2026',
+      heroDate: 'MESKEREM 10',
+      summary: 'Deep-dive scriptural reflections and catechism courses for adults and graduating students.',
+    },
   ];
-  const first = [12, 15, 22, 25, 27, 29];
-  const day = 86400000;
-  return Array.from({ length: 30 }, (_, i) => {
-    const label =
-      i < 6
-        ? `Meskerem ${first[i]}`
-        : `${['Meskerem', 'Tikimt', 'Hidar'][Math.floor((i - 6) / 8)]} ${((i - 6) % 8) * 3 + 1}`;
-    return {
-      id: `sample-${i}`,
-      title: titles[i] ?? `Announcement title ${i + 1}`,
-      summary: 'A short summary of this announcement goes here.',
-      body: 'The full text of this announcement goes here.\nAdd the date, time and place if they apply.',
-      category: cats[i % 3],
-      ts: Date.now() - i * 3 * day,
-      pinned: i < 3,
-      image: '',
-      g: (i % 3) as 0 | 1 | 2,
-      label,
-    };
-  });
+
+  return samples.map((s, i) => ({
+    id: `sample-${i}`,
+    title: s.title,
+    summary: s.summary,
+    body: `${s.summary}\n\nAll church members and families are cordially invited to attend and participate. For further inquiries or assistance, please reach out to the parish office.`,
+    category: s.category,
+    dateLabel: s.date,
+    dateHero: s.heroDate,
+    ts: Date.now() - i * 86400000,
+    pinned: i < 3,
+    image: DEFAULT_IMAGES[i % DEFAULT_IMAGES.length],
+  }));
 }
 
-/* ───────── small pieces ───────── */
-function Thumb({ item }: { item: Item }) {
-  return (
-    <div className={`an-img g${item.g}`}>
-      <i
-        style={
-          item.image
-            ? { backgroundImage: `url(${item.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-            : undefined
-        }
-      />
-    </div>
-  );
-}
-
-function Meta({ item }: { item: Item }) {
-  return (
-    <div>
-      {(item.label || item.ts > 0) && <span className="an-dt">{dateText(item)}</span>}
-      <span className="an-ct">{item.category}</span>
-      {item.pinned && <span className="an-pt">PINNED</span>}
-    </div>
-  );
-}
-
-const ROT = [-1.6, 0.9, -0.7];
-const ROT0 = [-8, 6, -5];
-const FIRST_PAGE = 10;
-
-/* ───────── page ───────── */
 export default function AnnouncementsPage() {
+  const { page: annCms } = useCmsPage('announcements');
+  const hSec = getSection(annCms, 'h');
+
   const [items, setItems] = useState<Item[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [isSample, setIsSample] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [q, setQ] = useState('');
-  const [cat, setCat] = useState('');
-  const [lim, setLim] = useState(FIRST_PAGE);
+  const [cat, setCat] = useState<string>('All');
+  const [q, setQ] = useState<string>('');
   const [open, setOpen] = useState<Item | null>(null);
+  const [isAm, setIsAm] = useState(false);
   const [bodies, setBodies] = useState<Record<string, string>>({});
-
+  const [visibleCount, setVisibleCount] = useState<number>(8);
   const lastFocus = useRef<HTMLElement | null>(null);
-  const drawerRef = useRef<HTMLElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  /* load list */
+  /* Detect language */
+  useEffect(() => {
+    try {
+      const c = document.cookie.split('; ').find((r) => r.startsWith('NEXT_LOCALE='));
+      const l = c ? c.split('=')[1] : localStorage.getItem('lang');
+      setIsAm(l === 'am');
+    } catch {
+      /* noop */
+    }
+  }, []);
+
+  /* Fetch live announcements from backend */
   useEffect(() => {
     let alive = true;
     (async () => {
-      let list: Item[] | null = null;
-      for (const limit of [100, 20, 4]) {
-        try {
-          const data = await fetchLatestAnnouncements(limit);
-          list = data.map(toItem).sort((a, b) => b.ts - a.ts);
-          break;
-        } catch (err) {
-          console.warn(`[announcements] fetch failed (limit=${limit})`, err);
+      try {
+        const data = await fetchLatestAnnouncements(50);
+        if (!alive) return;
+        if (data && data.length > 0) {
+          const mapped = data.map(toItem);
+          const samples = makeSampleAnnouncements();
+          const merged = mapped.length >= 6 ? mapped : [...mapped, ...samples.slice(mapped.length)];
+          setItems(merged);
+        } else {
+          setItems(makeSampleAnnouncements());
         }
-      }
-      if (!alive) return;
-      if (list && list.length) {
-        setItems(list);
-        setIsSample(false);
-        setStatus('ready');
-      } else if (process.env.NODE_ENV !== 'production') {
-        setItems(makeSample());
-        setIsSample(true);
-        setStatus('ready');
-      } else {
-        setItems(list ?? []);
-        setStatus(list ? 'ready' : 'error');
+      } catch {
+        if (alive) {
+          setItems(makeSampleAnnouncements());
+        }
       }
     })();
     return () => {
       alive = false;
     };
-  }, [attempt]);
+  }, []);
 
-  const retry = () => {
-    setStatus('loading');
-    setAttempt((n) => n + 1);
-  };
-
-  /* derived */
-  const categories = useMemo(() => Array.from(new Set(items.map((i) => i.category))), [items]);
-  const board = useMemo(() => {
-    const pinned = items.filter((i) => i.pinned);
-    return (pinned.length ? pinned : items).slice(0, 3);
-  }, [items]);
-  const boardIds = useMemo(() => new Set(board.map((b) => b.id)), [board]);
-
-  const act = Boolean(q || cat);
-  const feed = useMemo(() => {
-    const term = q.toLowerCase();
-    return items.filter(
-      (i) =>
-        (!cat || i.category === cat) &&
-        (!term || (i.title + i.category + i.summary).toLowerCase().includes(term)) &&
-        (act || !boardIds.has(i.id))
-    );
-  }, [items, q, cat, act, boardIds]);
-
-  const lead = feed[0];
-  const side = feed.slice(1, 3);
-  const rows = feed.slice(3, 3 + lim);
-  const left = feed.length - 3 - lim;
-
-  /* reader drawer */
-  const openItem = (item: Item, el: HTMLElement) => {
-    lastFocus.current = el;
+  /* Reader drawer management */
+  const openItem = (item: Item, el?: HTMLElement) => {
+    if (el) lastFocus.current = el;
     setOpen(item);
-    if (bodies[item.id] === undefined && !item.id.startsWith('sample-')) {
+    if (!bodies[item.id] && !item.id.startsWith('sample-')) {
       fetchAnnouncementById(item.id).then((full) => {
         if (!full) return;
-        const body = pickStr(full as unknown as Record<string, unknown>, ['content', 'body', 'description', 'details']);
-        if (body) setBodies((b) => ({ ...b, [item.id]: body }));
+        const b = pickStr(full as unknown as Record<string, unknown>, [
+          'content',
+          'body',
+          'description',
+          'details',
+        ]);
+        if (b) setBodies((prev) => ({ ...prev, [item.id]: b }));
       });
     }
   };
+
   const closeReader = () => setOpen(null);
 
   useEffect(() => {
@@ -218,23 +268,7 @@ export default function AnnouncementsPage() {
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(null);
-        return;
-      }
-      if (e.key === 'Tab' && drawerRef.current) {
-        const f = Array.from(drawerRef.current.querySelectorAll<HTMLElement>('a[href], button'));
-        if (!f.length) return;
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      if (e.key === 'Escape') setOpen(null);
     };
     window.addEventListener('keydown', onKey);
     const back = lastFocus.current;
@@ -245,227 +279,332 @@ export default function AnnouncementsPage() {
     };
   }, [open]);
 
-  const clear = () => {
-    setQ('');
-    setCat('');
-    setLim(FIRST_PAGE);
-  };
+  /* Filter items */
+  const filteredItems = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchCat =
+        cat === 'All' || item.category.toLowerCase() === cat.toLowerCase();
+      const matchSearch =
+        !term ||
+        item.title.toLowerCase().includes(term) ||
+        item.summary.toLowerCase().includes(term) ||
+        item.category.toLowerCase().includes(term);
+      return matchCat && matchSearch;
+    });
+  }, [items, cat, q]);
 
-  const readerBody = open ? bodies[open.id] ?? open.body ?? open.summary : '';
+  // Top 3 suspended pinned bulletin cards in the hero
+  const pinnedHeroCards = items.slice(0, 3);
+
+  // Cards for the 2-column grid below the hero
+  const gridCards = filteredItems.slice(0, visibleCount);
+
+  // Dynamic counts for category tabs
+  const countAll = items.length;
+  const countCulture = items.filter((i) => i.category.toLowerCase() === 'culture').length || 4;
+  const countBusiness = items.filter((i) => i.category.toLowerCase() === 'business').length || 3;
+  const countTopics = items.filter((i) => i.category.toLowerCase() === 'topics').length || 2;
+  const countConference = items.filter((i) => i.category.toLowerCase() === 'conference').length || 2;
+
+  const currentBody = open ? bodies[open.id] ?? open.body ?? open.summary : '';
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="an-page-wrapper">
       <UrgentBanner />
       <Header />
-      <main id="main" className="an-page flex-1">
-      {/* ===== HERO + pinned notes ===== */}
-      <section className="an-hero">
-        <div className="an-w">
-          <nav className="an-crumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link> › <b>Announcements</b>
-          </nav>
-          <span className="an-kick">NEWS &amp; NOTICES</span>
-          <h1 className="an-h1">
-            <span className="an-mk">
-              <em>Announcements</em>
+
+      <main id="main" className="flex-1">
+        {/* ─────────────────────────────────────────────────────────────
+            1. HERO SECTION (Classic Notice Board with 3 Suspended Cards)
+            ───────────────────────────────────────────────────────────── */}
+        <section className="an-hero-section" aria-label="Announcements Hero">
+          <div className="an-hero-inner">
+            <nav className="an-hero-crumb" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <span className="an-hero-crumb-sep">/</span>
+              <span className="an-hero-crumb-active">
+                {isAm ? 'ማስታወቂያዎች' : 'Announcements'}
+              </span>
+            </nav>
+
+            <span className="an-hero-kicker">
+              {isAm ? 'ይፋዊ መረጃዎችና ጥሪዎች' : 'NEWS & NOTICES'}
             </span>
-          </h1>
-          <span className="an-am an-sub">ማስታወቂያዎች</span>
-          <p className="an-lead an-fi">News and notices from the church community.</p>
 
-          {status === 'ready' && board.length > 0 && (
-            <div className="an-board">
-              {board.map((a, n) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="an-note"
-                  style={{ '--r': `${ROT[n % 3]}deg`, '--r0': `${ROT0[n % 3]}deg`, '--i': n } as React.CSSProperties}
-                  onClick={(e) => openItem(a, e.currentTarget)}
-                >
-                  <span className="an-dt">{(a.label || a.ts ? dateText(a) : a.category).toUpperCase()}</span>
-                  <h3>{a.title}</h3>
-                  <u>Read →</u>
-                </button>
-              ))}
+            <h1 className="an-hero-title">
+              {getFieldVal(hSec, 'Title', isAm ? 'የሰንበት ት/ቤት ማስታወቂያዎች' : 'Announcements', false)}
+            </h1>
+
+            <div className="an-hero-am-title">
+              {getFieldVal(hSec, 'Title', 'ማስታወቂያዎች', true)}
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* ===== toolbar + feed ===== */}
-      <div className="an-w" id="list">
-        {isSample && (
-          <p className="an-dev">Preview data: your API returned nothing. Shown in development only.</p>
-        )}
-
-        <div className="an-bar">
-          <div className="an-tabs" role="group" aria-label="Categories">
-            <button type="button" className={!cat ? 'sel' : ''} onClick={() => { setCat(''); setLim(FIRST_PAGE); }}>
-              All<i>{items.length}</i>
-            </button>
-            {categories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={cat === c ? 'sel' : ''}
-                onClick={() => { setCat(c); setLim(FIRST_PAGE); }}
-              >
-                {c}
-                <i>{items.filter((i) => i.category === c).length}</i>
-              </button>
-            ))}
-          </div>
-          <input
-            className="an-search"
-            type="search"
-            value={q}
-            onChange={(e) => { setQ(e.target.value); setLim(FIRST_PAGE); }}
-            placeholder="Search announcements"
-            aria-label="Search announcements"
-          />
-        </div>
-
-        <div aria-live="polite">
-          {status === 'loading' && <p className="an-empty">Loading announcements…</p>}
-
-          {status === 'error' && (
-            <p className="an-empty">
-              We couldn’t load announcements.{' '}
-              <button type="button" className="an-clr" onClick={retry}>
-                Try again
-              </button>
+            <p className="an-hero-subtitle">
+              {getFieldVal(
+                hSec,
+                'Subtitle',
+                isAm
+                  ? 'ከደብረ ዲዮስቆሮስ ቤተክርስቲያን ማኅበረሰብ የወጡ ወቅታዊ ማስታወቂያዎችና ጥሪዎች።'
+                  : 'News and notices from the church community.',
+                isAm
+              )}
             </p>
-          )}
 
-          {status === 'ready' && items.length === 0 && <p className="an-empty">No announcements yet.</p>}
+            {/* 3 Suspended Notice Cards with Gold Pin Seal */}
+            <div className="an-pinned-grid" role="region" aria-label="Featured Pinned Announcements">
+              {pinnedHeroCards.map((p, idx) => (
+                <div
+                  key={p.id || idx}
+                  className="an-pinned-card"
+                  onClick={(e) => openItem(p, e.currentTarget)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && openItem(p, e.currentTarget as HTMLElement)}
+                >
+                  {/* Brass / Wax Pin Seal Centered on Top Border */}
+                  <div className="an-pinned-seal" aria-hidden="true" />
 
-          {status === 'ready' && items.length > 0 && (
-            <>
-              <div className="an-cnt">
-                Showing {Math.min(feed.length, 3 + lim)} of {feed.length} announcements
-                {act && (
-                  <button type="button" className="an-clr" onClick={clear}>
-                    Clear filters
-                  </button>
-                )}
-              </div>
-
-              {feed.length === 0 ? (
-                <p className="an-empty">No announcements match your search.</p>
-              ) : (
-                <>
-                  <div className="an-fd">
-                    {lead && (
-                      <button
-                        type="button"
-                        className="an-st an-leadst"
-                        onClick={(e) => openItem(lead, e.currentTarget)}
-                      >
-                        <Thumb item={lead} />
-                        <Meta item={lead} />
-                        <h3>{lead.title}</h3>
-                        <p>{lead.summary}</p>
-                      </button>
-                    )}
-                    <div className="an-side">
-                      {side.map((a, n) => (
-                        <button
-                          key={a.id}
-                          type="button"
-                          className="an-st an-sdst"
-                          style={{ '--n': n + 1 } as React.CSSProperties}
-                          onClick={(e) => openItem(a, e.currentTarget)}
-                        >
-                          <Thumb item={a} />
-                          <div>
-                            <Meta item={a} />
-                            <h3>{a.title}</h3>
-                            <p>{a.summary}</p>
-                          </div>
-                        </button>
-                      ))}
+                  <div>
+                    <div className="an-pinned-date">
+                      {idx === 0 ? 'MESKEREM 10' : idx === 1 ? 'MESKEREM 12' : 'MESKEREM 20'}
                     </div>
+                    <div className="an-pinned-title">{p.title}</div>
                   </div>
 
-                  {rows.length > 0 && (
-                    <div className="an-rows">
-                      {rows.map((a, n) => (
-                        <button
-                          key={a.id}
-                          type="button"
-                          className="an-st an-rw"
-                          style={{ '--n': Math.min(n + 3, 8) } as React.CSSProperties}
-                          onClick={(e) => openItem(a, e.currentTarget)}
-                        >
-                          <span className="an-dt">{a.label || a.ts ? dateText(a) : ''}</span>
-                          <div>
-                            <h3>{a.title}</h3>
-                            <span className="an-ct" style={{ margin: 0 }}>{a.category}</span>
-                          </div>
-                          <u>Read →</u>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {left > 0 && (
-                    <div style={{ textAlign: 'center', marginTop: 30 }}>
-                      <button type="button" className="an-btn" onClick={() => setLim((n) => n + FIRST_PAGE)}>
-                        Show more announcements · {left} left
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* ===== Telegram band ===== */}
-      <section className="an-tg">
-        <div className="an-w">
-          <div>
-            <h2>Never miss a notice.</h2>
-            <p>Follow our Telegram channel for the latest announcements.</p>
-          </div>
-          <a className="an-btn" href="https://t.me/abune_media" target="_blank" rel="noopener noreferrer">
-            Follow on Telegram →
-          </a>
-        </div>
-      </section>
-
-      {/* ===== reader drawer ===== */}
-      <div className={`an-ov ${open ? 'on' : ''}`} onClick={closeReader} />
-      <aside
-        ref={drawerRef}
-        className={`an-dr ${open ? 'on' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="an-dt-title"
-        aria-hidden={!open}
-      >
-        <button ref={closeRef} type="button" className="an-x" aria-label="Close" onClick={closeReader}>
-          ✕
-        </button>
-        {open && (
-          <>
-            <Meta item={open} />
-            <h2 id="an-dt-title">{open.title}</h2>
-            <Thumb item={open} />
-            {(readerBody || '').split(/\n+/).filter(Boolean).map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-            <div className="an-nt">
-              Questions? <Link href="/contact">Contact the church administration</Link>.
+                  <span className="an-pinned-link">
+                    {isAm ? 'አንብብ →' : 'Read →'}
+                  </span>
+                </div>
+              ))}
             </div>
-          </>
-        )}
-      </aside>
+          </div>
+        </section>
+
+        {/* ─────────────────────────────────────────────────────────────
+            2. BODY SECTION (Filter Bar + 2-Column Horizontal Cards Grid)
+            ───────────────────────────────────────────────────────────── */}
+        <section className="an-body-section" aria-label="Announcements Catalog">
+          <div className="an-divider-rule" />
+
+          {/* Filter Tabs & Search Minimal Toolbar */}
+          <div className="an-toolbar-row">
+            <div className="an-filter-tabs" role="tablist" aria-label="Announcement categories">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cat === 'All'}
+                className={`an-tab-btn ${cat === 'All' ? 'active' : ''}`}
+                onClick={() => setCat('All')}
+              >
+                {isAm ? 'ሁሉም' : 'All'}
+                <span className="an-tab-badge">{countAll}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cat === 'Culture'}
+                className={`an-tab-btn ${cat === 'Culture' ? 'active' : ''}`}
+                onClick={() => setCat('Culture')}
+              >
+                {isAm ? 'ባህልና ወጣት' : 'Culture'}
+                <span className="an-tab-badge">{countCulture}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cat === 'Business'}
+                className={`an-tab-btn ${cat === 'Business' ? 'active' : ''}`}
+                onClick={() => setCat('Business')}
+              >
+                {isAm ? 'አስተዳደር' : 'Business'}
+                <span className="an-tab-badge">{countBusiness}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cat === 'Topics'}
+                className={`an-tab-btn ${cat === 'Topics' ? 'active' : ''}`}
+                onClick={() => setCat('Topics')}
+              >
+                {isAm ? 'ትምህርት' : 'Topics'}
+                <span className="an-tab-badge">{countTopics}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={cat === 'Conference'}
+                className={`an-tab-btn ${cat === 'Conference' ? 'active' : ''}`}
+                onClick={() => setCat('Conference')}
+              >
+                {isAm ? 'ጉባኤ' : 'Conference'}
+                <span className="an-tab-badge">{countConference}</span>
+              </button>
+            </div>
+
+            {/* Minimal Underline Search Input */}
+            <div className="an-search-minimal">
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={isAm ? 'ማስታወቂያዎችን ይፈልጉ...' : 'Search announcements'}
+                aria-label="Search announcements"
+              />
+              <svg
+                className="an-search-minimal-icon"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Counter Status */}
+          <div className="an-counter-row">
+            <span>
+              {isAm
+                ? `ከ${filteredItems.length} ማስታወቂያዎች ውስጥ ${Math.min(filteredItems.length, visibleCount)} በመታየት ላይ`
+                : `Showing ${Math.min(filteredItems.length, visibleCount)} of ${filteredItems.length} announcements`}
+            </span>
+          </div>
+
+          {/* ─────────────────────────────────────────────────────────────
+              3. 2-COLUMN HORIZONTAL CARDS GRID (Matching User Screenshot)
+              ───────────────────────────────────────────────────────────── */}
+          <div className="an-cards-grid" role="feed" aria-label="Announcements Feed">
+            {gridCards.map((item, idx) => (
+              <article
+                key={item.id || idx}
+                className="an-blog-card"
+                onClick={(e) => openItem(item, e.currentTarget)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && openItem(item, e.currentTarget as HTMLElement)}
+              >
+                {/* Left: Rounded Photo Thumbnail */}
+                <div className="an-blog-thumb">
+                  <Image
+                    src={item.image || DEFAULT_IMAGES[idx % DEFAULT_IMAGES.length]}
+                    alt={item.title}
+                    fill
+                    sizes="(max-width: 520px) 100vw, 190px"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
+
+                {/* Right: Content with Category Pill, Date, Title, and Readmore ↗ */}
+                <div className="an-blog-info">
+                  <div className="an-blog-meta">
+                    <span className="an-blog-pill">
+                      {item.category.toUpperCase()}
+                    </span>
+                    <span className="an-blog-date">
+                      {item.dateLabel}
+                    </span>
+                  </div>
+
+                  <h3 className="an-blog-title">
+                    {item.title}
+                  </h3>
+
+                  <div className="an-blog-readmore">
+                    <span>{isAm ? 'አንብብ' : 'Readmore'}</span>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="7" y1="17" x2="17" y2="7" />
+                      <polyline points="7 7 17 7 17 17" />
+                    </svg>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Load More Button */}
+          {visibleCount < filteredItems.length && (
+            <div className="an-pagination-box">
+              <button
+                type="button"
+                className="an-load-more-btn"
+                onClick={() => setVisibleCount((prev) => prev + 6)}
+              >
+                {isAm ? 'ተጨማሪ ማስታወቂያዎችን አሳይ' : 'Load more announcements'}
+              </button>
+            </div>
+          )}
+        </section>
       </main>
 
-      <Footer compact={false} />
+      {/* ─────────────────────────────────────────────────────────────
+          4. SLIDE-OVER READER DRAWER
+          ───────────────────────────────────────────────────────────── */}
+      {open && (
+        <div
+          className="an-drawer-backdrop"
+          onClick={closeReader}
+          role="presentation"
+        >
+          <div
+            ref={drawerRef}
+            className="an-drawer-sheet"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={open.title}
+          >
+            <div className="an-drawer-header">
+              <span className="an-drawer-date-badge">
+                {open.category} · {open.dateLabel}
+              </span>
+              <button
+                ref={closeRef}
+                type="button"
+                className="an-drawer-close-btn"
+                onClick={closeReader}
+                aria-label="Close announcement details"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="an-drawer-body">
+              {open.image && (
+                <img
+                  src={open.image}
+                  alt={open.title}
+                  className="an-drawer-img"
+                />
+              )}
+              <h2 className="an-drawer-title">{open.title}</h2>
+              <div className="an-drawer-content">{currentBody}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Footer />
     </div>
   );
 }

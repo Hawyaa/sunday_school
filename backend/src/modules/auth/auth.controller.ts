@@ -23,7 +23,55 @@ export async function login(req: Request, res: Response): Promise<void> {
   });
 
   if (!admin) {
-    sendError(res, 'Invalid name, email, or password', 401);
+    const member = await prisma.memberRegistration.findFirst({
+      where: {
+        OR: [
+          { registrationNumber: loginIdentifier },
+          { phoneNumber: loginIdentifier },
+          { fullName: loginIdentifier },
+        ],
+      },
+    });
+
+    if (!member || !member.passwordHash) {
+      sendError(res, 'Invalid name, email, or password', 401);
+      return;
+    }
+
+    const isMemberPassValid = await comparePassword(password, member.passwordHash);
+    if (!isMemberPassValid) {
+      sendError(res, 'Invalid credentials or password', 401);
+      return;
+    }
+
+    const payload = {
+      memberId: member.id,
+      registrationNumber: member.registrationNumber,
+      role: 'member',
+    };
+
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    sendSuccess(
+      res,
+      {
+        accessToken,
+        refreshToken,
+        role: 'member',
+        user: {
+          id: member.id,
+          name: member.fullName,
+          christianName: member.christianName,
+          registrationNumber: member.registrationNumber,
+          division: member.division,
+          groupType: member.groupType,
+          status: member.status,
+          role: 'member',
+        },
+      },
+      'Login successful'
+    );
     return;
   }
 
@@ -75,6 +123,8 @@ export async function login(req: Request, res: Response): Promise<void> {
         email: admin.email,
         name: admin.name,
         role: admin.role,
+        canTakeAttendance: admin.canTakeAttendance,
+        assignedClasses: admin.assignedClasses,
       },
     },
     'Login successful'

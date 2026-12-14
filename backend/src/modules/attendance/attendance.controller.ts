@@ -1,295 +1,380 @@
-import { AttendanceStatus, Prisma } from '@prisma/client';
 import { Request, Response } from 'express';
 import { prisma } from '../../lib/prisma';
-import { sendError, sendSuccess } from '../../utils/response';
+import { sendSuccess, sendError } from '../../utils/response';
 
-function parseDate(value: string): Date {
-  return new Date(`${value}T00:00:00.000Z`);
-}
-
-export async function getAttendanceRoster(req: Request, res: Response): Promise<void> {
-  const { division, department, search } = req.query as {
-    division?: 'CHILDREN' | 'INTERMEDIATE' | 'YOUTH';
-    department?: string;
-    search?: string;
-  };
-  const where: Prisma.MemberRegistrationWhereInput = {
-    status: 'APPROVED',
-    ...(division && { division }),
-    ...(department && { preferredDepartment: department }),
-    ...(search && {
-      OR: [
-        { fullName: { contains: search } },
-        { registrationNumber: { contains: search } },
-      ],
-    }),
-  };
-
-  const members = await prisma.memberRegistration.findMany({
-    where,
-    select: {
-      id: true,
-      fullName: true,
-      christianName: true,
-      registrationNumber: true,
-      division: true,
-      preferredDepartment: true,
-    },
-    orderBy: [{ fullName: 'asc' }, { registrationNumber: 'asc' }],
-  });
-
-  sendSuccess(res, members, 'Approved attendance roster retrieved');
-}
-
-export async function createAttendanceSession(req: Request, res: Response): Promise<void> {
-  const { sessionDate, division, groupName, department, className, sessionType, records } = req.body;
-  const memberIds = records.map((record: { memberId: string }) => record.memberId);
-
-  const approvedMembers = await prisma.memberRegistration.findMany({
-    where: { id: { in: memberIds }, division, status: 'APPROVED' },
-    select: { id: true },
-  });
-  if (approvedMembers.length !== memberIds.length) {
-    sendError(res, 'Every attendance mark must reference an approved member in the selected division', 400);
+/**
+ * Record a new attendance session with student roll-call records.
+ * Enforces duplicate session detection and class assignment scoping.
+ */
+export async function recordAttendanceSession(req: Request, res: Response): Promise<void> {
+  const admin = req.admin;
+  if (!admin) {
+    sendError(res, 'Authentication required', 401);
     return;
   }
 
-  try {
-    const session = await prisma.attendanceSession.create({
-      data: {
-        sessionDate: parseDate(sessionDate),
-        division,
-        groupName,
-        department,
-        className,
-        sessionType,
-        createdById: req.admin!.id,
-        records: {
-          create: records.map((record: { memberId: string; status: AttendanceStatus }) => ({
-            memberId: record.memberId,
-            status: record.status,
-          })),
-        },
-      },
-      include: {
-        createdBy: { select: { id: true, name: true } },
-        records: {
-          include: {
-            member: { select: { id: true, fullName: true, registrationNumber: true } },
-          },
-        },
-      },
-    });
-    sendSuccess(res, session, 'Attendance session recorded', 201);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      sendError(res, 'An attendance session already exists for this class, type, division, and date', 409);
+  const { date, sessionType, className, academicYear, notes, records } = req.body;
+
+  // 1. Check class assignment permissions for non-Super Admins
+  if (admin.role !== 'SUPER_ADMIN' && admin.assignedClasses) {
+    const allowed = admin.assignedClasses
+      .split(',')
+      .map((c: string) => c.trim().toLowerCase());
+    if (allowed.length > 0 && !allowed.includes(className.trim().toLowerCase())) {
+      sendError(
+        res,
+        `You are not authorized to take attendance for class "${className}". Permitted classes: ${admin.assignedClasses}`,
+        403
+      );
       return;
     }
-    throw error;
+  }
+
+  // 2. Parse date boundaries to detect duplicates on the same day
+  const targetDate = new Date(date);
+  const startOfDay = new Date(targetDate);
+  startOfDay.setHours(0, 0, 0, 0);
+  const endOfDay = new Date(targetDate);
+  endOfDay.setHours(23, 59, 59, 999);
+
+  const existing = await prisma.attendanceSession.findFirst({
+    where: {
+      className: className.trim(),
+      sessionType: sessionType.trim(),
+      date: {
+        gte: startOfDay,
+        lte: endOfDay,
+      },
+    },
+    include: {
+      recordedBy: { select: { name: true, email: true } },
+    },
+  });
+
+  if (existing) {
+    sendError(
+      res,
+      `An attendance session for "${className}" (${sessionType}) on ${targetDate.toISOString().split('T')[0]} has already been finalized by ${existing.recordedBy.name}. Please edit or correct the existing session instead of duplicating.`,
+      409
+    );
+    return;
+  }
+
+  // 3. Create session & records in an atomic transaction
+  try {
+    const session = await prisma.$transaction(async (tx) => {
+      const createdSession = await tx.attendanceSession.create({
+        data: {
+          date: targetDate,
+          sessionType: sessionType.trim(),
+          className: className.trim(),
+          academicYear: academicYear || '2026/2027',
+          notes: notes?.trim() || null,
+          recordedById: admin.id,
+          status: 'FINALIZED',
+        },
+      });
+
+      // Bulk create attendance records
+      const recordData = records.map((r: { memberId: string; status: string; remarks?: string }) => ({
+        sessionId: createdSession.id,
+        memberId: r.memberId,
+        status: r.status,
+        remarks: r.remarks?.trim() || null,
+      }));
+
+      await tx.attendanceRecord.createMany({
+        data: recordData,
+      });
+
+      return createdSession;
+    });
+
+    const presentCount = records.filter((r: { status: string }) => r.status === 'PRESENT').length;
+    const absentCount = records.filter((r: { status: string }) => r.status === 'ABSENT').length;
+
+    sendSuccess(
+      res,
+      {
+        sessionId: session.id,
+        date: session.date,
+        className: session.className,
+        sessionType: session.sessionType,
+        totalStudents: records.length,
+        presentCount,
+        absentCount,
+      },
+      'Attendance session saved and finalized successfully.',
+      201
+    );
+  } catch (error: any) {
+    sendError(res, error.message || 'Failed to save attendance session', 500);
   }
 }
 
+/**
+ * List past attendance sessions with filters and pagination.
+ */
 export async function getAttendanceSessions(req: Request, res: Response): Promise<void> {
-  const { page, limit, from, to, division, className, sessionType } = req.query as unknown as {
-    page: number;
-    limit: number;
-    from?: string;
-    to?: string;
-    division?: 'CHILDREN' | 'INTERMEDIATE' | 'YOUTH';
-    className?: string;
-    sessionType?: string;
-  };
-  const where: Prisma.AttendanceSessionWhereInput = {
-    ...(division && { division }),
-    ...(className && { className: { contains: className } }),
-    ...(sessionType && { sessionType: { contains: sessionType } }),
-    ...(from || to ? {
-      sessionDate: {
-        ...(from && { gte: parseDate(from) }),
-        ...(to && { lte: parseDate(to) }),
-      },
-    } : {}),
-  };
-  const skip = (page - 1) * limit;
+  const { className, sessionType, startDate, endDate, page = 1, limit = 20 } = req.query as any;
+
+  const where: any = {};
+  if (className) where.className = { contains: String(className) };
+  if (sessionType) where.sessionType = { contains: String(sessionType) };
+  if (startDate || endDate) {
+    where.date = {};
+    if (startDate) where.date.gte = new Date(String(startDate));
+    if (endDate) where.date.lte = new Date(String(endDate));
+  }
+
+  const take = Number(limit);
+  const skip = (Number(page) - 1) * take;
+
   const [total, sessions] = await Promise.all([
     prisma.attendanceSession.count({ where }),
     prisma.attendanceSession.findMany({
       where,
       skip,
-      take: limit,
-      orderBy: [{ sessionDate: 'desc' }, { createdAt: 'desc' }],
+      take,
+      orderBy: { date: 'desc' },
       include: {
-        createdBy: { select: { id: true, name: true } },
+        recordedBy: { select: { id: true, name: true, email: true } },
         records: { select: { status: true } },
       },
     }),
   ]);
-  const data = sessions.map(({ records, ...session }) => ({
-    ...session,
-    totalMembers: records.length,
-    presentCount: records.filter((record) => record.status === 'PRESENT').length,
-    absentCount: records.filter((record) => record.status === 'ABSENT').length,
-  }));
-  const totalPages = Math.ceil(total / limit);
+
+  const data = sessions.map((s) => {
+    const present = s.records.filter((r) => r.status === 'PRESENT').length;
+    const absent = s.records.filter((r) => r.status === 'ABSENT').length;
+    const total = s.records.length;
+    const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+
+    return {
+      id: s.id,
+      date: s.date,
+      sessionType: s.sessionType,
+      className: s.className,
+      academicYear: s.academicYear,
+      recordedBy: s.recordedBy.name,
+      totalStudents: total,
+      presentCount: present,
+      absentCount: absent,
+      attendanceRate: rate,
+      status: s.status,
+      notes: s.notes,
+    };
+  });
+
+  const totalPages = Math.ceil(total / take);
 
   sendSuccess(res, data, 'Attendance sessions retrieved', 200, {
-    page, limit, total, totalPages, hasNext: page < totalPages, hasPrev: page > 1,
+    page: Number(page),
+    limit: take,
+    total,
+    totalPages,
+    hasNext: Number(page) < totalPages,
+    hasPrev: Number(page) > 1,
   });
 }
 
+/**
+ * Get single attendance session with student roster and audit trail.
+ */
 export async function getAttendanceSessionById(req: Request, res: Response): Promise<void> {
+  const { id } = req.params;
+
   const session = await prisma.attendanceSession.findUnique({
-    where: { id: req.params.id },
+    where: { id },
     include: {
-      createdBy: { select: { id: true, name: true } },
+      recordedBy: { select: { id: true, name: true, email: true, role: true } },
       records: {
         include: {
-          member: { select: { id: true, fullName: true, registrationNumber: true, division: true } },
-          corrections: {
-            include: { correctedBy: { select: { id: true, name: true } } },
-            orderBy: { createdAt: 'desc' },
+          member: {
+            select: {
+              id: true,
+              registrationNumber: true,
+              fullName: true,
+              christianName: true,
+              gender: true,
+              division: true,
+              photoUrl: true,
+            },
           },
         },
         orderBy: { member: { fullName: 'asc' } },
       },
+      auditLogs: {
+        include: {
+          changedBy: { select: { id: true, name: true, email: true } },
+          member: { select: { fullName: true, registrationNumber: true } },
+        },
+        orderBy: { timestamp: 'desc' },
+      },
     },
   });
+
   if (!session) {
     sendError(res, 'Attendance session not found', 404);
     return;
   }
+
   sendSuccess(res, session, 'Attendance session details retrieved');
 }
 
+/**
+ * Correct an attendance record with mandatory reason and immutable audit log.
+ */
 export async function correctAttendanceRecord(req: Request, res: Response): Promise<void> {
-  const { status, reason } = req.body as { status: AttendanceStatus; reason: string };
-  const record = await prisma.attendanceRecord.findFirst({
-    where: { id: req.params.recordId, sessionId: req.params.id },
-  });
-  if (!record) {
-    sendError(res, 'Attendance record not found in this session', 404);
-    return;
-  }
-  if (record.status === status) {
-    sendError(res, 'The attendance record already has the requested status', 400);
+  const admin = req.admin;
+  if (!admin) {
+    sendError(res, 'Authentication required', 401);
     return;
   }
 
-  const updated = await prisma.$transaction(async (transaction) => {
-    await transaction.attendanceCorrection.create({
-      data: {
-        attendanceRecordId: record.id,
-        previousStatus: record.status,
-        newStatus: status,
-        reason,
-        correctedById: req.admin!.id,
-      },
-    });
-    return transaction.attendanceRecord.update({
-      where: { id: record.id },
-      data: { status },
-      include: {
-        member: { select: { id: true, fullName: true, registrationNumber: true } },
-        corrections: {
-          include: { correctedBy: { select: { id: true, name: true } } },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
-    });
-  });
-  sendSuccess(res, updated, 'Attendance correction saved to the audit trail');
-}
+  const { id: sessionId } = req.params;
+  const { memberId, newStatus, reason } = req.body;
 
-export async function getAttendanceReport(req: Request, res: Response): Promise<void> {
-  const { from, to, division, className, sessionType } = req.query as {
-    from?: string;
-    to?: string;
-    division?: 'CHILDREN' | 'INTERMEDIATE' | 'YOUTH';
-    className?: string;
-    sessionType?: string;
-  };
-  const where: Prisma.AttendanceSessionWhereInput = {
-    ...(division && { division }),
-    ...(className && { className: { contains: className } }),
-    ...(sessionType && { sessionType: { contains: sessionType } }),
-    ...(from || to ? {
-      sessionDate: {
-        ...(from && { gte: parseDate(from) }),
-        ...(to && { lte: parseDate(to) }),
-      },
-    } : {}),
-  };
-  const sessions = await prisma.attendanceSession.findMany({
-    where,
-    orderBy: { sessionDate: 'desc' },
-    include: {
-      records: {
-        include: {
-          member: { select: { id: true, fullName: true, registrationNumber: true } },
-        },
+  if (!reason || reason.trim().length < 5) {
+    sendError(res, 'A clear reason of at least 5 characters is mandatory for audit trail logs', 400);
+    return;
+  }
+
+  const existingRecord = await prisma.attendanceRecord.findUnique({
+    where: {
+      sessionId_memberId: {
+        sessionId,
+        memberId,
       },
     },
   });
-  const totals = { sessions: sessions.length, present: 0, absent: 0 };
-  const groups = new Map<string, { sessions: number; present: number; absent: number }>();
-  const classes = new Map<string, { division: string; className: string; groupName: string; department: string; sessions: number; present: number; absent: number }>();
-  const members = new Map<string, { memberId: string; name: string; registrationNumber: string; sessions: number; present: number; absent: number }>();
 
-  for (const session of sessions) {
-    const group = groups.get(session.groupName) ?? { sessions: 0, present: 0, absent: 0 };
-    group.sessions += 1;
-    const classKey = `${session.division}:${session.className}`;
-    const classSummary = classes.get(classKey) ?? {
-      division: session.division, className: session.className, groupName: session.groupName, department: session.department,
-      sessions: 0, present: 0, absent: 0,
-    };
-    classSummary.sessions += 1;
-
-    for (const record of session.records) {
-      const isPresent = record.status === 'PRESENT';
-      if (isPresent) {
-        totals.present += 1;
-        group.present += 1;
-        classSummary.present += 1;
-      } else {
-        totals.absent += 1;
-        group.absent += 1;
-        classSummary.absent += 1;
-      }
-      const member = members.get(record.memberId) ?? {
-        memberId: record.member.id,
-        name: record.member.fullName,
-        registrationNumber: record.member.registrationNumber,
-        sessions: 0,
-        present: 0,
-        absent: 0,
-      };
-      member.sessions += 1;
-      if (isPresent) member.present += 1;
-      else member.absent += 1;
-      members.set(record.memberId, member);
-    }
-    groups.set(session.groupName, group);
-    classes.set(classKey, classSummary);
+  if (!existingRecord) {
+    sendError(res, 'Student attendance record not found for this session', 404);
+    return;
   }
 
-  const percentage = (present: number, absent: number) => {
-    const marked = present + absent;
-    return marked ? Math.round((present / marked) * 100) : 0;
+  if (existingRecord.status === newStatus) {
+    sendError(res, `Student is already marked as ${newStatus}`, 400);
+    return;
+  }
+
+  const previousStatus = existingRecord.status;
+
+  // Execute update and audit log in a transaction
+  const result = await prisma.$transaction(async (tx) => {
+    const updated = await tx.attendanceRecord.update({
+      where: { id: existingRecord.id },
+      data: { status: newStatus },
+    });
+
+    const audit = await tx.attendanceAuditLog.create({
+      data: {
+        sessionId,
+        recordId: existingRecord.id,
+        memberId,
+        previousStatus,
+        newStatus,
+        changedById: admin.id,
+        reason: reason.trim(),
+      },
+    });
+
+    return { updated, audit };
+  });
+
+  sendSuccess(
+    res,
+    result,
+    `Attendance status updated from ${previousStatus} to ${newStatus}. Audit log entry recorded.`
+  );
+}
+
+/**
+ * Get student roll-call roster for a class/division.
+ */
+export async function getRosterForAttendance(req: Request, res: Response): Promise<void> {
+  const { className, division } = req.query as any;
+
+  const where: any = {
+    status: 'APPROVED',
   };
+
+  if (division) {
+    where.division = String(division).toUpperCase();
+  }
+
+  if (className) {
+    where.OR = [
+      { assignedClass: { contains: String(className) } },
+      { schoolOrOccupation: { contains: String(className) } },
+    ];
+  }
+
+  const students = await prisma.memberRegistration.findMany({
+    where,
+    select: {
+      id: true,
+      registrationNumber: true,
+      fullName: true,
+      christianName: true,
+      gender: true,
+      division: true,
+      assignedClass: true,
+      photoUrl: true,
+      phoneNumber: true,
+    },
+    orderBy: { fullName: 'asc' },
+  });
+
+  sendSuccess(res, students, `Found ${students.length} approved students for attendance`);
+}
+
+/**
+ * Get aggregate attendance analytics for dashboards.
+ */
+export async function getAttendanceStats(_req: Request, res: Response): Promise<void> {
+  const [totalSessions, totalRecords, presentRecords] = await Promise.all([
+    prisma.attendanceSession.count(),
+    prisma.attendanceRecord.count(),
+    prisma.attendanceRecord.count({ where: { status: 'PRESENT' } }),
+  ]);
+
+  const overallRate = totalRecords > 0 ? Math.round((presentRecords / totalRecords) * 100) : 0;
+
+  // Class breakdown
+  const sessions = await prisma.attendanceSession.findMany({
+    include: {
+      records: { select: { status: true } },
+    },
+    take: 50,
+    orderBy: { date: 'desc' },
+  });
+
+  const classMap: Record<string, { sessions: number; present: number; total: number }> = {};
+  sessions.forEach((s) => {
+    if (!classMap[s.className]) {
+      classMap[s.className] = { sessions: 0, present: 0, total: 0 };
+    }
+    classMap[s.className].sessions += 1;
+    classMap[s.className].present += s.records.filter((r) => r.status === 'PRESENT').length;
+    classMap[s.className].total += s.records.length;
+  });
+
+  const classBreakdown = Object.entries(classMap).map(([name, stat]) => ({
+    className: name,
+    sessionsCount: stat.sessions,
+    totalRecords: stat.total,
+    presentRecords: stat.present,
+    rate: stat.total > 0 ? Math.round((stat.present / stat.total) * 100) : 0,
+  }));
+
   sendSuccess(res, {
-    ...totals,
-    markedRecords: totals.present + totals.absent,
-    attendancePercent: percentage(totals.present, totals.absent),
-    byGroup: Array.from(groups, ([groupName, value]) => ({
-      groupName, ...value, attendancePercent: percentage(value.present, value.absent),
-    })),
-    byClass: Array.from(classes.values()).map((value) => ({
-      ...value, attendancePercent: percentage(value.present, value.absent),
-    })),
-    byMember: Array.from(members.values()).map((value) => ({
-      ...value, attendancePercent: percentage(value.present, value.absent),
-    })).sort((a, b) => a.name.localeCompare(b.name)),
-  }, 'Attendance report calculated');
+    totalSessions,
+    totalRecords,
+    presentRecords,
+    absentRecords: totalRecords - presentRecords,
+    overallRate,
+    classBreakdown,
+  });
 }

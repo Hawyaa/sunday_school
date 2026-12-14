@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useAppStore } from '@/lib/store';
+import { fetchGalleryPhotos, fetchGalleryAlbums } from '@/services/gallery';
+import { useCmsPage, getSection, getFieldVal, resolveMediaUrl } from '@/lib/cmsStore';
 import './gallery.css';
 
 interface GalleryPhoto {
@@ -189,14 +191,75 @@ export default function GalleryPage() {
   const { locale } = useAppStore();
   const isAm = locale === 'am';
 
+  const { page: galleryCms } = useCmsPage('gallery');
+  const hSec = getSection(galleryCms, 'h');
+
+  const [photos, setPhotos] = useState<GalleryPhoto[]>(GALLERY_PHOTOS);
   const [selectedAlbum, setSelectedAlbum] = useState<string>('');
   const [displayLimit, setDisplayLimit] = useState<number>(12);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
 
+  useEffect(() => {
+    const cmsPhotos = (galleryCms as any)?.galleryPhotos;
+    if (Array.isArray(cmsPhotos) && cmsPhotos.length > 0) {
+      const ratios = ['4/5', '1/1', '4/3', '3/4', '16/10'];
+      const mapped: GalleryPhoto[] = cmsPhotos
+        .filter((p: any) => p.src && p.st !== 'Draft')
+        .map((p: any, idx: number) => ({
+          id: String(p.id),
+          album: (['Worship', 'Celebrations', 'Youth', 'Community'].includes(p.cat) ? p.cat : 'Worship') as any,
+          albumAm: p.cat,
+          caption: p.t || p.alt || 'Gallery Photo',
+          captionAm: p.t || p.alt || 'ማዕከለ ስዕል',
+          aspectRatio: ratios[idx % ratios.length],
+          src: resolveMediaUrl(p.src),
+        }));
+      if (mapped.length > 0) {
+        setPhotos(mapped);
+        return;
+      }
+    }
+
+    fetchGalleryPhotos()
+      .then((apiPhotos) => {
+        if (apiPhotos && apiPhotos.length > 0) {
+          const ratios = ['4/5', '1/1', '4/3', '3/4', '16/10'];
+          const mapped: GalleryPhoto[] = apiPhotos.map((p, idx) => {
+            const albTitle = p.album?.title || 'Worship';
+            let albumCat: 'Worship' | 'Celebrations' | 'Youth' | 'Community' = 'Worship';
+            if (albTitle.includes('Feast') || albTitle.includes('Celebration')) albumCat = 'Celebrations';
+            else if (albTitle.includes('Youth')) albumCat = 'Youth';
+            else if (albTitle.includes('Community') || albTitle.includes('Fellowship')) albumCat = 'Community';
+
+            const albAm =
+              albumCat === 'Worship'
+                ? 'አምልኮና ጸሎት'
+                : albumCat === 'Celebrations'
+                ? 'በዓላትና ዝክረ ቅዱሳን'
+                : albumCat === 'Youth'
+                ? 'የሰንበት ት/ቤት ወጣቶች'
+                : 'ማህበረሰብና አንድነት';
+
+            return {
+              id: p.id,
+              album: albumCat,
+              albumAm: albAm,
+              caption: p.title,
+              captionAm: p.caption || p.title,
+              aspectRatio: ratios[idx % ratios.length],
+              src: p.imageUrl,
+            };
+          });
+          setPhotos(mapped);
+        }
+      })
+      .catch(() => {});
+  }, [galleryCms]);
+
   // Filtered photos
   const filteredPhotos = useMemo(() => {
-    return GALLERY_PHOTOS.filter((p) => !selectedAlbum || p.album === selectedAlbum);
-  }, [selectedAlbum]);
+    return photos.filter((p) => !selectedAlbum || p.album === selectedAlbum);
+  }, [photos, selectedAlbum]);
 
   const visiblePhotos = useMemo(() => {
     return filteredPhotos.slice(0, displayLimit);
@@ -266,19 +329,24 @@ export default function GalleryPage() {
                   {isAm ? 'የማህበረሰባችን አበይት ጊዜያት' : 'MOMENTS OF OUR COMMUNITY'}
                 </span>
                 <h1>
-                  <em>Gallery</em>
+                  <em>{getFieldVal(hSec, 'Title', 'Gallery', false)}</em>
                 </h1>
-                <span className="am sub">ማዕከለ ስዕል</span>
+                <span className="am sub">{getFieldVal(hSec, 'Title', 'ማዕከለ ስዕል', true)}</span>
                 <p className="l">
-                  {isAm
-                    ? 'ከቅዳሴ፣ ከአበይት በዓላት፣ ከአገልግሎትና ከማህበረሰብ ሕይወት የተሰነዱ ውብ ምስሎች።'
-                    : 'Photos from worship, celebrations, services and community life.'}
+                  {getFieldVal(
+                    hSec,
+                    'Intro',
+                    isAm
+                      ? 'ከቅዳሴ፣ ከአበይት በዓላት፣ ከአገልግሎትና ከማህበረሰብ ሕይወት የተሰነዱ ውብ ምስሎች።'
+                      : 'Photos from worship, celebrations, services and community life.',
+                    isAm
+                  )}
                 </p>
               </div>
 
               {/* Triptych Showcase */}
               <div className="tri" id="tri">
-                {GALLERY_PHOTOS.slice(0, 3).map((photo, i) => (
+                {photos.slice(0, 3).map((photo, i) => (
                   <button
                     key={photo.id}
                     type="button"
@@ -315,11 +383,11 @@ export default function GalleryPage() {
                 onClick={() => handleSelectAlbum('')}
               >
                 {isAm ? 'ሁሉም' : 'All'}
-                <i>{GALLERY_PHOTOS.length}</i>
+                <i>{photos.length}</i>
               </button>
 
               {ALBUMS.map((alb) => {
-                const count = GALLERY_PHOTOS.filter((p) => p.album === alb).length;
+                const count = photos.filter((p) => p.album === alb).length;
                 const albumLabelAm =
                   alb === 'Worship'
                     ? 'አምልኮ'

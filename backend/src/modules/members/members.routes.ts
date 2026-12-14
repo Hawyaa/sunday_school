@@ -9,8 +9,17 @@ import {
   getMemberStats,
   exportMembersCsv,
   deleteMember,
+  getCurrentMemberProfile,
+  updateCurrentMemberProfile,
+  getCurrentMemberNotices,
+  markMemberNoticeRead,
+  markAllMemberNoticesRead,
+  getCurrentMemberAttendance,
+  getAdminNotices,
+  createAdminNotice,
+  deleteAdminNotice,
 } from './members.controller';
-import { authenticate } from '../../middleware/auth';
+import { authenticate, authenticateMember } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import {
   createMemberRegistrationSchema,
@@ -21,6 +30,29 @@ import {
 
 export const publicRegistrationRouter = Router();
 export const adminMembersRouter = Router();
+export const adminNoticesRouter = Router();
+export const memberPortalRouter = Router();
+
+// Admin Student Notices Router (/api/admin/notices)
+adminNoticesRouter.use(authenticate);
+adminNoticesRouter.get('/', getAdminNotices);
+adminNoticesRouter.post('/', createAdminNotice);
+adminNoticesRouter.delete('/:id', deleteAdminNotice);
+
+// Member Portal Protected Endpoints
+memberPortalRouter.use(authenticateMember);
+memberPortalRouter.get('/', getCurrentMemberProfile);
+memberPortalRouter.get('/profile', getCurrentMemberProfile);
+memberPortalRouter.get('/me', getCurrentMemberProfile);
+memberPortalRouter.put('/', updateCurrentMemberProfile);
+memberPortalRouter.put('/profile', updateCurrentMemberProfile);
+memberPortalRouter.put('/me', updateCurrentMemberProfile);
+memberPortalRouter.get('/notices', getCurrentMemberNotices);
+memberPortalRouter.get('/me/notices', getCurrentMemberNotices);
+memberPortalRouter.patch('/notices/read-all', markAllMemberNoticesRead);
+memberPortalRouter.patch('/notices/:id/read', markMemberNoticeRead);
+memberPortalRouter.get('/attendance', getCurrentMemberAttendance);
+memberPortalRouter.get('/me/attendance', getCurrentMemberAttendance);
 
 /**
  * @openapi
@@ -178,6 +210,11 @@ publicRegistrationRouter.post(
 
 // Admin-only protected endpoints
 adminMembersRouter.use(authenticate);
+
+// Admin Student Notices Management
+adminMembersRouter.get('/notices', getAdminNotices);
+adminMembersRouter.post('/notices', createAdminNotice);
+adminMembersRouter.delete('/notices/:id', deleteAdminNotice);
 
 /**
  * @openapi

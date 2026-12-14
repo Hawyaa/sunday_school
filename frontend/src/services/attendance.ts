@@ -1,158 +1,148 @@
 import { apiClient } from '@/lib/api';
 
-export type AttendanceDivision = 'CHILDREN' | 'INTERMEDIATE' | 'YOUTH';
-export type AttendanceStatus = 'PRESENT' | 'ABSENT';
-
-interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data: T;
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}
-
-export interface AttendanceMember {
+export interface RosterStudent {
   id: string;
   fullName: string;
-  christianName?: string;
+  christianName: string;
   registrationNumber: string;
-  division: AttendanceDivision;
-  preferredDepartment?: string | null;
+  division: string;
+  assignedClass: string | null;
+  phoneNumber?: string | null;
+  photoUrl?: string | null;
 }
 
-export interface AttendanceCorrection {
-  id: string;
-  previousStatus: AttendanceStatus;
-  newStatus: AttendanceStatus;
-  reason: string;
-  createdAt: string;
-  correctedBy: { id: string; name: string };
-}
-
-export interface AttendanceRecord {
-  id: string;
+export interface AttendanceRecordPayload {
   memberId: string;
-  status: AttendanceStatus;
-  member: Pick<AttendanceMember, 'id' | 'fullName' | 'registrationNumber' | 'division'>;
-  corrections: AttendanceCorrection[];
+  status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+  minutesLate?: number;
+  remarks?: string;
+}
+
+export interface RecordSessionPayload {
+  sessionType: 'SUNDAY_SERVICE' | 'SATURDAY_CLASS' | 'WEEKDAY_PRAYER' | 'SPECIAL_EVENT';
+  date: string;
+  academicYear: string;
+  className: string;
+  notes?: string;
+  records: AttendanceRecordPayload[];
 }
 
 export interface AttendanceSession {
   id: string;
-  sessionDate: string;
-  division: AttendanceDivision;
-  groupName: string;
-  department: string;
-  className: string;
   sessionType: string;
-  createdBy: { id: string; name: string };
-  records?: AttendanceRecord[];
-  totalMembers?: number;
-  presentCount?: number;
-  absentCount?: number;
-}
-
-export interface AttendanceReport {
-  sessions: number;
-  present: number;
-  absent: number;
-  markedRecords: number;
-  attendancePercent: number;
-  byGroup: Array<{
-    groupName: string;
-    sessions: number;
-    present: number;
-    absent: number;
-    attendancePercent: number;
-  }>;
-  byClass: Array<{
-    division: AttendanceDivision;
-    className: string;
-    groupName: string;
-    department: string;
-    sessions: number;
-    present: number;
-    absent: number;
-    attendancePercent: number;
-  }>;
-  byMember: Array<{
+  date: string;
+  academicYear: string;
+  className: string;
+  notes?: string | null;
+  recordedByAdminId: string;
+  createdAt: string;
+  records?: Array<{
+    id: string;
     memberId: string;
-    name: string;
-    registrationNumber: string;
-    sessions: number;
-    present: number;
-    absent: number;
-    attendancePercent: number;
+    status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+    minutesLate?: number | null;
+    remarks?: string | null;
+    member?: {
+      id: string;
+      fullName: string;
+      registrationNumber: string;
+      division: string;
+    };
   }>;
 }
 
-export interface AttendanceSessionInput {
-  sessionDate: string;
-  division: AttendanceDivision;
-  groupName: string;
-  department: string;
-  className: string;
-  sessionType: string;
-  records: Array<{ memberId: string; status: AttendanceStatus }>;
+export interface AttendanceStats {
+  totalSessions: number;
+  totalRecords: number;
+  overallAttendanceRate: number;
+  classBreakdown: Array<{
+    className: string;
+    sessionCount: number;
+  }>;
 }
 
-function unwrap<T>(response: { data: ApiResponse<T> }): T {
-  return response.data.data;
+export async function fetchAttendanceRoster(params?: {
+  className?: string;
+  division?: string;
+}): Promise<RosterStudent[]> {
+  try {
+    const query = new URLSearchParams();
+    if (params?.className) query.set('className', params.className);
+    if (params?.division) query.set('division', params.division);
+
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    const res = await apiClient.get<{ success: boolean; data: RosterStudent[] }>(
+      `/attendance/roster${qs}`
+    );
+    return res.data?.data ?? [];
+  } catch {
+    return [];
+  }
 }
 
-export async function fetchAttendanceRoster(division: AttendanceDivision) {
-  const response = await apiClient.get<ApiResponse<AttendanceMember[]>>('/admin/attendance/roster', {
-    params: { division },
-  });
-  return unwrap(response);
-}
-
-export async function fetchAttendanceSessions(params: {
-  limit?: number;
-  from?: string;
-  to?: string;
+export async function fetchAttendanceSessions(params?: {
   className?: string;
   sessionType?: string;
-} = {}) {
-  const response = await apiClient.get<ApiResponse<AttendanceSession[]>>('/admin/attendance/sessions', {
-    params: { page: 1, limit: 100, ...params },
-  });
-  return unwrap(response);
+  startDate?: string;
+  endDate?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{ sessions: AttendanceSession[]; total: number }> {
+  try {
+    const query = new URLSearchParams();
+    if (params?.className) query.set('className', params.className);
+    if (params?.sessionType) query.set('sessionType', params.sessionType);
+    if (params?.startDate) query.set('startDate', params.startDate);
+    if (params?.endDate) query.set('endDate', params.endDate);
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.limit) query.set('limit', String(params.limit));
+
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    const res = await apiClient.get<{
+      success: boolean;
+      data: AttendanceSession[];
+      pagination?: { total: number };
+    }>(`/attendance/sessions${qs}`);
+
+    return {
+      sessions: res.data?.data ?? [],
+      total: res.data?.pagination?.total ?? res.data?.data?.length ?? 0,
+    };
+  } catch {
+    return { sessions: [], total: 0 };
+  }
 }
 
-export async function fetchAttendanceSession(id: string) {
-  const response = await apiClient.get<ApiResponse<AttendanceSession>>(`/admin/attendance/sessions/${id}`);
-  return unwrap(response);
-}
-
-export async function createAttendanceSession(input: AttendanceSessionInput) {
-  const response = await apiClient.post<ApiResponse<AttendanceSession>>('/admin/attendance/sessions', input);
-  return unwrap(response);
+export async function recordAttendanceSession(
+  payload: RecordSessionPayload
+): Promise<AttendanceSession> {
+  const res = await apiClient.post<{ success: boolean; data: AttendanceSession }>(
+    '/attendance/sessions',
+    payload
+  );
+  return res.data.data;
 }
 
 export async function correctAttendanceRecord(
   sessionId: string,
-  recordId: string,
-  status: AttendanceStatus,
-  reason: string
-) {
-  const response = await apiClient.patch<ApiResponse<AttendanceRecord>>(
-    `/admin/attendance/sessions/${sessionId}/records/${recordId}`,
-    { status, reason }
-  );
-  return unwrap(response);
+  data: {
+    recordId: string;
+    newStatus: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+    reason: string;
+    minutesLate?: number;
+    remarks?: string;
+  }
+): Promise<void> {
+  await apiClient.post(`/attendance/sessions/${sessionId}/correct`, data);
 }
 
-export async function fetchAttendanceReport(params: {
-  from?: string;
-  to?: string;
-  className?: string;
-  sessionType?: string;
-} = {}) {
-  const response = await apiClient.get<ApiResponse<AttendanceReport>>('/admin/attendance/reports', { params });
-  return unwrap(response);
+export async function fetchAttendanceStats(): Promise<AttendanceStats | null> {
+  try {
+    const res = await apiClient.get<{ success: boolean; data: AttendanceStats }>(
+      '/attendance/stats'
+    );
+    return res.data?.data ?? null;
+  } catch {
+    return null;
+  }
 }

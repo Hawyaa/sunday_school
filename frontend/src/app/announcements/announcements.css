@@ -1,0 +1,615 @@
+/* =========================================================================
+   Announcements Page
+   - Hero: Classic Ethiopian Orthodox Notice Board with 3 Suspended Pinned Cards
+   - Below Hero: 2-Column Horizontal Cards Grid matching the Reference Screenshot
+   ========================================================================= */
+
+:root {
+  --an-navy: #082052;
+  --an-cream: #F8F0E5;
+  --an-bg: #F8F0E5;
+  --an-crimson: #94221D;
+  --an-gold: #C5A059;
+  --an-gold-dark: #9A7228;
+  --an-magenta: #E11D48;
+  --an-slate: #475569;
+  --an-border: #E8DFD3;
+}
+
+.an-page-wrapper {
+  background-color: var(--an-cream);
+  color: #1f2937;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1. HERO SECTION (Light & Clean with 3 Suspended Notice Cards)
+   ───────────────────────────────────────────────────────────── */
+
+.an-hero-section {
+  padding: clamp(36px, 5vw, 56px) 24px clamp(28px, 4vw, 40px);
+  position: relative;
+}
+
+.an-hero-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.an-hero-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748B;
+  margin-bottom: 12px;
+}
+
+.an-hero-crumb a {
+  color: #64748B;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.an-hero-crumb a:hover {
+  color: var(--an-navy);
+}
+
+.an-hero-crumb-sep {
+  color: #94A3B8;
+  font-size: 12px;
+}
+
+.an-hero-crumb-active {
+  color: var(--an-navy);
+  font-weight: 600;
+}
+
+.an-hero-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--an-crimson);
+  margin-bottom: 6px;
+  display: inline-block;
+  border-bottom: 1.5px solid var(--an-crimson);
+  padding-bottom: 2px;
+}
+
+.an-hero-title {
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  font-size: clamp(42px, 5.5vw, 62px);
+  font-weight: 700;
+  color: var(--an-navy);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 4px 0 6px;
+}
+
+.an-hero-am-title {
+  font-family: "Noto Serif Ethiopic", "Nyala", Georgia, serif;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 700;
+  color: var(--an-crimson);
+  margin: 0 0 10px;
+  letter-spacing: 0.02em;
+}
+
+.an-hero-subtitle {
+  font-size: 15px;
+  color: var(--an-slate);
+  margin: 0 0 32px;
+  line-height: 1.5;
+  max-width: 640px;
+}
+
+/* ── 3 Suspended Notice Cards (Pinned Bulletin Cards) ── */
+.an-pinned-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 16px;
+}
+
+@media (max-width: 860px) {
+  .an-pinned-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.an-pinned-card {
+  background: #ffffff;
+  border-radius: 6px;
+  position: relative;
+  border-top: 3.5px solid var(--an-crimson);
+  box-shadow: 0 6px 20px -3px rgba(8, 32, 82, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
+  padding: 24px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 150px;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s;
+  text-align: left;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+.an-pinned-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -4px rgba(8, 32, 82, 0.14), 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Centered Brass / Gold Wax Pin Seal */
+.an-pinned-seal {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FBF0CC 0%, #D4AF37 45%, #996515 95%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid #B8860B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.an-pinned-seal::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7A5310;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+.an-pinned-date {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--an-crimson);
+  margin-bottom: 8px;
+}
+
+.an-pinned-title {
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--an-navy);
+  line-height: 1.35;
+  margin: 0 0 14px;
+}
+
+.an-pinned-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--an-gold-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: gap 0.2s, color 0.2s;
+}
+
+.an-pinned-card:hover .an-pinned-link {
+  color: var(--an-crimson);
+  gap: 8px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2. FILTER TOOLBAR & MINIMALIST SEARCH
+   ───────────────────────────────────────────────────────────── */
+
+.an-body-section {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 24px 72px;
+  width: 100%;
+}
+
+.an-divider-rule {
+  height: 1px;
+  background: var(--an-border);
+  margin: 24px 0 20px;
+}
+
+.an-toolbar-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+}
+
+.an-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.an-tab-btn {
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748B;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  transition: color 0.18s;
+}
+
+.an-tab-btn:hover {
+  color: var(--an-navy);
+}
+
+.an-tab-btn.active {
+  color: var(--an-navy);
+  font-weight: 700;
+}
+
+.an-tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--an-navy);
+  border-radius: 2px;
+}
+
+.an-tab-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94A3B8;
+  vertical-align: super;
+}
+
+.an-tab-btn.active .an-tab-badge {
+  color: var(--an-crimson);
+}
+
+/* Minimalist Underline Search Bar */
+.an-search-minimal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 260px;
+  border-bottom: 1.5px solid #CBD5E1;
+  padding-bottom: 4px;
+  transition: border-color 0.2s;
+}
+
+.an-search-minimal:focus-within {
+  border-bottom-color: var(--an-navy);
+}
+
+.an-search-minimal input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--an-navy);
+  outline: none;
+  padding: 2px 24px 2px 0;
+}
+
+.an-search-minimal input::placeholder {
+  color: #94A3B8;
+  font-style: italic;
+}
+
+.an-search-minimal-icon {
+  position: absolute;
+  right: 2px;
+  color: #94A3B8;
+  pointer-events: none;
+}
+
+.an-counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 28px;
+  font-size: 13px;
+  color: #64748B;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3. 2-COLUMN HORIZONTAL CARDS GRID (Exact Match to Screenshot)
+   ───────────────────────────────────────────────────────────── */
+
+.an-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+  row-gap: 36px;
+  margin-bottom: 48px;
+}
+
+@media (max-width: 880px) {
+  .an-cards-grid {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+}
+
+.an-blog-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: left;
+}
+
+.an-blog-card:hover {
+  transform: translateY(-2.5px);
+}
+
+.an-blog-thumb {
+  position: relative;
+  width: 190px;
+  min-width: 190px;
+  height: 130px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(8, 32, 82, 0.08);
+  background: #E2E8F0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .an-blog-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .an-blog-thumb {
+    width: 100%;
+    min-width: 100%;
+    height: 180px;
+  }
+}
+
+.an-blog-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.an-blog-card:hover .an-blog-thumb img {
+  transform: scale(1.05);
+}
+
+.an-blog-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.an-blog-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+/* Category Pill Badge (Vibrant Magenta/Rose matching the screenshot) */
+.an-blog-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #ffffff;
+  padding: 3px 12px;
+  border-radius: 9999px;
+  background: var(--an-magenta);
+  display: inline-block;
+  line-height: 1.4;
+}
+
+.an-blog-date {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #94A3B8;
+}
+
+.an-blog-title {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--an-navy);
+  line-height: 1.35;
+  margin: 0 0 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.18s;
+}
+
+.an-blog-card:hover .an-blog-title {
+  color: var(--an-crimson);
+}
+
+.an-blog-readmore {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.18s, gap 0.18s;
+}
+
+.an-blog-readmore svg {
+  transition: transform 0.18s;
+}
+
+.an-blog-card:hover .an-blog-readmore {
+  color: var(--an-magenta);
+  gap: 6px;
+}
+
+.an-blog-card:hover .an-blog-readmore svg {
+  transform: translate(2px, -2px);
+}
+
+/* ── Pagination / Load More Button ── */
+.an-pagination-box {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.an-load-more-btn {
+  background: #ffffff;
+  border: 1.5px solid var(--an-border);
+  color: var(--an-navy);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 34px;
+  border-radius: 9999px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(8, 32, 82, 0.04);
+  transition: all 0.2s ease;
+}
+
+.an-load-more-btn:hover {
+  background: var(--an-navy);
+  color: #ffffff;
+  border-color: var(--an-navy);
+  box-shadow: 0 4px 16px rgba(8, 32, 82, 0.14);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4. SLIDE-OVER READER DRAWER
+   ───────────────────────────────────────────────────────────── */
+
+.an-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 32, 82, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+  animation: anFadeIn 0.2s ease;
+}
+
+.an-drawer-sheet {
+  background: #ffffff;
+  width: 100%;
+  max-width: 580px;
+  height: 100%;
+  overflow-y: auto;
+  box-shadow: -8px 0 32px rgba(8, 32, 82, 0.25);
+  display: flex;
+  flex-direction: column;
+  animation: anSlideLeft 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.an-drawer-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--an-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 10;
+}
+
+.an-drawer-close-btn {
+  background: #F1F5F9;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--an-navy);
+  transition: background-color 0.18s;
+}
+
+.an-drawer-close-btn:hover {
+  background: #E2E8F0;
+}
+
+.an-drawer-body {
+  padding: 28px;
+  flex: 1;
+}
+
+.an-drawer-img {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 1px solid var(--an-border);
+}
+
+.an-drawer-date-badge {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--an-magenta);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.an-drawer-title {
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--an-navy);
+  line-height: 1.25;
+  margin: 0 0 16px;
+}
+
+.an-drawer-content {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #334155;
+  white-space: pre-line;
+}
+
+@keyframes anFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes anSlideLeft {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}

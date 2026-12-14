@@ -21,13 +21,24 @@ const storage = multer.diskStorage({
 
 const allowedMimeTypes = [
   'image/jpeg',
+  'image/jpg',
   'image/png',
   'image/webp',
   'image/gif',
+  'image/svg+xml',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
   'application/pdf',
   'audio/mpeg',
   'audio/mp3',
   'audio/wav',
+  'audio/ogg',
+  'audio/mp4',
+  'audio/aac',
+  'video/mp4',
+  'video/webm',
+  'video/ogg',
+  'video/quicktime',
 ];
 
 const fileFilter = (
@@ -49,7 +60,7 @@ const fileFilter = (
 export const upload = multer({
   storage,
   limits: {
-    fileSize: 15 * 1024 * 1024, // 15MB limit
+    fileSize: 200 * 1024 * 1024, // 200MB limit to support hero videos and media
   },
   fileFilter,
 });

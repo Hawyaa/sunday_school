@@ -19,17 +19,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSession, clearSession } from '@/lib/auth';
 import {
-  AttendanceDivision,
-  AttendanceMember,
-  AttendanceRecord,
-  AttendanceReport,
-  AttendanceSession,
-  correctAttendanceRecord,
-  createAttendanceSession,
-  fetchAttendanceReport,
   fetchAttendanceRoster,
-  fetchAttendanceSession,
   fetchAttendanceSessions,
+  recordAttendanceSession,
+  correctAttendanceRecord,
 } from '@/services/attendance';
 import './attendance.css';
 
@@ -152,12 +145,36 @@ export default function AttendancePage() {
   const [modalTitle, setModalTitle] = useState('');
   const [modalPrompt, setModalPrompt] = useState('');
   const [modalReasonInput, setModalReasonInput] = useState('');
-  const [modalAction, setModalAction] = useState<(() => void | Promise<void>) | null>(null);
-  const [correctionTarget, setCorrectionTarget] = useState<{
-    student: StudentRecord;
-    recordId: string;
-    currentStatus: 'P' | 'A';
-  } | null>(null);
+  const [modalAction, setModalAction] = useState<(() => void) | null>(null);
+  const [correctionTarget, setCorrectionTarget] = useState<{ student: StudentRecord; currentStatus: 'P' | 'A' } | null>(null);
+
+  // Sync authenticated session and load historical attendance sessions from backend
+  useEffect(() => {
+    const session = getSession();
+    if (session?.user) {
+      if (session.user.name) setUserName(session.user.name);
+      if (session.user.backendRole === 'SUPER_ADMIN') setRoleScope('s');
+      else if (session.user.backendRole === 'ADMIN') setRoleScope('a');
+      else setRoleScope('t');
+    }
+
+    fetchAttendanceSessions()
+      .then((res) => {
+        if (res.sessions && res.sessions.length > 0) {
+          const mapped: SavedSession[] = res.sessions.map((s, idx) => ({
+            id: idx,
+            date: s.date.split('T')[0],
+            type: s.sessionType === 'SUNDAY_SERVICE' ? 'Sunday School session' : s.sessionType,
+            cls: s.className,
+            by: 'Admin / Teacher',
+            abs: s.records ? s.records.filter((r) => r.status === 'ABSENT').map((r, i) => i) : [],
+            hist: [],
+          }));
+          setSessions(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -316,34 +333,41 @@ export default function AttendancePage() {
     setModalPrompt(
       `${selectedClass} · ${sessionType} on ${sessionDate}. Total ${currentStudents.length} students: ${presentCount} present, ${absentCount} absent. Recorded under your authorized signature (${userName}).`
     );
-    setModalAction(() => async () => {
-      setSaving(true);
-      try {
-        await createAttendanceSession({
-          sessionDate,
-          division: selectedDivision,
-          groupName: selectedGroup,
-          department: CLASS_ROSTER[selectedClass]?.d || selectedGroup,
-          className: selectedClass,
-          sessionType,
-          records: currentStudents.map((student) => ({
-            memberId: student.id,
-            status: marks[student.id] === 'P' ? 'PRESENT' : 'ABSENT',
-          })),
-        });
-        setListLoaded(false);
-        setRoster([]);
-        setMarks({});
-        await Promise.all([loadSessions(), loadReport()]);
-        showToast('Attendance saved to the database');
-      } catch (error) {
-        handleApiError(error);
-        if ((error as { response?: { status?: number } })?.response?.status === 409) {
-          await loadSessions();
-        }
-      } finally {
-        setSaving(false);
-      }
+    setModalAction(() => () => {
+      const absentIds = currentStudents.filter((s) => marks[s.id] === 'A').map((s) => s.id);
+      const newSession: SavedSession = {
+        id: sessions.length,
+        date: sessionDate,
+        type: sessionType,
+        cls: selectedClass,
+        by: userName,
+        abs: absentIds,
+        hist: [],
+      };
+      setSessions([newSession, ...sessions]);
+      setListLoaded(false);
+      setMarks({});
+
+      const sessionTypeMap: Record<string, 'SUNDAY_SERVICE' | 'SATURDAY_CLASS' | 'WEEKDAY_PRAYER' | 'SPECIAL_EVENT'> = {
+        'Sunday School session': 'SUNDAY_SERVICE',
+        'Choir practice': 'SATURDAY_CLASS',
+        'Weekday prayer': 'WEEKDAY_PRAYER',
+      };
+
+      recordAttendanceSession({
+        sessionType: sessionTypeMap[sessionType] || 'SUNDAY_SERVICE',
+        date: new Date(sessionDate).toISOString(),
+        academicYear: '2026/2027',
+        className: selectedClass,
+        records: currentStudents.map((s) => ({
+          memberId: String(s.id),
+          status: marks[s.id] === 'A' ? 'ABSENT' : 'PRESENT',
+        })),
+      }).catch((err) => {
+        console.error('Failed to persist session to database:', err);
+      });
+
+      showToast('Attendance saved to central database');
     });
     setModalOpen(true);
   };

@@ -3,6 +3,41 @@ import { prisma } from '../../lib/prisma';
 import { hashPassword, comparePassword } from '../../utils/bcrypt';
 import { sendSuccess, sendError } from '../../utils/response';
 
+export async function getDashboardStats(_req: Request, res: Response): Promise<void> {
+  try {
+    const [
+      announcementsCount,
+      eventsCount,
+      reportsCount,
+      mezmurCount,
+      teachingsCount,
+      schedulesCount,
+    ] = await Promise.all([
+      prisma.announcement.count(),
+      prisma.event.count(),
+      prisma.report.count(),
+      prisma.mezmur.count(),
+      prisma.teaching.count(),
+      prisma.schedule.count(),
+    ]);
+
+    sendSuccess(
+      res,
+      {
+        announcementsCount,
+        eventsCount,
+        reportsCount,
+        mezmurCount,
+        teachingsCount,
+        schedulesCount,
+      },
+      'Dashboard stats retrieved'
+    );
+  } catch (error: any) {
+    sendError(res, 'Failed to fetch dashboard stats', 500, error.message);
+  }
+}
+
 export async function getProfile(req: Request, res: Response): Promise<void> {
   const admin = await prisma.admin.findUnique({
     where: { id: req.admin!.id },
@@ -79,6 +114,8 @@ export async function listAdmins(req: Request, res: Response): Promise<void> {
         name: true,
         role: true,
         isActive: true,
+        canTakeAttendance: true,
+        assignedClasses: true,
         lastLoginAt: true,
         createdAt: true,
         updatedAt: true,
@@ -136,7 +173,7 @@ export async function createAdmin(req: Request, res: Response): Promise<void> {
 
 export async function updateAdmin(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
-  const { name, role, isActive } = req.body;
+  const { name, role, isActive, canTakeAttendance, assignedClasses } = req.body;
 
   const existing = await prisma.admin.findUnique({
     where: { id },
@@ -153,6 +190,8 @@ export async function updateAdmin(req: Request, res: Response): Promise<void> {
       ...(name !== undefined && { name: name.trim() }),
       ...(role !== undefined && { role }),
       ...(isActive !== undefined && { isActive }),
+      ...(canTakeAttendance !== undefined && { canTakeAttendance }),
+      ...(assignedClasses !== undefined && { assignedClasses }),
     },
     select: {
       id: true,
@@ -160,6 +199,8 @@ export async function updateAdmin(req: Request, res: Response): Promise<void> {
       name: true,
       role: true,
       isActive: true,
+      canTakeAttendance: true,
+      assignedClasses: true,
       updatedAt: true,
     },
   });
