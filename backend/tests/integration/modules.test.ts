@@ -7,7 +7,7 @@ describe('Additional Content Modules Integration Tests', () => {
 
   beforeAll(async () => {
     const loginRes = await request(app).post('/api/auth/login').send({
-      email: 'admin@hawyaasundayschool.org',
+      email: 'admin@abunemedia.org',
       password: 'SecureAdminPassword123!',
     });
     adminToken = loginRes.body.data.accessToken;

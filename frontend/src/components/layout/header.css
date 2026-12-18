@@ -17,6 +17,10 @@
 .site-hdr-root {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--slate);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
 }
 
 .site-hdr-root .am {

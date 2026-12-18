@@ -297,6 +297,7 @@ export default function EventsPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'timeline'>('grid');
   const [modalEvent, setModalEvent] = useState<EventItem | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [spotlightIdx, setSpotlightIdx] = useState<number>(0);
 
   useEffect(() => {
     // Fetch real events from database
@@ -366,10 +367,23 @@ export default function EventsPage() {
       .catch(() => {});
   }, []);
 
-  // Spotlight / Primary Featured Event
-  const spotlightEvent = useMemo(() => {
-    return eventsList.find((e) => e.id === 'ev-22-1') || eventsList[0];
-  }, [eventsList]);
+  // Spotlight / Carousel Events (Active, Previous & Next)
+  const safeSpotlightIdx = eventsList.length > 0 ? spotlightIdx % eventsList.length : 0;
+  const spotlightEvent = eventsList[safeSpotlightIdx] || eventsList[0];
+  const prevSpotlightEvent =
+    eventsList[(safeSpotlightIdx - 1 + eventsList.length) % eventsList.length] || spotlightEvent;
+  const nextSpotlightEvent =
+    eventsList[(safeSpotlightIdx + 1) % eventsList.length] || spotlightEvent;
+
+  const handlePrevSpotlight = () => {
+    if (eventsList.length <= 1) return;
+    setSpotlightIdx((prev) => (prev - 1 + eventsList.length) % eventsList.length);
+  };
+
+  const handleNextSpotlight = () => {
+    if (eventsList.length <= 1) return;
+    setSpotlightIdx((prev) => (prev + 1) % eventsList.length);
+  };
 
   // Filtered Events
   const filteredEvents = useMemo(() => {
@@ -386,7 +400,7 @@ export default function EventsPage() {
 
       return matchCat && matchSearch;
     });
-  }, [selectedCat, searchQuery]);
+  }, [eventsList, selectedCat, searchQuery]);
 
   // Calendar Export Helper (.ICS format)
   const downloadIcs = (event: ChurchEvent) => {
@@ -437,144 +451,180 @@ export default function EventsPage() {
       <Header />
 
       <main>
-        {/* ── 1. FRESH, WELCOMING HERO SECTION ── */}
-        <section className="ev-hero-fresh">
-          <div className="w ev-hero-container">
-            {/* Breadcrumb */}
-            <nav className="ev-crumb-fresh" aria-label="Breadcrumb">
-              <Link href="/">{isAm ? 'መነሻ' : 'Home'}</Link>
-              <span>›</span>
-              <b>{isAm ? 'መርሐ ግብራት' : 'Events'}</b>
-            </nav>
+        {/* ── 1. TICKET CAROUSEL HERO SECTION ── */}
+        <section className="ev-ticket-hero">
+          <div className="ev-ticket-hero-inner">
+            {/* Centered Church Header Content */}
+            <div className="ev-ticket-head">
+              <nav className="ev-ticket-crumb" aria-label="Breadcrumb">
+                <Link href="/">{isAm ? 'መነሻ' : 'Home'}</Link>
+                <span className="sep">›</span>
+                <span>{isAm ? 'መርሐ ግብራት' : 'Events'}</span>
+                <span className="sep">›</span>
+                <span className="ev-ticket-pill">
+                  • {getFieldVal(hSec, 'Eyebrow', isAm ? 'የቤተክርስቲያን መርሐ ግብራት' : 'Church Events', isAm)} •
+                </span>
+              </nav>
 
-            {/* Cute Greeting Pill */}
-            <div className="ev-cute-pill">
-              <span className="sparkle">✨</span>
-              <span>{getFieldVal(hSec, 'Eyebrow', isAm ? 'የቤተክርስቲያን ኅብረትና በዓላት' : 'Church Life & Gatherings', isAm)}</span>
+              <h1 className="ev-ticket-title">
+                {isAm ? (
+                  <>
+                    መንፈሳዊ <em>ጉባኤያትና</em> በዓላት
+                  </>
+                ) : (
+                  <>
+                    Upcoming <em>Events</em> &amp; Gatherings
+                  </>
+                )}
+              </h1>
+
+              <p className="ev-ticket-sub">
+                {getFieldVal(
+                  hSec,
+                  'Tagline',
+                  isAm
+                    ? 'በአንድነት እንሰብሰብ፤ እናምልክ፤ በፍቅር እናገልግል።'
+                    : 'Gather. Worship. Serve together.',
+                  isAm
+                )}
+              </p>
             </div>
 
-            {/* Title & Subtitle */}
-            <h1 className="ev-hero-title">
-              {isAm ? (
-                <>
-                  መንፈሳዊ <em>ጉባኤያትና</em> በዓላት
-                </>
-              ) : (
-                <>
-                  Upcoming <em>Events</em> & Gatherings
-                </>
-              )}
-            </h1>
-
-            <p className="ev-hero-subtitle">
-              {getFieldVal(
-                hSec,
-                'Tagline',
-                isAm
-                  ? 'በኅብረት እንሰብሰብ፤ በአንድነት እናምልክ፤ የቤተክርስቲያናችንን መንፈሳዊ፣ ትምህርታዊና በጎ አድራጎት መርሐ ግብራት በደስታ እንካፈል።'
-                  : 'Join us for inspiring worship, uplifting youth fellowship, holiday feasts, and enriching community programs across our parish.',
-                isAm
-              )}
-            </p>
-
-            {/* Quick Badges Row */}
-            <div className="ev-quick-chips">
-              <div className="ev-quick-chip">
-                <span className="ev-chip-dot red" />
-                <span>{isAm ? `${ALL_EVENTS.length} የሚመጡ መርሐ ግብራት` : `${ALL_EVENTS.length} Upcoming Gatherings`}</span>
+            {/* 3-Card Ticket Carousel Row */}
+            <div className="ev-ticket-carousel">
+              {/* Left Peeking Card (Image Side) */}
+              <div className="ev-peek-card ev-peek-left" aria-hidden="true">
+                <img
+                  src={prevSpotlightEvent.img || '/images/events/hero.jpg'}
+                  alt=""
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.src.includes('featured.jpg')) {
+                      img.src = '/images/events/featured.jpg';
+                    }
+                  }}
+                />
               </div>
-              <div className="ev-quick-chip">
-                <span className="ev-chip-dot" />
-                <span>{isAm ? '4 ሳምንታዊ ቋሚ አገልግሎቶች' : '4 Weekly Services'}</span>
+
+              {/* Active Center Ticket Spotlight Card */}
+              <div className="ev-ticket-stage">
+                <button
+                  type="button"
+                  className="ev-ticket-arrow ev-ticket-arrow-prev"
+                  onClick={handlePrevSpotlight}
+                  aria-label={isAm ? 'ቀዳሚ መርሐ ግብር' : 'Previous event'}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+
+                <div className="ev-ticket-drop">
+                  <article className="ev-ticket-card" aria-label={isAm ? 'ተመራጭ መርሐ ግብር' : 'Featured Event'}>
+                    {/* Left Content Half */}
+                    <div className="ev-ticket-body">
+                      <div>
+                        <div className="ev-ticket-cat">
+                          {isAm ? spotlightEvent.catAm : spotlightEvent.cat}
+                        </div>
+                        <h2 className="ev-ticket-name">
+                          {isAm ? spotlightEvent.titleAm : spotlightEvent.title}
+                        </h2>
+                        <p className="ev-ticket-desc">
+                          {isAm ? spotlightEvent.placeAm : spotlightEvent.place}
+                          {(isAm ? spotlightEvent.descriptionAm : spotlightEvent.description)
+                            ? ` — ${isAm ? spotlightEvent.descriptionAm : spotlightEvent.description}`
+                            : ''}
+                        </p>
+
+                        <div className="ev-ticket-meta">
+                          <span>
+                            <EventIcon name="cal" className="w-4 h-4" />
+                            <span>
+                              {isAm ? spotlightEvent.monthStrAm : spotlightEvent.monthStr} {spotlightEvent.d}
+                            </span>
+                          </span>
+                          <span>
+                            <EventIcon name="clock" className="w-4 h-4" />
+                            <span>{spotlightEvent.time}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="ev-ticket-actions">
+                        <button
+                          type="button"
+                          className="ev-ticket-btn-gold"
+                          onClick={() => setModalEvent(spotlightEvent)}
+                        >
+                          {isAm ? 'ሙሉ ዝርዝር ይመልከቱ' : 'View Full Details'}
+                        </button>
+                        <button
+                          type="button"
+                          className="ev-ticket-btn-cal"
+                          onClick={() => downloadIcs(spotlightEvent)}
+                        >
+                          {isAm ? 'ወደ ካላንደር መዝግብ' : 'Add to Calendar'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Right Photo Half with Perforated Dashed Divider */}
+                    <div className="ev-ticket-media">
+                      <div className="ev-ticket-photo-box">
+                        <img
+                          src={spotlightEvent.img || '/images/events/featured.jpg'}
+                          alt={isAm ? spotlightEvent.titleAm : spotlightEvent.title}
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            if (!img.src.includes('featured.jpg')) {
+                              img.src = '/images/events/featured.jpg';
+                            }
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <button
+                  type="button"
+                  className="ev-ticket-arrow ev-ticket-arrow-next"
+                  onClick={handleNextSpotlight}
+                  aria-label={isAm ? 'ቀጣይ መርሐ ግብር' : 'Next event'}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
               </div>
-              <div className="ev-quick-chip">
-                <span className="ev-chip-dot gold" />
-                <span>{isAm ? 'ለሁሉም ክፍት የሆነ ኅብረት' : 'All Are Warmly Welcome'}</span>
+
+              {/* Right Peeking Card (Text Side) */}
+              <div className="ev-peek-card ev-peek-right" aria-hidden="true">
+                <div>
+                  <div className="ev-peek-cat">
+                    {isAm ? nextSpotlightEvent.catAm : nextSpotlightEvent.cat}
+                  </div>
+                  <div className="ev-peek-title">
+                    {isAm ? nextSpotlightEvent.titleAm : nextSpotlightEvent.title}
+                  </div>
+                  <div className="ev-peek-place">
+                    {isAm ? nextSpotlightEvent.placeAm : nextSpotlightEvent.place}
+                  </div>
+                  <div className="ev-peek-dt">
+                    {isAm ? nextSpotlightEvent.monthStrAm : nextSpotlightEvent.monthStr} {nextSpotlightEvent.d} • {nextSpotlightEvent.time}
+                  </div>
+                </div>
+                <span className="ev-peek-cta">
+                  {isAm ? 'ሙሉ ዝርዝር ይመልከቱ' : 'View Full Details'}
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── 2. SPOTLIGHT GATHERING CARD ── */}
         <div className="w">
-          <section className="ev-spotlight-section" aria-label="Featured Event">
-            <div className="ev-spotlight-box">
-              <div className="ev-spotlight-info">
-                <span className="ev-spotlight-meta-pill">
-                  {isAm ? spotlightEvent.catAm : spotlightEvent.cat}
-                </span>
-
-                <h2>{isAm ? spotlightEvent.titleAm : spotlightEvent.title}</h2>
-
-                <div className="ev-meta-bubbles">
-                  <div className="ev-meta-bubble">
-                    <EventIcon name="clock" className="w-3.5 h-3.5" />
-                    <span>{spotlightEvent.time}</span>
-                  </div>
-                  <div className="ev-meta-bubble">
-                    <EventIcon name="pin" className="w-3.5 h-3.5" />
-                    <span>{isAm ? spotlightEvent.placeAm : spotlightEvent.place}</span>
-                  </div>
-                </div>
-
-                <p className="ev-spotlight-desc">
-                  {isAm ? spotlightEvent.descriptionAm : spotlightEvent.description}
-                </p>
-
-                <div className="ev-spotlight-actions">
-                  <button
-                    type="button"
-                    className="btn btn-navy"
-                    onClick={() => setModalEvent(spotlightEvent)}
-                  >
-                    {isAm ? 'ሙሉ ዝርዝር ይመልከቱ' : 'View Full Details'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sky"
-                    onClick={() => downloadIcs(spotlightEvent)}
-                    title="Add to Calendar (.ics)"
-                  >
-                    <EventIcon name="cal" className="w-3.5 h-3.5" />
-                    {isAm ? 'ወደ ካላንደር መዝግብ' : 'Add to Calendar'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={() => shareEvent(spotlightEvent)}
-                  >
-                    {copiedId === spotlightEvent.id ? (
-                      isAm ? '✓ ተቀድቷል' : '✓ Link Copied'
-                    ) : (
-                      isAm ? 'አጋራ' : 'Share'
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Compact, Cute Image on the Right */}
-              <div className="ev-spotlight-photo-wrap">
-                <div className="ev-spotlight-photo">
-                  <img
-                    src={spotlightEvent.img || '/images/events/featured.jpg'}
-                    alt={isAm ? spotlightEvent.titleAm : spotlightEvent.title}
-                  />
-                  {/* Cute Floating Date Sticker */}
-                  <div className="ev-spotlight-date">
-                    <b>{spotlightEvent.d}</b>
-                    <span>{isAm ? spotlightEvent.monthStrAm : spotlightEvent.monthStr}</span>
-                  </div>
-                  {/* Cute Bottom Ribbon */}
-                  <span className="ev-spotlight-ribbon">
-                    <EventIcon name="star" className="w-3.5 h-3.5" />
-                    {isAm ? 'ቀጣይ ታላቅ ጉባኤ' : 'Featured Gathering'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* ── 3. DISCOVERY TOOLBAR: CATEGORIES, SEARCH, VIEW MODE ── */}
+          {/* ── 2. DISCOVERY TOOLBAR: CATEGORIES, SEARCH, VIEW MODE ── */}
           <div className="ev-toolbar-fresh">
             {/* Category Pills */}
             <div className="ev-cat-pills" role="tablist" aria-label="Event Categories">

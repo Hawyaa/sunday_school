@@ -16,7 +16,7 @@
   font: 400 15px/1.65 Inter, system-ui, sans-serif;
   color: var(--slate);
   background: var(--cream);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .about-page h1,
@@ -86,304 +86,232 @@
 }
 
 /* =========================================================================
-   1. BloomHer-Inspired Editorial Showcase Hero
+   1. Full-Bleed Cream-Shade Editorial Hero
    ========================================================================= */
-.about-page .about-bloom-hero {
-  background: var(--cream);
-  padding: clamp(48px, 6vw, 84px) 0 clamp(54px, 7vw, 92px);
+.about-page .about-cream-hero {
   position: relative;
+  width: 100%;
+  min-height: 600px;
+  padding: 56px 0;
   overflow: hidden;
-}
-
-.about-page .bloom-hero-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.95fr;
-  gap: clamp(36px, 5vw, 68px);
-  align-items: center;
-}
-
-/* Left Column: Typography, Tagline, Introduction, CTA, & Stats */
-.about-page .bloom-hero-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-}
-
-.about-page .bloom-eyebrow-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(201, 154, 59, 0.4);
-  border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(8, 32, 82, 0.04);
-  margin-bottom: clamp(16px, 2.5vw, 22px);
-}
-
-.about-page .pill-dot {
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.about-page .pill-text {
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--ochre);
-}
-
-.about-page .bloom-hero-title {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(44px, 5.2vw, 72px);
-  font-weight: 600;
-  line-height: 1.06;
-  color: var(--navy);
-  letter-spacing: -0.02em;
-  margin: 0 0 14px;
-}
-
-.about-page .bloom-hero-title em {
-  font-style: italic;
-  color: var(--gold);
-  font-weight: 500;
-  margin-left: 0.12em;
-}
-
-.about-page .bloom-hero-tagline {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: clamp(20px, 2.2vw, 25px);
-  color: var(--slate);
-  line-height: 1.35;
-  margin: 0 0 16px;
-  font-weight: 500;
-}
-
-.about-page .bloom-hero-intro {
-  font-size: clamp(14.5px, 1.2vw, 16px);
-  line-height: 1.7;
-  color: var(--slate);
-  opacity: 0.92;
-  max-width: 530px;
-  margin: 0 0 clamp(24px, 3.2vw, 32px);
-}
-
-.about-page .bloom-hero-actions {
+  background: #F8F0E5;
   display: flex;
   align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: clamp(28px, 4vw, 42px);
 }
 
-.about-page .bloom-cta-btn {
-  background: var(--navy);
-  color: #fff !important;
-  padding: 13px 26px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 8px 20px -4px rgba(8, 32, 82, 0.35);
-  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-  text-decoration: none;
-}
-
-.about-page .bloom-cta-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px -4px rgba(8, 32, 82, 0.45);
-  background: #0c2b6d;
-}
-
-.about-page .bloom-btn-arrow {
-  transition: transform 0.2s ease;
-}
-
-.about-page .bloom-cta-btn:hover .bloom-btn-arrow {
-  transform: translateX(3px);
-}
-
-.about-page .bloom-secondary-btn {
-  border: 1.5px solid rgba(8, 32, 82, 0.3);
-  color: var(--navy) !important;
-  background: rgba(255, 255, 255, 0.65);
-  padding: 12px 24px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  backdrop-filter: blur(4px);
-  transition: all 0.2s;
-  text-decoration: none;
-}
-
-.about-page .bloom-secondary-btn:hover {
-  border-color: var(--navy);
-  background: #fff;
-  transform: translateY(-2px);
-}
-
-/* Micro-Features / Stats Row */
-.about-page .bloom-stats-row {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2.5vw, 28px);
-  border-top: 1px solid rgba(8, 32, 82, 0.12);
-  padding-top: clamp(18px, 2.5vw, 24px);
-  width: 100%;
-}
-
-.about-page .bloom-stat-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.about-page .bloom-stat-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(201, 154, 59, 0.15);
-  border: 1px solid rgba(201, 154, 59, 0.35);
-  color: var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.about-page .bloom-stat-text {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-}
-
-.about-page .bloom-stat-num {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--navy);
-  line-height: 1.05;
-}
-
-.about-page .bloom-stat-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--slate);
-  opacity: 0.8;
-  margin-top: 2px;
-}
-
-.about-page .bloom-stat-sep {
-  width: 1px;
-  height: 32px;
-  background: rgba(8, 32, 82, 0.14);
-  flex-shrink: 0;
-}
-
-/* Right Column: Prominent Church Image with Elegant Bloom-style Curvature */
-.about-page .bloom-hero-media {
-  position: relative;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.about-page .bloom-image-frame {
-  position: relative;
-  width: 100%;
-  max-width: 520px;
-  aspect-ratio: 4 / 4.8;
-  border-radius: clamp(28px, 4.5vw, 44px);
-  overflow: hidden;
-  box-shadow:
-    0 24px 60px -16px rgba(8, 32, 82, 0.22),
-    0 0 0 1px rgba(201, 154, 59, 0.3);
-  background: #082052;
-}
-
-.about-page .bloom-hero-photo {
+.about-page .about-cream-hero-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
+  object-position: 72% center;
   display: block;
-  transition: transform 0.8s var(--e);
 }
 
-.about-page .bloom-image-frame:hover .bloom-hero-photo {
-  transform: scale(1.025);
-}
-
-.about-page .bloom-image-glow {
+.about-page .about-cream-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(8, 32, 82, 0.04) 0%,
-    transparent 60%,
-    rgba(8, 32, 82, 0.7) 100%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      #F8F0E5 0%,
+      #F8F0E5 26%,
+      rgba(248, 240, 229, 0.94) 36%,
+      rgba(248, 240, 229, 0.72) 46%,
+      rgba(248, 240, 229, 0.40) 56%,
+      rgba(248, 240, 229, 0.14) 66%,
+      rgba(248, 240, 229, 0.0) 76%,
+      rgba(248, 240, 229, 0.0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(248, 240, 229, 0.65) 0%,
+      rgba(248, 240, 229, 0.0) 14%,
+      rgba(248, 240, 229, 0.0) 84%,
+      rgba(248, 240, 229, 0.75) 100%
+    );
   pointer-events: none;
 }
 
-/* Elegant Floating Badge */
-.about-page .bloom-floating-badge {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  right: auto;
-  background: rgba(8, 32, 82, 0.88);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(201, 154, 59, 0.45);
-  border-radius: 999px;
-  padding: 10px 18px 10px 14px;
-  display: inline-flex;
+.about-page .about-cream-hero-inner {
+  position: relative;
+  z-index: 10;
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 56px;
+  display: flex;
   align-items: center;
-  gap: 12px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-  max-width: calc(100% - 40px);
+  justify-content: space-between;
+  gap: 32px;
 }
 
-.about-page .floating-badge-emblem {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgba(201, 154, 59, 0.2);
-  border: 1px solid rgba(201, 154, 59, 0.4);
-  color: var(--gold);
+.about-page .about-cream-hero-copy {
+  max-width: 520px;
+}
+
+.about-page .about-cream-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #E5DAC8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8A611C;
+  margin-bottom: 20px;
+}
+
+.about-page .about-cream-title {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(42px, 5vw, 58px);
+  line-height: 1.04;
+  font-weight: 700;
+  color: #0C1F4A;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.about-page .about-cream-brush {
+  width: 160px;
+  height: 16px;
+  margin: 8px 0 16px;
+  color: #C59638;
+  display: block;
+}
+
+.about-page .about-cream-tagline {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.35;
+  color: #2A426E;
+  margin: 0 0 16px;
+}
+
+.about-page .about-cream-intro {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #475569;
+  max-width: 460px;
+  margin: 0 0 32px;
+}
+
+.about-page .about-cream-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.about-page .about-cream-primary-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0C1F4A;
+  transition: color 0.2s ease;
+}
+
+.about-page .about-cream-primary-cta:hover {
+  color: #3A6EA5;
+}
+
+.about-page .about-cream-arrow-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: #0C1F4A;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(12, 31, 74, 0.22);
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.about-page .floating-badge-copy {
-  display: flex;
-  flex-direction: column;
+.about-page .about-cream-primary-cta:hover .about-cream-arrow-circle {
+  background: #19346B;
+  transform: translateX(2px);
 }
 
-.about-page .floating-badge-heading {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 15px;
+.about-page .about-cream-secondary-cta {
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #D9CEBC;
+  font-size: 12px;
   font-weight: 600;
-  color: #fff;
-  line-height: 1.15;
+  color: #0C1F4A;
+  transition: background 0.2s ease;
 }
 
-.about-page .floating-badge-caption {
-  font-size: 11px;
-  color: var(--sky);
-  letter-spacing: 0.02em;
+.about-page .about-cream-secondary-cta:hover {
+  background: #FFFFFF;
+}
+
+.about-page .about-cream-loc-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  align-self: flex-end;
+  padding-bottom: 8px;
+  text-align: right;
+}
+
+@media (min-width: 1024px) {
+  .about-page .about-cream-loc-wrap {
+    display: flex;
+  }
+}
+
+.about-page .about-cream-loc-badge {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(12, 31, 74, 0.86);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.24);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-page .about-cream-loc-emblem {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(197, 150, 56, 0.25);
+  color: #F5D38A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.about-page .about-cream-loc-copy {
+  text-align: left;
+}
+
+.about-page .about-cream-loc-title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.about-page .about-cream-loc-sub {
+  font-size: 10px;
+  color: #CBD5E1;
+  line-height: 1.2;
 }
 
 @keyframes about_u {
@@ -464,7 +392,7 @@
   align-items: center;
 }
 
-/* Left Monument: Archival Portrait & Memorial Brass Plaque */
+/* Left Monument: Borderless Editorial Portrait & Integrated Memorial Panel */
 .about-page .chronicle-monument-col {
   position: relative;
   display: flex;
@@ -475,51 +403,50 @@
   position: relative;
   width: 100%;
   max-width: 400px;
-  border-radius: 220px 220px 20px 20px;
-  padding: 12px;
-  background: linear-gradient(160deg, rgba(201, 154, 59, 0.35) 0%, rgba(8, 32, 82, 0.15) 100%);
-  box-shadow:
-    0 0 0 1px rgba(201, 154, 59, 0.45),
-    0 28px 60px -16px rgba(8, 32, 82, 0.25);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: 0 18px 40px -16px rgba(8, 32, 82, 0.22);
 }
 
 .about-page .monument-portrait-viewport {
   position: relative;
-  aspect-ratio: 3.8 / 4.9;
-  border-radius: 210px 210px 14px 14px;
+  aspect-ratio: 4 / 4.75;
+  border-radius: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 30%, #2F5D9E 0%, #082052 85%);
+  border: 0;
+  background: transparent;
 }
 
 .about-page .monument-portrait-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 18%;
+  object-position: center 14%;
   display: block;
   transition: transform 0.8s var(--e);
 }
 
 .about-page .monument-arch-case:hover .monument-portrait-photo {
-  transform: scale(1.035);
+  transform: scale(1.025);
 }
 
 .about-page .monument-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 25%, rgba(201, 154, 59, 0.18) 0%, transparent 65%);
+  display: none;
 }
 
-/* Plaque Block */
+/* Integrated Navy Information Panel */
 .about-page .monument-plaque-block {
-  margin-top: 14px;
+  margin-top: 0;
   background: var(--navy);
   color: #ffffff;
-  padding: 18px 22px;
-  border-radius: 14px;
-  border-top: 3px solid var(--gold);
-  box-shadow: 0 12px 30px -8px rgba(8, 32, 82, 0.35);
+  padding: 20px 24px;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
   text-align: center;
 }
 
@@ -1155,26 +1082,20 @@
 
 /* Responsive adjustments */
 @media (max-width: 900px) {
-  .about-page .bloom-hero-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
+  .about-page .about-cream-hero {
+    min-height: 520px;
+    padding: 48px 0;
   }
-  .about-page .bloom-hero-content {
-    align-items: center;
-    text-align: center;
+  .about-page .about-cream-hero-inner {
+    padding: 0 24px;
   }
-  .about-page .bloom-hero-intro {
-    max-width: 600px;
-  }
-  .about-page .bloom-hero-actions {
-    justify-content: center;
-  }
-  .about-page .bloom-stats-row {
-    justify-content: center;
-  }
-  .about-page .bloom-hero-media {
-    max-width: 440px;
-    margin: 0 auto;
+  .about-page .about-cream-shade {
+    background: linear-gradient(
+      180deg,
+      rgba(248, 240, 229, 0.94) 0%,
+      rgba(248, 240, 229, 0.88) 65%,
+      rgba(248, 240, 229, 0.72) 100%
+    );
   }
   .about-page .legacy-chronicle-stage {
     grid-template-columns: 1fr;

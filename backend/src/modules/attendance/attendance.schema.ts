@@ -1,7 +1,19 @@
 import { z } from 'zod';
 
+function isValidCalendarDateString(value: string): boolean {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [y, m, d] = value.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+  const dt = new Date(value);
+  return !isNaN(dt.getTime());
+}
+
 export const createAttendanceSessionSchema = z.object({
-  date: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
+  date: z
+    .string()
+    .refine(isValidCalendarDateString, 'Invalid calendar date'),
   sessionType: z.string().min(2, 'Session type is required'),
   className: z.string().min(1, 'Class name is required'),
   academicYear: z.string().optional(),
@@ -14,7 +26,11 @@ export const createAttendanceSessionSchema = z.object({
         remarks: z.string().optional(),
       })
     )
-    .min(1, 'At least one student record is required to submit attendance'),
+    .min(1, 'At least one student record is required to submit attendance')
+    .refine(
+      (recs) => new Set(recs.map((r) => r.memberId)).size === recs.length,
+      'Duplicate member records are not allowed in the same session'
+    ),
 });
 
 export const correctAttendanceRecordSchema = z.object({

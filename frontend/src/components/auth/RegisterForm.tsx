@@ -278,7 +278,7 @@ export function RegisterForm() {
                 type="number"
                 min={4}
                 max={120}
-                placeholder="Auto-calculated from Ethiopian birth date"
+                placeholder="Auto-calculated from DOB"
                 className={input}
               />
             </Field>
@@ -287,12 +287,12 @@ export function RegisterForm() {
                 Date of birth — Ethiopian Calendar (የልደት ቀን በኢትዮጵያ ዘመን አቆጣጠር){' '}
                 <i className="font-normal not-italic text-[#8a93a8]">(optional, E.C. · current year {currentEc.year} ዓ.ም)</i>
               </span>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 <select
                   aria-label="Ethiopian birth month"
                   value={ecDob.month}
                   onChange={(e) => handleEcDobChange({ ...ecDob, month: e.target.value })}
-                  className={input}
+                  className={`${input} col-span-2 sm:col-span-1`}
                 >
                   <option value="">Month (ወር)</option>
                   {ETHIOPIAN_MONTHS.map((m) => (

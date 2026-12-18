@@ -13,7 +13,7 @@
   font: 400 16px/1.65 Inter, system-ui, sans-serif;
   color: var(--slate, #44506B);
   background: var(--cream, #F8F0E5);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* --- design tokens --- */

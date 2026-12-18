@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useAppStore } from '@/lib/store';
 import { getStoredTeachings } from '@/lib/contentStore';
+import { OpeningBibleBook, type BibleTeachingPreview } from '@/components/teachings/OpeningBibleBook';
 import './teachings.css';
 
 interface TeachingItem {
@@ -192,11 +193,6 @@ export default function TeachingsPage() {
     setOpenLessonIndex(-1);
   };
 
-  // Find latest featured lesson with video
-  const featuredLesson = useMemo(() => {
-    return teachings.find((t) => Boolean(t.videoId)) || teachings[0];
-  }, [teachings]);
-
   // Open lesson from featured card or action button
   const handleOpenLesson = (index: number, tab: 'v' | 'p') => {
     if (openLessonIndex === index && activeTabType === tab) {
@@ -207,17 +203,21 @@ export default function TeachingsPage() {
     }
   };
 
-  const handleFeaturedClick = () => {
-    const fi = teachings.findIndex((t) => t.id === featuredLesson.id);
-    if (fi !== -1) {
-      clearFilters();
-      setOpenLessonIndex(fi);
-      setActiveTabType('v');
-      setTimeout(() => {
-        const el = document.getElementById(`teaching-item-${fi}`);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 100);
-    }
+  const handleSelectBibleTeaching = (selected: BibleTeachingPreview) => {
+    const fi = teachings.findIndex((t) => t.id === selected.id);
+    const targetIndex = fi !== -1 ? fi : 0;
+    const target = teachings[targetIndex];
+    if (!target) return;
+
+    setSelectedCategory('');
+    setFormatFilter('');
+    setSearchQuery('');
+    setOpenLessonIndex(targetIndex);
+    setActiveTabType(target.videoId ? 'v' : 'p');
+    setTimeout(() => {
+      const el = document.getElementById(`teaching-item-${targetIndex}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
   };
 
   return (
@@ -251,33 +251,12 @@ export default function TeachingsPage() {
                 </a>
               </div>
 
-              {/* Featured Video Card */}
-              <div
-                className="fv"
-                id="fv"
-                role="button"
-                tabIndex={0}
-                aria-label="Watch the latest teaching"
-                onClick={handleFeaturedClick}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleFeaturedClick();
-                  }
-                }}
-              >
-                <span className="pp1" aria-hidden="true">
-                  ▶
-                </span>
-                <div className="cp">
-                  <small>{isAm ? 'አዲሱ ትምህርት' : 'LATEST TEACHING'}</small>
-                  <h2>
-                    {isAm && featuredLesson.titleAm
-                      ? featuredLesson.titleAm
-                      : featuredLesson.title}
-                  </h2>
-                </div>
-              </div>
+              {/* Interactive Opening Holy Bible Book */}
+              <OpeningBibleBook
+                teachings={teachings}
+                isAm={isAm}
+                onSelectTeaching={handleSelectBibleTeaching}
+              />
             </div>
           </div>
         </section>

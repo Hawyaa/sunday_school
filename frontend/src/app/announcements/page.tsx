@@ -316,66 +316,74 @@ export default function AnnouncementsPage() {
 
       <main id="main" className="flex-1">
         {/* ─────────────────────────────────────────────────────────────
-            1. HERO SECTION (Classic Notice Board with 3 Suspended Cards)
+            1. HERO SECTION (Classic Notice Board with 3 Pinned Paper Cards)
             ───────────────────────────────────────────────────────────── */}
         <section className="an-hero-section" aria-label="Announcements Hero">
           <div className="an-hero-inner">
-            <nav className="an-hero-crumb" aria-label="Breadcrumb">
-              <Link href="/">Home</Link>
-              <span className="an-hero-crumb-sep">/</span>
-              <span className="an-hero-crumb-active">
-                {isAm ? 'ማስታወቂያዎች' : 'Announcements'}
+            <div className="an-hero-top-row">
+              <nav className="an-hero-crumb" aria-label="Breadcrumb">
+                <Link href="/">{isAm ? 'መነሻ' : 'Home'}</Link>
+                <span className="an-hero-crumb-sep">/</span>
+                <span className="an-hero-crumb-active">
+                  {isAm ? 'ማስታወቂያዎች' : 'Announcements'}
+                </span>
+              </nav>
+              <span className="an-hero-dot-sep" aria-hidden="true">•</span>
+              <span className="an-hero-kicker">
+                {isAm ? 'ይፋዊ መረጃዎችና ጥሪዎች' : 'NEWS & NOTICES'}
               </span>
-            </nav>
-
-            <span className="an-hero-kicker">
-              {isAm ? 'ይፋዊ መረጃዎችና ጥሪዎች' : 'NEWS & NOTICES'}
-            </span>
-
-            <h1 className="an-hero-title">
-              {getFieldVal(hSec, 'Title', isAm ? 'የሰንበት ት/ቤት ማስታወቂያዎች' : 'Announcements', false)}
-            </h1>
-
-            <div className="an-hero-am-title">
-              {getFieldVal(hSec, 'Title', 'ማስታወቂያዎች', true)}
             </div>
 
-            <p className="an-hero-subtitle">
-              {getFieldVal(
-                hSec,
-                'Subtitle',
-                isAm
-                  ? 'ከደብረ ዲዮስቆሮስ ቤተክርስቲያን ማኅበረሰብ የወጡ ወቅታዊ ማስታወቂያዎችና ጥሪዎች።'
-                  : 'News and notices from the church community.',
-                isAm
-              )}
-            </p>
+            <div className="an-hero-header-block">
+              <h1 className="an-hero-title">
+                {getFieldVal(hSec, 'Title', isAm ? 'የሰንበት ት/ቤት ማስታወቂያዎች' : 'Announcements', false)}
+              </h1>
 
-            {/* 3 Suspended Notice Cards with Gold Pin Seal */}
+              <div className="an-hero-am-title">
+                {getFieldVal(hSec, 'Title', 'ማስታወቂያ', true)}
+              </div>
+
+              <p className="an-hero-subtitle">
+                {getFieldVal(
+                  hSec,
+                  'Subtitle',
+                  isAm
+                    ? 'ከደብረ ዲዮስቆሮስ ቤተክርስቲያን ማኅበረሰብ የወጡ ወቅታዊ ማስታወቂያዎችና ጥሪዎች።'
+                    : 'News and notices from the church community.',
+                  isAm
+                )}
+              </p>
+            </div>
+
+            {/* 3 Pinned Notice Cards (Left & Right Gently Angled Like Real Pinned Paper) */}
             <div className="an-pinned-grid" role="region" aria-label="Featured Pinned Announcements">
               {pinnedHeroCards.map((p, idx) => (
-                <div
+                <article
                   key={p.id || idx}
-                  className="an-pinned-card"
-                  onClick={(e) => openItem(p, e.currentTarget)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && openItem(p, e.currentTarget as HTMLElement)}
+                  className={`an-pinned-card an-pinned-tilt-${idx % 3}`}
                 >
-                  {/* Brass / Wax Pin Seal Centered on Top Border */}
-                  <div className="an-pinned-seal" aria-hidden="true" />
+                  {/* Realistic 3D Brass Pushpin */}
+                  <div className="an-pinned-seal" aria-hidden="true">
+                    <span className="an-pinned-seal-core" />
+                  </div>
 
                   <div>
                     <div className="an-pinned-date">
-                      {idx === 0 ? 'MESKEREM 10' : idx === 1 ? 'MESKEREM 12' : 'MESKEREM 20'}
+                      {p.dateHero || (idx === 0 ? 'Meskerem 10' : idx === 1 ? 'Meskerem 12' : 'Meskerem 20')}
                     </div>
-                    <div className="an-pinned-title">{p.title}</div>
+                    <h2 className="an-pinned-title">{p.title}</h2>
                   </div>
 
-                  <span className="an-pinned-link">
-                    {isAm ? 'አንብብ →' : 'Read →'}
-                  </span>
-                </div>
+                  <button
+                    type="button"
+                    className="an-pinned-link"
+                    onClick={(e) => openItem(p, e.currentTarget)}
+                  >
+                    {isAm ? 'አንብብ' : 'Read'}
+                    <span className="sr-only"> — {p.title}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </article>
               ))}
             </div>
           </div>

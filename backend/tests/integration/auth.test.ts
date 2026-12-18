@@ -12,7 +12,7 @@ describe('Authentication & Authorization Tests', () => {
 
   test('POST /api/auth/login - fails with invalid credentials', async () => {
     const res = await request(app).post('/api/auth/login').send({
-      email: 'admin@hawyaasundayschool.org',
+      email: 'superadmin@abunemedia.org',
       password: 'WrongPassword!',
     });
 
@@ -23,7 +23,7 @@ describe('Authentication & Authorization Tests', () => {
 
   test('POST /api/auth/login - fails with non-existent user', async () => {
     const res = await request(app).post('/api/auth/login').send({
-      email: 'nonexistent@hawyaasundayschool.org',
+      email: 'nonexistent@abunemedia.org',
       password: 'AnyPassword123!',
     });
 
@@ -33,20 +33,20 @@ describe('Authentication & Authorization Tests', () => {
 
   test('POST /api/auth/login - succeeds with admin name and password', async () => {
     const res = await request(app).post('/api/auth/login').send({
-      name: 'System Administrator',
-      password: 'SecureAdminPassword123!',
+      name: 'Super Administrator',
+      password: 'SecureSuperAdmin123!',
     });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.accessToken).toBeDefined();
-    expect(res.body.data.admin.name).toBe('System Administrator');
+    expect(res.body.data.admin.name).toBe('Super Administrator');
   });
 
   test('POST /api/auth/login - succeeds with seeded admin credentials and does NOT return password hash', async () => {
     const res = await request(app).post('/api/auth/login').send({
-      email: 'admin@hawyaasundayschool.org',
-      password: 'SecureAdminPassword123!',
+      email: 'superadmin@abunemedia.org',
+      password: 'SecureSuperAdmin123!',
     });
 
     expect(res.status).toBe(200);
@@ -54,7 +54,7 @@ describe('Authentication & Authorization Tests', () => {
     expect(res.body.data.accessToken).toBeDefined();
     expect(res.body.data.refreshToken).toBeDefined();
     expect(res.body.data.admin).toBeDefined();
-    expect(res.body.data.admin.email).toBe('admin@hawyaasundayschool.org');
+    expect(res.body.data.admin.email).toBe('superadmin@abunemedia.org');
 
     // Never return password hashes in API responses!
     expect(res.body.data.admin.passwordHash).toBeUndefined();
@@ -86,7 +86,7 @@ describe('Authentication & Authorization Tests', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.email).toBe('admin@hawyaasundayschool.org');
+    expect(res.body.data.email).toBe('superadmin@abunemedia.org');
     expect(res.body.data.role).toBe('SUPER_ADMIN');
     expect(res.body.data.passwordHash).toBeUndefined();
   });

@@ -24,15 +24,15 @@ describe('Swagger API Documentation (OpenAPI 3.0+)', () => {
     expect(res.body.paths['/api/upload']).toBeDefined();
     expect(res.body.paths['/api/registration']).toBeDefined();
     expect(res.body.paths['/api/admin/members']).toBeDefined();
-    expect(res.body.paths['/api/admin/attendance/roster']).toBeDefined();
-    expect(res.body.paths['/api/admin/attendance/sessions'].get).toBeDefined();
-    expect(res.body.paths['/api/admin/attendance/sessions'].post).toBeDefined();
-    expect(res.body.paths['/api/admin/attendance/sessions/{id}/records/{recordId}'].patch).toBeDefined();
-    expect(res.body.paths['/api/admin/attendance/reports']).toBeDefined();
+    expect(res.body.paths['/api/attendance/roster']).toBeDefined();
+    expect(res.body.paths['/api/attendance/sessions'].get).toBeDefined();
+    expect(res.body.paths['/api/attendance/sessions'].post).toBeDefined();
+    expect(res.body.paths['/api/attendance/sessions/{id}/correct'].post).toBeDefined();
+    expect(res.body.paths['/api/attendance/stats']).toBeDefined();
   });
 
   test('attendance endpoints require administrator authentication', async () => {
-    const res = await request(app).get('/api/admin/attendance/roster');
+    const res = await request(app).get('/api/attendance/roster');
 
     expect(res.status).toBe(401);
     expect(res.body.success).toBe(false);

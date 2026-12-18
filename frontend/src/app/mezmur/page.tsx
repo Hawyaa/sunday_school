@@ -323,7 +323,7 @@ export default function MezmurPage() {
   const currentPlayingTrack = currentTrackIndex >= 0 ? allTracks[currentTrackIndex] : null;
 
   return (
-    <div className="mezmur-page">
+    <div className={`mezmur-page ${currentTrackIndex >= 0 ? 'has-player' : ''}`}>
       {/* Hidden audio element for authentic sound playback */}
       <audio ref={audioRef} preload="metadata" />
 

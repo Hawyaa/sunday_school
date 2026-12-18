@@ -13,9 +13,19 @@
   color: var(--slate);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
-  padding-bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.mezmur-page > main {
+  flex: 1;
+}
+
+.mezmur-page.has-player {
+  padding-bottom: 84px;
 }
 
 .mezmur-page h1,
@@ -610,15 +620,18 @@
 /* Responsive */
 @media(max-width: 900px) {
   .mezmur-page .hg {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 44px;
   }
   .mezmur-page .staff {
     top: 90px;
   }
   .mezmur-page .tr {
-    grid-template-columns: 64px 1fr auto;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
     gap: 14px;
+  }
+  .mezmur-page .tr > * {
+    min-width: 0;
   }
   .mezmur-page .lyin {
     margin-left: 0;
@@ -628,10 +641,39 @@
     display: none;
   }
   .mezmur-page .mp .w {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .mezmur-page .mp .pr {
     display: none;
+  }
+}
+
+@media(max-width: 640px) {
+  .mezmur-page .tr {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 16px 0;
+  }
+  .mezmur-page .tr:hover,
+  .mezmur-page .tr.cur {
+    padding-left: 8px;
+  }
+  .mezmur-page .nm {
+    font-size: 38px;
+    align-self: start;
+  }
+  .mezmur-page .ac {
+    grid-column: 2;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .mezmur-page .qb {
+    padding: 56px 0;
+    margin-top: 56px;
+  }
+  .mezmur-page .qb small {
+    margin-left: 0;
   }
 }
 

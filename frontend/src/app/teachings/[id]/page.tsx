@@ -23,12 +23,7 @@ function TeachingDetailContent() {
   const router = useRouter();
   const id = params?.id as string;
 
-  const [teachings, setTeachings] = useState<Teaching[]>(() => {
-    if (typeof window !== 'undefined') {
-      return getStoredTeachings();
-    }
-    return [];
-  });
+  const [teachings, setTeachings] = useState<Teaching[]>([]);
 
   // Dual view tabs: 'dual' | 'video' | 'book' | 'audio'
   const [activeMediaTab, setActiveMediaTab] = useState<'dual' | 'video' | 'book' | 'audio'>('dual');
@@ -246,11 +241,11 @@ function TeachingDetailContent() {
               </div>
 
               {/* View Switcher Pills */}
-              <div className="inline-flex rounded-xl bg-[#f0ebe1] p-1 border border-[#e2dacf]">
+              <div className="flex flex-wrap gap-1 rounded-xl bg-[#f0ebe1] p-1 border border-[#e2dacf]">
                 <button
                   type="button"
                   onClick={() => setActiveMediaTab('dual')}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
+                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-all sm:px-3.5 ${
                     activeMediaTab === 'dual'
                       ? 'bg-[#082052] text-white shadow-xs'
                       : 'text-[#4b5563] hover:text-[#082052]'
@@ -261,7 +256,7 @@ function TeachingDetailContent() {
                 <button
                   type="button"
                   onClick={() => setActiveMediaTab('video')}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
+                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-all sm:px-3.5 ${
                     activeMediaTab === 'video'
                       ? 'bg-[#082052] text-white shadow-xs'
                       : 'text-[#4b5563] hover:text-[#082052]'
@@ -272,7 +267,7 @@ function TeachingDetailContent() {
                 <button
                   type="button"
                   onClick={() => setActiveMediaTab('book')}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
+                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-all sm:px-3.5 ${
                     activeMediaTab === 'book'
                       ? 'bg-[#082052] text-white shadow-xs'
                       : 'text-[#4b5563] hover:text-[#082052]'

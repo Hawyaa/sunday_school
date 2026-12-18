@@ -5,7 +5,6 @@
  *
  * Built to match the exact design language of the provided HTML preview:
  *   • Navy header with gold accent (existing HeroSection untouched)
- *   • Next‑session floating card (gold top‑border, pill CTA)
  *   • Editorial timeline events (.ev / .er rows with serif day numerals)
  *   • Teachings split (5:6 image with quote overlay + right text column)
  *   • Gallery dual‑marquee on deep navy (row 1 LTR, row 2 RTL)
@@ -24,7 +23,6 @@ import { useHomeReveal } from './useHomeReveal';
 import { fetchEvents } from '@/services/events';
 import { fetchLatestAnnouncements } from '@/services/announcements';
 import { fetchGalleryPhotos } from '@/services/gallery';
-import { fetchSchedules } from '@/services/schedule';
 import type { Announcement } from '@/types/announcement';
 import './home.css';
 
@@ -189,7 +187,6 @@ export default function HomePage() {
   const [copiedAcc, setCopiedAcc] = useState<string | null>(null);
 
   const { page: homeCms, isSectionVisible } = useCmsPage('home');
-  const nsSec = getSection(homeCms, 'ns');
   const evSec = getSection(homeCms, 'ev');
   const tcSec = getSection(homeCms, 'tc');
   const glSec = getSection(homeCms, 'gl');
@@ -200,12 +197,6 @@ export default function HomePage() {
   const [eventsData, setEventsData] = useState(EVENTS);
   const [announcementsData, setAnnouncementsData] = useState<Announcement[]>([]);
   const [galleryData, setGalleryData] = useState(HOME_GALLERY);
-  const [nextSessionData, setNextSessionData] = useState<{
-    title: string;
-    titleAm: string;
-    meta: string;
-    metaAm: string;
-  } | null>(null);
 
   useEffect(() => {
     // Load real upcoming events from API
@@ -259,21 +250,6 @@ export default function HomePage() {
         }
       })
       .catch(() => {});
-
-    // Load real schedule for next session
-    fetchSchedules()
-      .then((schedules) => {
-        if (schedules && schedules.length > 0) {
-          const first = schedules[0];
-          setNextSessionData({
-            title: first.title,
-            titleAm: first.activity || first.title,
-            meta: `${first.dayOfWeek} • ${first.startTime} - ${first.endTime} • ${first.location || 'Main Sanctuary'}`,
-            metaAm: `${first.dayOfWeek} • ${first.startTime} - ${first.endTime} • ${first.location || 'ዋናው ቤተ መቅደስ'}`,
-          });
-        }
-      })
-      .catch(() => {});
   }, []);
 
   function copyAccount(acc: string) {
@@ -293,33 +269,7 @@ export default function HomePage() {
         {/* ── 1. Hero ── */}
         <HeroSection />
 
-      {/* ── 2. Next Session (overlaps hero) ── */}
-      {isSectionVisible('ns') && (
-        <div className="relative z-20" style={{ marginTop: '-64px' }}>
-          <div className="wrap">
-            <div className="nbox rv">
-              <div>
-                <small>{getFieldVal(nsSec, 'Small label', isAm ? 'ቀጣይ መርሐ ግብር' : 'Next session', isAm)}</small>
-                <h3>
-                  {nextSessionData
-                    ? (isAm ? nextSessionData.titleAm : nextSessionData.title)
-                    : getFieldVal(nsSec, 'Fallback title', isAm ? 'የሰንበት ት/ቤት ጉባኤ' : 'Sunday School Session', isAm)}
-                </h3>
-                <span style={{ color: 'var(--slate)', fontSize: 14 }}>
-                  {nextSessionData
-                    ? (isAm ? nextSessionData.metaAm : nextSessionData.meta)
-                    : getFieldVal(nsSec, 'Fallback schedule', isAm ? 'መስከረም 27 • 2:00 ሰዓት • ዋናው አዳራሽ' : 'Meskerem 27 • 8:00 AM • Main hall', isAm)}
-                </span>
-              </div>
-              <Link href={getFieldVal(nsSec, 'Button link', '/schedule', false)} className="pill pill-navy">
-                {getFieldVal(nsSec, 'Button label', isAm ? 'ዝርዝሩን ይመልከቱ' : 'Learn more', isAm)}
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── 3. Upcoming Events (courses grid) ── */}
+      {/* ── 2. Upcoming Events (courses grid) ── */}
       {isSectionVisible('ev') && (
         <section className="courses" id="events">
           <div className="wrap">

@@ -60,7 +60,6 @@ export default function AboutPage() {
   const { page: aboutCms, isSectionVisible } = useCmsPage('about');
   const { page: abuneCms } = useCmsPage('abune-diskoros');
   const hSec = getSection(aboutCms, 'h');
-  const hsSec = getSection(aboutCms, 'hs');
   const lgSec = getSection(aboutCms, 'lg');
   const abHeroSec = getSection(abuneCms, 'hero');
   const abStorySec = getSection(abuneCms, 'story');
@@ -70,12 +69,6 @@ export default function AboutPage() {
   const ssSec = getSection(aboutCms, 'ss');
   const mwSec = getSection(aboutCms, 'mw');
   const ctaSec = getSection(aboutCms, 'cta');
-
-  const heroStats = hsSec?.items || [
-    ['Serving Since', '1998'],
-    ['Sunday Students', '200+'],
-    ['Active Ministries', '4'],
-  ];
 
   const defaultLegacyPhoto = '/images/abune-diskoros-portrait.png';
   const legacyPhoto =
@@ -125,100 +118,129 @@ export default function AboutPage() {
       <Header />
 
       <main className="flex-1">
-        {/* ── 2. Hero Section ── */}
-        <section className="about-bloom-hero" aria-label={isAm ? 'ስለ እኛ' : 'About Us'}>
-          <div className="w">
-            <div className="bloom-hero-grid">
-              <div className="bloom-hero-content rv">
-                <div className="bloom-eyebrow-pill">
-                  <span className="pill-dot" aria-hidden="true">†</span>
-                  <span className="pill-text">
-                    {getFieldVal(hSec, 'Eyebrow pill', isAm ? 'የእምነትና የአገልግሎት ማዕከል' : 'Our Faith · Our Mission · Our Community', isAm)}
-                  </span>
-                </div>
+        {/* ── 2. Full-Bleed Cream-Shade Architectural Hero Section ── */}
+        <section className="about-cream-hero" aria-label={isAm ? 'ስለ እኛ' : 'About Us'}>
+          {/* Full-Bleed Church Architecture Photo */}
+          <img
+            src={resolveMediaUrl(getFieldVal(hSec, 'Church hero photo', '/images/about-church.jpg', false)) || '/images/about-church.jpg'}
+            alt={isAm ? 'የደብረ ዲዮስቆሮስ ቤተክርስቲያን' : 'Debre Dioskoros Ethiopian Orthodox Church'}
+            className="about-cream-hero-img"
+            onError={(e) => {
+              const target = e.currentTarget as HTMLImageElement;
+              if (!target.src.includes('about-church.jpg')) {
+                target.src = '/images/about-church.jpg';
+              }
+            }}
+          />
 
-                <h1 className="bloom-hero-title">
-                  {getFieldVal(hSec, 'Title', isAm ? 'ስለ እኛ' : 'About Us', isAm)}
-                </h1>
+          {/* Ultra-smooth Multi-Stop Cream Dissolve (#F8F0E5) */}
+          <div className="about-cream-shade" aria-hidden="true" />
 
-                <p className="bloom-hero-tagline">
+          {/* Foreground Hero Container */}
+          <div className="about-cream-hero-inner">
+            <div className="about-cream-hero-copy rv">
+              {/* Eyebrow Pill */}
+              <div className="about-cream-pill">
+                <span aria-hidden="true">†</span>
+                <span>
                   {getFieldVal(
                     hSec,
-                    'Tagline',
-                    isAm
-                      ? 'እምነታችን። ተልእኳችን። ማኅበረሰባችን።'
-                      : 'A sanctuary of prayer, spiritual growth, and enduring heritage.',
+                    'Eyebrow pill',
+                    isAm ? 'የእምነትና የአገልግሎት ማዕከል' : 'Our Faith · Our Mission · Our Community',
                     isAm
                   )}
-                </p>
+                </span>
+              </div>
 
-                <p className="bloom-hero-intro">
-                  {getFieldVal(
-                    hSec,
-                    'Intro paragraph',
-                    isAm
-                      ? 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ቅዱስ ትውፊትና እምነት በመጠበቅ፣ ምእመናንንና ወጣቶችን በወንጌል እውነትና በክርስቲያናዊ ፍቅር የምናገለግል ማኅበረሰብ ነን።'
-                      : 'Dedicated to preserving the sacred traditions of the Ethiopian Orthodox Tewahedo Church, uplifting families, and nurturing generations in living faith, wisdom, and fellowship.',
-                    isAm
-                  )}
-                </p>
+              {/* About Us Serif Headline */}
+              <h1 className="about-cream-title">
+                {getFieldVal(hSec, 'Title', isAm ? 'ስለ እኛ' : 'About Us', isAm)}
+              </h1>
 
-                <div className="bloom-hero-actions">
-                  <a className="btn bn bloom-cta-btn" href="#legacy">
-                    <span>{isAm ? 'ቅርሳችንን ይወቁ' : 'Explore Our Story'}</span>
-                    <svg className="bloom-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {/* Hand-drawn Warm Gold Brush Stroke Underline */}
+              <svg
+                className="about-cream-brush"
+                viewBox="0 0 180 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 10.5C44 5.5 112 2.5 176 5.5"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M18 14.5C58 10.5 104 9.5 142 11.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  opacity="0.7"
+                />
+              </svg>
+
+              {/* Italic Serif Subheadline */}
+              <p className="about-cream-tagline">
+                {getFieldVal(
+                  hSec,
+                  'Tagline',
+                  isAm
+                    ? 'የጸሎት፣ የመንፈሳዊ ዕድገትና የዘላለማዊ ቅርስ ማኅደር።'
+                    : 'A sanctuary of prayer, spiritual growth, and enduring heritage.',
+                  isAm
+                )}
+              </p>
+
+              {/* Mission Copy */}
+              <p className="about-cream-intro">
+                {getFieldVal(
+                  hSec,
+                  'Intro paragraph',
+                  isAm
+                    ? 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ቅዱስ ትውፊትና እምነት በመጠበቅ፣ ምእመናንንና ወጣቶችን በወንጌል እውነትና በክርስቲያናዊ ፍቅር የምናገለግል ማኅበረሰብ ነን።'
+                    : 'Dedicated to preserving the sacred traditions of the Ethiopian Orthodox Tewahedo Church, uplifting families, and nurturing generations in living faith, wisdom, and fellowship.',
+                  isAm
+                )}
+              </p>
+
+              {/* Circular Navy Arrow Button + Text CTA */}
+              <div className="about-cream-actions">
+                <a className="about-cream-primary-cta" href="#legacy">
+                  <span className="about-cream-arrow-circle" aria-hidden="true">
+                    <svg
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <line x1="5" y1="12" x2="19" y2="12" />
                       <polyline points="12 5 19 12 12 19" />
                     </svg>
-                  </a>
+                  </span>
+                  <span>{isAm ? 'ቅርሳችንን ይወቁ' : 'Explore Our Story'}</span>
+                </a>
 
-                  <a className="btn bo bloom-secondary-btn" href="#journey">
-                    <span>{isAm ? 'የጉዟችን ታሪክ' : 'Our Journey'}</span>
-                  </a>
-                </div>
-
-                {isSectionVisible('hs') && (
-                  <div className="bloom-stats-row">
-                    {heroStats.map((st, idx) => (
-                      <React.Fragment key={idx}>
-                        {idx > 0 && <div className="bloom-stat-sep" aria-hidden="true" />}
-                        <div className="bloom-stat-item">
-                          <div className="bloom-stat-icon" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <circle cx="12" cy="12" r="10" />
-                              <polyline points="12 6 12 12 16 14" />
-                            </svg>
-                          </div>
-                          <div className="bloom-stat-text">
-                            <b className="bloom-stat-num">{st[1] || ''}</b>
-                            <span className="bloom-stat-label">{st[0] || ''}</span>
-                          </div>
-                        </div>
-                      </React.Fragment>
-                    ))}
-                  </div>
-                )}
+                <a className="about-cream-secondary-cta" href="#journey">
+                  {isAm ? 'የጉዟችን ታሪክ' : 'Our Journey'}
+                </a>
               </div>
+            </div>
 
-              <div className="bloom-hero-media rv" style={{ '--d': '.15s' } as React.CSSProperties}>
-                <div className="bloom-image-frame">
-                  <img
-                    src={resolveMediaUrl(getFieldVal(hSec, 'Church hero photo', '/images/about-church.jpg', false)) || '/images/about-church.jpg'}
-                    alt={isAm ? 'የደብረ ዲዮስቆሮስ ቤተክርስቲያን' : 'Debre Dioskoros Church'}
-                    className="bloom-hero-photo"
-                  />
-                  <div className="bloom-image-glow" aria-hidden="true" />
-
-                  <div className="bloom-floating-badge">
-                    <span className="floating-badge-emblem" aria-hidden="true">†</span>
-                    <div className="floating-badge-copy">
-                      <strong className="floating-badge-heading">
-                        {getFieldVal(hSec, 'Badge heading', isAm ? 'ደብረ ዲዮስቆሮስ' : 'Debre Dioskoros', isAm)}
-                      </strong>
-                      <span className="floating-badge-caption">
-                        {getFieldVal(hSec, 'Badge caption', isAm ? 'አዲስ አበባ፣ ኢትዮጵያ' : 'Addis Ababa, Ethiopia', isAm)}
-                      </span>
-                    </div>
+            {/* Subtle Location Badge on the Bottom Right over the Church Photo */}
+            <div className="about-cream-loc-wrap rv" style={{ '--d': '.15s' } as React.CSSProperties}>
+              <div className="about-cream-loc-badge">
+                <span className="about-cream-loc-emblem" aria-hidden="true">†</span>
+                <div className="about-cream-loc-copy">
+                  <div className="about-cream-loc-title">
+                    {getFieldVal(hSec, 'Badge heading', isAm ? 'ደብረ ዲዮስቆሮስ' : 'Debre Dioskoros', isAm)}
+                  </div>
+                  <div className="about-cream-loc-sub">
+                    {getFieldVal(hSec, 'Badge caption', isAm ? 'አዲስ አበባ፣ ኢትዮጵያ' : 'Addis Ababa, Ethiopia', isAm)}
                   </div>
                 </div>
               </div>

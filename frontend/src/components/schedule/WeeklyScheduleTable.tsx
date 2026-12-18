@@ -101,8 +101,33 @@ export function WeeklyScheduleTable({ filter = 'all' }: Props) {
         </p>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile Cards */}
+      <div className="space-y-3 sm:hidden">
+        {filteredData.map((row, i) => (
+          <div
+            key={`mobile-${row.day}-${row.time}-${i}`}
+            className="rounded-xl border border-[#E3EEF8] bg-[#FAFBFD] p-3.5 shadow-[0_1px_4px_rgba(8,32,82,0.04)]"
+          >
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="inline-block rounded-md bg-[#E3EEF8] px-2.5 py-1 text-xs font-bold text-[#082052]">
+                {locale === 'am' ? row.dayAm : row.day}
+              </span>
+              <span className="text-xs font-medium text-[#44506B]">
+                {row.time}
+              </span>
+            </div>
+            <div className="text-[14px] font-bold leading-snug text-[#082052]">
+              {locale === 'am' ? row.serviceAm : row.service}
+            </div>
+            <div className="mt-1 text-xs text-[#44506B]">
+              {row.location}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop/Tablet Table */}
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="bg-[#F4F8FC]">

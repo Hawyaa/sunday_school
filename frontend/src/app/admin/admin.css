@@ -472,15 +472,15 @@
 }
 
 .admin-layout .g4 {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
 }
 
 .admin-layout .g3 {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
 }
 
 .admin-layout .g2 {
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 }
 
 .admin-layout .card {
@@ -668,6 +668,7 @@
   gap: 10px;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }

@@ -33,7 +33,7 @@
   color: var(--slate);
   background: #FCFDFE;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .events-page h1,
@@ -74,353 +74,436 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   1. HERO SECTION (Fresh, Welcoming & Airy with Soft Sky Tint)
+   1. TICKET CAROUSEL HERO SECTION
    ═══════════════════════════════════════════════════════════════ */
-.events-page .ev-hero-fresh {
-  background: linear-gradient(180deg, #EDF5FD 0%, #F8FBFE 60%, #FCFDFE 100%);
-  padding: 24px 0 44px;
-  border-bottom: 1px solid var(--sky-200);
+.events-page .ev-ticket-hero {
   position: relative;
+  width: 100%;
   overflow: hidden;
+  background: #F8F0E5;
+  padding: 36px 0 56px;
+  border-bottom: 1px solid #EAE0D0;
 }
 
-/* Subtle decorative pastel ambient glow */
-.events-page .ev-hero-fresh::before {
-  content: "";
-  position: absolute;
-  top: -80px;
-  right: 10%;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(216, 232, 246, 0.7) 0%, rgba(237, 245, 253, 0) 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.events-page .ev-hero-fresh::after {
-  content: "";
-  position: absolute;
-  bottom: -40px;
-  left: 5%;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(249, 243, 229, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.events-page .ev-hero-container {
+.events-page .ev-ticket-hero-inner {
   position: relative;
   z-index: 1;
-}
-
-/* Breadcrumb */
-.events-page .ev-crumb-fresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--slate-light);
-  margin-bottom: 20px;
-}
-
-.events-page .ev-crumb-fresh a {
-  color: var(--blue);
-  transition: color 0.2s ease;
-  font-weight: 500;
-}
-
-.events-page .ev-crumb-fresh a:hover {
-  color: var(--navy);
-  text-decoration: underline;
-}
-
-.events-page .ev-crumb-fresh span {
-  color: var(--sky-300);
-}
-
-.events-page .ev-crumb-fresh b {
-  color: var(--navy);
-  font-weight: 600;
-}
-
-/* Cute Header Top Pill */
-.events-page .ev-cute-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--sky-100);
-  border: 1px solid var(--sky-200);
-  color: var(--sky-accent);
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 6px rgba(45, 110, 168, 0.06);
-}
-
-.events-page .ev-cute-pill .sparkle {
-  color: var(--gold);
-}
-
-/* Hero Typography */
-.events-page .ev-hero-title {
-  font-size: clamp(34px, 4.4vw, 52px);
-  color: var(--navy);
-  margin: 0 0 14px;
-  letter-spacing: -0.01em;
-}
-
-.events-page .ev-hero-title em {
-  font-style: italic;
-  color: var(--blue);
-  font-weight: 500;
-}
-
-.events-page .ev-hero-subtitle {
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--slate);
-  max-width: 620px;
-  margin: 0 0 26px;
-}
-
-/* Cute Quick Badges Row */
-.events-page .ev-quick-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.events-page .ev-quick-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #FFFFFF;
-  border: 1px solid var(--sky-border);
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--navy);
-  box-shadow: 0 2px 8px rgba(30, 58, 95, 0.04);
-  transition: all 0.25s var(--ease-soft);
-}
-
-.events-page .ev-quick-chip:hover {
-  transform: translateY(-2px);
-  border-color: var(--sky-accent);
-  box-shadow: var(--shadow-cute);
-}
-
-.events-page .ev-chip-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--sky-accent);
-}
-
-.events-page .ev-chip-dot.gold {
-  background: var(--gold);
-}
-
-.events-page .ev-chip-dot.red {
-  background: var(--red);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   2. SPOTLIGHT GATHERING (Cozy, Charming Hero Card)
-   ═══════════════════════════════════════════════════════════════ */
-.events-page .ev-spotlight-section {
-  margin-top: -24px;
-  margin-bottom: 40px;
-  position: relative;
-  z-index: 2;
-}
-
-.events-page .ev-spotlight-box {
-  background: #FFFFFF;
-  border: 1px solid var(--sky-border);
-  border-radius: 24px;
-  box-shadow: var(--shadow-cute);
-  padding: 28px 32px;
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  align-items: center;
-  gap: 32px;
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-.events-page .ev-spotlight-box:hover {
-  box-shadow: var(--shadow-hover);
-  border-color: var(--sky-300);
-}
-
-.events-page .ev-spotlight-photo-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
   width: 100%;
 }
 
-.events-page .ev-spotlight-photo {
-  position: relative;
-  width: 100%;
-  max-width: 320px;
-  height: 220px;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(30, 58, 95, 0.08);
-  border: 1px solid var(--sky-border);
-  background: var(--sky-100);
-}
-
-.events-page .ev-spotlight-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s var(--ease-soft);
-}
-
-.events-page .ev-spotlight-box:hover .ev-spotlight-photo img {
-  transform: scale(1.04);
-}
-
-/* Cute Floating Badge on Photo */
-.events-page .ev-spotlight-date {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  padding: 6px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--sky-border);
+.events-page .ev-ticket-head {
+  max-width: 780px;
+  margin: 0 auto 36px;
+  padding: 0 24px;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(30, 42, 94, 0.08);
 }
 
-.events-page .ev-spotlight-date b {
-  display: block;
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--red);
-  line-height: 1;
-}
-
-.events-page .ev-spotlight-date span {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--navy);
-  margin-top: 2px;
-}
-
-.events-page .ev-spotlight-ribbon {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  background: var(--navy);
-  color: #FFFFFF;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
+.events-page .ev-ticket-crumb {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  box-shadow: 0 4px 12px rgba(20, 29, 66, 0.2);
-}
-
-.events-page .ev-spotlight-ribbon svg {
-  color: var(--gold);
-}
-
-/* Spotlight Content */
-.events-page .ev-spotlight-info {
-  padding: 0;
-  display: flex;
-  flex-direction: column;
   justify-content: center;
-  background: transparent;
-}
-
-.events-page .ev-spotlight-meta-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--sky-accent);
-  background: var(--sky-100);
-  border: 1px solid var(--sky-200);
-  padding: 4px 12px;
-  border-radius: 999px;
-  width: fit-content;
+  font-weight: 500;
+  color: #64748B;
   margin-bottom: 12px;
 }
 
-.events-page .ev-spotlight-info h2 {
-  font-size: clamp(24px, 2.6vw, 32px);
-  color: var(--navy);
-  margin: 0 0 14px;
-  line-height: 1.2;
+.events-page .ev-ticket-crumb a {
+  color: #64748B;
+  transition: color 0.2s ease;
 }
 
-.events-page .ev-meta-bubbles {
+.events-page .ev-ticket-crumb a:hover {
+  color: #0C1F4A;
+  text-decoration: underline;
+}
+
+.events-page .ev-ticket-crumb .sep {
+  color: #94A3B8;
+}
+
+.events-page .ev-ticket-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #E5DAC8;
+  color: #0C1F4A;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(12, 31, 74, 0.05);
+}
+
+.events-page .ev-ticket-title {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(34px, 4.8vw, 48px);
+  line-height: 1.06;
+  font-weight: 700;
+  color: #0C1F4A;
+  margin: 0 0 10px;
+}
+
+.events-page .ev-ticket-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: #3A6EA5;
+}
+
+.events-page .ev-ticket-sub {
+  font-size: 14px;
+  color: #526077;
+  margin: 0;
+}
+
+/* 3-Card Ticket Carousel Row */
+.events-page .ev-ticket-carousel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 0 16px;
+}
+
+.events-page .ev-peek-card {
+  display: none;
+  width: 220px;
+  height: 220px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  opacity: 0.6;
+  border: 1px solid #E5DAC8;
+  box-shadow: 0 1px 3px rgba(12, 31, 74, 0.06);
+  user-select: none;
+  pointer-events: none;
+}
+
+.events-page .ev-peek-left {
+  overflow: hidden;
+  background: #FFFFFF;
+  padding: 8px;
+}
+
+.events-page .ev-peek-left img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.events-page .ev-peek-right {
+  background: rgba(255, 255, 255, 0.82);
+  padding: 20px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.events-page .ev-peek-cat {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #C59638;
+  margin-bottom: 4px;
+}
+
+.events-page .ev-peek-title {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0C1F4A;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.events-page .ev-peek-place {
+  font-size: 12px;
+  color: #526077;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.events-page .ev-peek-dt {
+  font-size: 12px;
+  color: #334155;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.events-page .ev-peek-cta {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: rgba(197, 150, 56, 0.85);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+@media (min-width: 1024px) {
+  .events-page .ev-peek-left {
+    display: block;
+  }
+  .events-page .ev-peek-right {
+    display: flex;
+  }
+}
+
+/* Active Center Ticket Spotlight Card */
+.events-page .ev-ticket-stage {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+}
+
+.events-page .ev-ticket-drop {
+  filter: drop-shadow(0 20px 45px rgba(12, 31, 74, 0.1));
+}
+
+.events-page .ev-ticket-card {
+  -webkit-mask-image:
+    radial-gradient(circle 22px at 0% 50%, transparent 98%, black 100%),
+    radial-gradient(circle 22px at 100% 50%, transparent 98%, black 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 22px at 0% 50%, transparent 98%, black 100%),
+    radial-gradient(circle 22px at 100% 50%, transparent 98%, black 100%);
+  mask-composite: intersect;
+  background: #FFFFFF;
+  color: #0C1F4A;
+  border-radius: 8px;
+  border: 1px solid #EAE0D0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  min-height: 250px;
+}
+
+.events-page .ev-ticket-body {
+  grid-column: span 7 / span 7;
+  padding: 28px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.events-page .ev-ticket-cat {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #C59638;
+  margin-bottom: 6px;
+}
+
+.events-page .ev-ticket-name {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-size: 25px;
+  line-height: 1.18;
+  font-weight: 700;
+  color: #0C1F4A;
+  margin: 0 0 6px;
+}
+
+.events-page .ev-ticket-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #526077;
+  margin: 0 0 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.events-page .ev-ticket-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  font-variant-numeric: tabular-nums;
 }
 
-.events-page .ev-meta-bubble {
+.events-page .ev-ticket-meta > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
-  color: var(--slate);
-  background: #FFFFFF;
-  border: 1px solid var(--border-light);
-  padding: 6px 12px;
-  border-radius: 10px;
 }
 
-.events-page .ev-meta-bubble svg {
-  color: var(--sky-accent);
+.events-page .ev-ticket-meta svg {
+  color: #3A6EA5;
 }
 
-.events-page .ev-spotlight-desc {
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--slate);
-  margin-bottom: 22px;
-}
-
-.events-page .ev-spotlight-actions {
+.events-page .ev-ticket-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 20px;
+  padding-top: 16px;
+}
+
+.events-page .ev-ticket-btn-gold {
+  padding: 10px 20px;
+  border-radius: 4px;
+  border: 0;
+  background: #C59638;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.events-page .ev-ticket-btn-gold:hover {
+  background: #B28329;
+}
+
+.events-page .ev-ticket-btn-gold:active {
+  transform: scale(0.98);
+}
+
+.events-page .ev-ticket-btn-cal {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0C1F4A;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.events-page .ev-ticket-btn-cal:hover {
+  color: #3A6EA5;
+}
+
+.events-page .ev-ticket-media {
+  grid-column: span 5 / span 5;
+  padding: 16px 16px 16px 20px;
+  border-left: 2px dashed #E8DFD1;
+  display: flex;
   align-items: center;
 }
 
+.events-page .ev-ticket-photo-box {
+  width: 100%;
+  height: 218px;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  background: #EFE7D8;
+}
+
+.events-page .ev-ticket-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Circular Arrow Buttons */
+.events-page .ev-ticket-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0C1F4A;
+  border: 1px solid #E5DAC8;
+  box-shadow: 0 4px 12px rgba(12, 31, 74, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 30;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.events-page .ev-ticket-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.events-page .ev-ticket-arrow:hover {
+  background: #FAF6F0;
+}
+
+.events-page .ev-ticket-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.events-page .ev-ticket-arrow-prev {
+  left: -20px;
+}
+
+.events-page .ev-ticket-arrow-next {
+  right: -20px;
+}
+
+@media (max-width: 767px) {
+  .events-page .ev-ticket-card {
+    grid-template-columns: 1fr;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .events-page .ev-ticket-body,
+  .events-page .ev-ticket-media {
+    grid-column: span 1 / span 1;
+  }
+  .events-page .ev-ticket-body {
+    padding: 24px 22px;
+  }
+  .events-page .ev-ticket-media {
+    border-left: 0;
+    border-top: 2px dashed #E8DFD1;
+    padding: 16px 22px 22px;
+  }
+  .events-page .ev-ticket-photo-box {
+    height: 190px;
+  }
+  .events-page .ev-ticket-arrow {
+    top: auto;
+    bottom: 97px;
+    transform: none;
+  }
+  .events-page .ev-ticket-arrow:active {
+    transform: scale(0.95);
+  }
+  .events-page .ev-ticket-arrow-prev {
+    left: 8px;
+  }
+  .events-page .ev-ticket-arrow-next {
+    right: 8px;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════
-   3. DISCOVERY TOOLBAR (Pill Categories, Search & View Toggle)
+   2. DISCOVERY TOOLBAR (Pill Categories, Search & View Toggle)
    ═══════════════════════════════════════════════════════════════ */
 .events-page .ev-toolbar-fresh {
   background: #FFFFFF;
   border: 1px solid var(--sky-border);
   border-radius: 20px;
   padding: 14px 18px;
+  margin-top: 40px;
   margin-bottom: 28px;
   box-shadow: var(--shadow-cute);
   display: flex;
@@ -1258,19 +1341,6 @@
    RESPONSIVE DESIGN (Desktop, Tablet & Mobile)
    ═══════════════════════════════════════════════════════════════ */
 @media (max-width: 960px) {
-  .events-page .ev-spotlight-box {
-    grid-template-columns: 1fr;
-    padding: 22px 20px;
-    gap: 20px;
-  }
-  .events-page .ev-spotlight-photo-wrap {
-    order: -1;
-    width: 100%;
-  }
-  .events-page .ev-spotlight-photo {
-    max-width: 100%;
-    height: 190px;
-  }
   .events-page .ev-past-grid {
     grid-template-columns: repeat(2, 1fr);
   }

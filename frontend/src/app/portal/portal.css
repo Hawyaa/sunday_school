@@ -466,11 +466,11 @@
 }
 
 .portal-root .g4 {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
 }
 
 .portal-root .g2 {
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 }
 
 .portal-root .card {
@@ -518,6 +518,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0 0 12px;
 }
 
@@ -785,6 +787,7 @@
   gap: 10px;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }

@@ -406,6 +406,11 @@ async function main() {
         photos: [
           { imageUrl: '/images/gallery/gallery-worship-1.jpg', title: 'Holy Scripture & Sacred Cross Ceremony', caption: 'ቅዱስ መጽሐፍና የክብር መስቀል ሥርዓት', sortOrder: 1 },
           { imageUrl: '/images/gallery/gallery-worship-2.jpg', title: 'Altar Service & Divine Liturgy', caption: 'የውስጠ መቅደስ ቅዳሴ አገልግሎት', sortOrder: 2 },
+          { imageUrl: '/images/gallery/gallery-worship-3.jpg', title: 'Clergy Blessing with Cross & Candles', caption: 'በመስቀልና በጧፍ የሚሰጥ የካህናት ቡራኬ', sortOrder: 3 },
+          { imageUrl: '/images/gallery/gallery-worship-4.jpg', title: 'Illuminated Parchment & Morning Incense', caption: 'ቅዱስ የብራና መጽሐፍና የጠዋት ዕጣን', sortOrder: 4 },
+          { imageUrl: '/images/hero/hero-3.jpg', title: 'Sunday Morning Liturgical Gathering', caption: 'የእሑድ ጠዋት የቅዳሴ ጸሎትና ቡራኬ', sortOrder: 5 },
+          { imageUrl: '/images/gallery/gallery-worship-5.jpg', title: 'Sanctuary Altar Curtains & Processional Cross', caption: 'የቤተ መቅደስ መጋረጃና ቅዱስ መስቀል', sortOrder: 6 },
+          { imageUrl: '/images/gallery-3.jpg', title: 'Sacred Iconography & Covenant Sanctuary', caption: 'ቅዱሳት ሥዕላትና የኪዳን ቤተ መቅደስ', sortOrder: 7 },
         ],
       },
       {
@@ -417,6 +422,11 @@ async function main() {
         photos: [
           { imageUrl: '/images/gallery/gallery-celebration-1.jpg', title: 'Clergy Procession with Traditional Umbrellas', caption: 'የካህናትና የዲያቆናት የበዓል ሥነ-ሥርዓት', sortOrder: 1 },
           { imageUrl: '/images/gallery/gallery-celebration-2.jpg', title: 'Sanctuary Gathering & Chants', caption: 'የበዓለ ንግሥ ጉባኤና ዝማሬ', sortOrder: 2 },
+          { imageUrl: '/images/gallery/gallery-celebration-3.jpg', title: 'Meskel Demera Lighting Ceremony', caption: 'የደመራ በዓል አከባበርና የብርሃን ምሥጢር', sortOrder: 3 },
+          { imageUrl: '/images/gallery/gallery-celebration-4.jpg', title: 'Timkat Epiphany Ceremonial Umbrellas', caption: 'የጥምቀት በዓል ታቦተ ሕጉና ድባብ ሲከብር', sortOrder: 4 },
+          { imageUrl: '/images/gallery/gallery-architecture-1.jpg', title: 'Church Dome Sunset & Golden Cross', caption: 'የቤተክርስቲያን ጉልላት ጀምበር ስትጠልቅ', sortOrder: 5 },
+          { imageUrl: '/images/gallery/gallery-celebration-5.jpg', title: 'Hosanna Palm Sunday Procession', caption: 'የሆሣዕና በዓል የዘንባባ ሥነ-ሥርዓት', sortOrder: 6 },
+          { imageUrl: '/images/events/hero.jpg', title: 'Annual Diocesan Feast Assembly', caption: 'ዓመታዊ የበዓለ ንግሥ መንፈሳዊ ጉባኤ', sortOrder: 7 },
         ],
       },
       {
@@ -427,7 +437,26 @@ async function main() {
         isPublished: true,
         photos: [
           { imageUrl: '/images/gallery/gallery-youth-1.jpg', title: 'Sunday School Students & Sacred Choir', caption: 'የሰንበት ት/ቤት ተማሪዎችና መዘምራን ሕብረት', sortOrder: 1 },
-          { imageUrl: '/images/gallery/gallery-community-1.jpg', title: 'Congregation Fellowship & Prayer', caption: 'የምእመናን የጋራ ጸሎትና መንፈሳዊ ጉባኤ', sortOrder: 2 },
+          { imageUrl: '/images/gallery/gallery-youth-2.jpg', title: 'Youth Choir with Kebero & Tsenatsil', caption: 'የወጣቶች መዘምራን በከበሮና በጸናጽል ዝማሬ', sortOrder: 2 },
+          { imageUrl: '/images/gallery/gallery-youth-3.jpg', title: 'Sunday School Youth Bible Study Circle', caption: 'የወጣቶች የመጽሐፍ ቅዱስ ጥናትና ውይይት', sortOrder: 3 },
+          { imageUrl: '/images/events/event-1.jpg', title: 'Youth Spiritual Teaching Seminar', caption: 'የወጣቶች መንፈሳዊ ትምህርት ጉባኤ', sortOrder: 4 },
+          { imageUrl: '/images/gallery/gallery-youth-4.jpg', title: 'Children Sunday School Classroom', caption: 'የሕፃናት የሰንበት ትምህርት ቤት ክፍል', sortOrder: 5 },
+          { imageUrl: '/images/gallery/gallery-youth-5.jpg', title: 'Youth Charity & Book Outreach Drive', caption: 'የወጣቶች የበጎ አድራጎትና የመጻሕፍት ድጋፍ', sortOrder: 6 },
+        ],
+      },
+      {
+        title: 'Community & Sanctuary Life',
+        description: 'Multi-generational fellowship, hospitality, and daily parish life.',
+        coverImageUrl: '/images/gallery/gallery-community-2.jpg',
+        eventDate: new Date('2026-03-01'),
+        isPublished: true,
+        photos: [
+          { imageUrl: '/images/gallery/gallery-community-1.jpg', title: 'Congregation Fellowship & Prayer', caption: 'የምእመናን የጋራ ጸሎትና መንፈሳዊ ጉባኤ', sortOrder: 1 },
+          { imageUrl: '/images/gallery/gallery-community-2.jpg', title: 'Parish Courtyard Hospitality & Bread Table', caption: 'የምእመናን ፍቅር ማዕድና የቡና ሥነ-ሥርዓት', sortOrder: 2 },
+          { imageUrl: '/images/gallery/gallery-community-3.jpg', title: 'Golden Hour Sanctuary & Courtyard', caption: 'የደብረ ዲዮስቆሮስ መቅደስና ቅጽረ ግቢ', sortOrder: 3 },
+          { imageUrl: '/images/about-church.jpg', title: 'Historic Church Facade & Bell Tower', caption: 'የቅዱስ ቤተክርስቲያን ሕንፃና መንፈሳዊ ግርማ', sortOrder: 4 },
+          { imageUrl: '/images/gallery-6.jpg', title: 'Evening Prayer & Sanctuary Candlelight', caption: 'የምሽት ጸሎትና የቤተ መቅደስ ብርሃን', sortOrder: 5 },
+          { imageUrl: '/images/announcement-1.jpg', title: 'Parish Assembly & Spiritual Blessing', caption: 'የምእመናን ጉባኤና መንፈሳዊ ቡራኬ', sortOrder: 6 },
         ],
       },
     ];
