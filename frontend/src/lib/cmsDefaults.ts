@@ -686,7 +686,7 @@ export const INITIAL_PAGES_DATA: Record<string, PageDef> = {
         nohide: true,
         f: [
           { l: 'Title', v: 'Announcements', am: 'ማስታወቂያ' },
-          { l: 'Subtitle', v: 'News and notices from the church community.' },
+          { l: 'Subtitle', v: 'Parish News, Liturgical Notices & Community Updates', am: 'የቤተክርስቲያን ዜናዎች፣ የቅዳሴ መረጃዎችና የማኅበረሰብ ማስታወቂያዎች' },
         ],
       },
       {
@@ -805,9 +805,9 @@ export const INITIAL_PAGES_DATA: Record<string, PageDef> = {
         k: 'text',
         nohide: true,
         f: [
-          { l: 'Title', v: 'Mezmur', am: 'መዝሙር' },
-          { l: 'Intro', v: 'Listen to spiritual hymns and sacred songs from the Ethiopian Orthodox tradition.', a: true },
-          { l: 'Button', v: 'Browse all mezmur' },
+          { l: 'Title', v: 'Sacred Mezmur Library', am: 'ቅዱስ የመዝሙር መዝገብ' },
+          { l: 'Intro', v: 'Discover Ethiopian Orthodox spiritual hymns organized by religious feast days, Gubae gatherings, and devotion to Saint Mary and Saint Tekle Haymanot.', a: true, am: 'በአክብሮት በዓላት፣ በጉባኤ መዝሙራት፣ በእመቤታችን ቅድስት ድንግል ማርያም እና በቅዱስ ተክለ ሃይማኖት መዝሙራት የተደራጁ መንፈሳዊ መዝሙራትን ያግኙ።' },
+          { l: 'Button', v: 'Explore Collections', am: 'ክፍሎችን ያስሱ' },
         ],
       },
       {
@@ -869,10 +869,11 @@ export const INITIAL_PAGES_DATA: Record<string, PageDef> = {
         k: 'text',
         nohide: true,
         f: [
-          { l: 'Eyebrow', v: 'Sunday School & Spiritual Teaching' },
-          { l: 'Title', v: 'Teachings', am: 'ትምህርት' },
-          { l: 'Intro', v: 'Watch lessons, read study guides, and grow in the Ethiopian Orthodox faith at every age.', a: true },
-          { l: 'Button', v: 'Browse all teachings' },
+          { l: 'Eyebrow', v: 'Student Resource Library · Free Parish Access', am: 'የተማሪዎች የትምህርት ማዕከል · ነፃ የደብር አገልግሎት' },
+          { l: 'Title', v: 'Learning Materials', am: 'የትምህርት መጻሕፍት' },
+          { l: 'Subtitle', v: 'Printable guides, video lessons & audio teachings', am: 'የሚታተሙ መመሪያዎች፣ የቪዲዮ እና የድምፅ ትምህርቶች' },
+          { l: 'Intro', v: "Download structured Ge'ez and English PDF study guides, watch Sunday School video lessons, and listen to patristic audio teachings organized by curriculum track for students and families.", a: true, am: 'ለተማሪዎችና ለቤተሰቦች በሥርዓተ ትምህርት የተደራጁ የግዕዝና የእንግሊዝኛ PDF መመሪያዎችን ያውርዱ፣ የሰንበት ትምህርት ቤት ቪዲዮዎችን ይመልከቱ፣ የአበው ትምህርቶችንም በድምፅ ያዳምጡ።' },
+          { l: 'Button', v: 'Browse all materials', am: 'ሁሉንም ትምህርቶች ይመልከቱ' },
         ],
       },
       {

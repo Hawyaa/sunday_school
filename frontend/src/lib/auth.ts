@@ -106,6 +106,46 @@ export function clearSession() {
   window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
+let pendingRefresh: Promise<Session | null> | null = null;
+
+/** Refresh expired admin access token using single-flight deduplication */
+export async function refreshSession(): Promise<Session | null> {
+  if (typeof window === 'undefined') return null;
+  if (pendingRefresh) return pendingRefresh;
+
+  const current = getSession();
+  if (!current?.refreshToken || current.role === 'member') {
+    return null;
+  }
+
+  pendingRefresh = (async () => {
+    try {
+      const res = await fetch(`${API}/api/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: current.refreshToken }),
+      });
+      if (!res.ok) return null;
+      const json = await res.json().catch(() => ({}));
+      const d = json?.data ?? json;
+      if (!d?.accessToken) return null;
+      const updated: Session = {
+        ...current,
+        accessToken: d.accessToken,
+        refreshToken: d.refreshToken || current.refreshToken,
+      };
+      saveSession(updated);
+      return updated;
+    } catch {
+      return null;
+    } finally {
+      pendingRefresh = null;
+    }
+  })();
+
+  return pendingRefresh;
+}
+
 /* ── helpers ────────────────────────────────────────────────────────────── */
 
 async function post(path: string, body: unknown) {

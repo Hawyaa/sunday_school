@@ -361,7 +361,7 @@
             },
             {
               "l": "Church hero photo",
-              "v": "/images/about-church.jpg",
+              "v": "/api/cms/upload?file=download__14_-1797765581230.jpeg",
               "img": true,
               "accept": "image/*"
             },
@@ -1103,7 +1103,7 @@
             },
             {
               "l": "Church hero photo",
-              "v": "/images/about-church.jpg",
+              "v": "/api/cms/upload?file=download__14_-1797765581230.jpeg",
               "img": true,
               "accept": "image/*"
             },
@@ -1577,6 +1577,24 @@
   "pagePermissions": {},
   "auditLogs": [
     {
+      "id": "audit-1797758924879-0sgal",
+      "timestamp": "2026-12-20T09:28:44.879Z",
+      "who": "Super Administrator",
+      "action": "Publish Page",
+      "target": "Page: about",
+      "details": "Published live changes to \"about\"",
+      "category": "Content"
+    },
+    {
+      "id": "audit-1797758923633-t4vjf",
+      "timestamp": "2026-12-20T09:28:43.633Z",
+      "who": "Super Administrator",
+      "action": "Publish Page",
+      "target": "Page: about",
+      "details": "Published live changes to \"about\"",
+      "category": "Content"
+    },
+    {
       "id": "audit-1796140958152-bherv",
       "timestamp": "2026-12-01T16:02:38.152Z",
       "who": "Super Administrator",
@@ -1631,5 +1649,5 @@
       "category": "Settings"
     }
   ],
-  "updatedAt": "2026-12-01T16:02:38.154Z"
+  "updatedAt": "2026-12-20T13:53:10.814Z"
 }

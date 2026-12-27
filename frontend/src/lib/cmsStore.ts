@@ -4,7 +4,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { API, getSession } from '@/lib/auth';
+import { API, getSession, refreshSession } from '@/lib/auth';
 import {
   INITIAL_PAGES_DATA,
   type PageDef,
@@ -144,11 +144,24 @@ function writeLs(key: string, val: unknown) {
   }
 }
 
-function authHeaders(): Record<string, string> {
-  const s = getSession();
+function authHeaders(tokenOverride?: string): Record<string, string> {
+  const token = tokenOverride ?? getSession()?.accessToken;
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (s?.accessToken) headers.Authorization = `Bearer ${s.accessToken}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
+}
+
+/** Fetch Express endpoint with automatic single-flight JWT refresh on 401 */
+async function fetchAdminWithRefresh(
+  url: string,
+  buildInit: (token?: string) => RequestInit
+): Promise<Response> {
+  const session = getSession();
+  const res = await fetch(url, buildInit(session?.accessToken));
+  if (res.status !== 401) return res;
+  const refreshed = await refreshSession();
+  if (!refreshed?.accessToken) return res;
+  return fetch(url, buildInit(refreshed.accessToken));
 }
 
 export function mergePageWithDefaults(slug: string, override?: PageDef | null): PageDef {
@@ -207,18 +220,14 @@ export function mergePageWithDefaults(slug: string, override?: PageDef | null): 
 
 /** Upload an image, video, audio, or PDF file to the backend (with local Next.js API fallback) */
 export async function uploadCmsFile(file: File): Promise<{ url: string; filename: string; originalName: string }> {
-  const session = getSession();
-  const form = new FormData();
-  form.append('file', file);
-
-  // 1. Try Express backend /api/upload
+  // 1. Try Express backend /api/upload (auto-refreshing expired JWT if needed)
   try {
-    const headers: Record<string, string> = {};
-    if (session?.accessToken) headers.Authorization = `Bearer ${session.accessToken}`;
-    const res = await fetch(`${API}/api/upload`, {
-      method: 'POST',
-      headers,
-      body: form,
+    const res = await fetchAdminWithRefresh(`${API}/api/upload`, (token) => {
+      const form = new FormData();
+      form.append('file', file);
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      return { method: 'POST', headers, body: form };
     });
     if (res.ok) {
       const json = await res.json();
@@ -232,7 +241,7 @@ export async function uploadCmsFile(file: File): Promise<{ url: string; filename
       }
     }
   } catch {
-    // fallback to Next.js upload route
+    // fallback to Next.js upload route when backend is unreachable
   }
 
   // 2. Fallback to Next.js /api/cms/upload
@@ -314,7 +323,10 @@ export async function fetchAdminCmsPages(): Promise<{
   const localPerms = readLs<Record<string, Record<string, string>>>(LS_PAGE_PERMS, {});
 
   try {
-    const res = await fetch(`${API}/api/cms/pages`, { headers: authHeaders(), cache: 'no-store' });
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/pages`, (token) => ({
+      headers: authHeaders(token),
+      cache: 'no-store',
+    }));
     if (res.ok) {
       const json = await res.json();
       const d = json?.data;
@@ -375,23 +387,32 @@ export async function saveCmsPage(
   }
 
   let savedToBackend = false;
+  let authErrorMsg: string | null = null;
   try {
-    const res = await fetch(`${API}/api/cms/pages/${encodeURIComponent(slug)}`, {
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/pages/${encodeURIComponent(slug)}`, (token) => ({
       method: 'PUT',
-      headers: authHeaders(),
+      headers: authHeaders(token),
       body: JSON.stringify({ page, visibleSections, publish }),
-    });
-    if (res.ok) savedToBackend = true;
+    }));
+    if (res.ok) {
+      savedToBackend = true;
+    } else if (res.status === 401 || res.status === 403) {
+      const errJson = await res.json().catch(() => ({}));
+      authErrorMsg = errJson?.message || 'Your admin session expired. Please sign in again to publish live.';
+    }
   } catch {
-    // fallback to Next API
+    // fallback to Next API when backend is unreachable
   }
 
-  if (!savedToBackend) {
-    await fetch('/api/cms', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'page', slug, page, visibleSections, publish }),
-    }).catch(() => {});
+  // Always mirror into Next /api/cms store so server-side fallback stays synced
+  await fetch('/api/cms', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'page', slug, page, visibleSections, publish }),
+  }).catch(() => {});
+
+  if (!savedToBackend && authErrorMsg) {
+    throw new Error(authErrorMsg);
   }
 
   broadcastCmsUpdate(publish ? `publish:${slug}` : `draft:${slug}`);
@@ -420,11 +441,11 @@ export async function saveCmsSettings(settings: CmsSettings): Promise<CmsSetting
   writeLs(LS_SETTINGS, settings);
   let saved = false;
   try {
-    const res = await fetch(`${API}/api/cms/settings`, {
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/settings`, (token) => ({
       method: 'PUT',
-      headers: authHeaders(),
+      headers: authHeaders(token),
       body: JSON.stringify(settings),
-    });
+    }));
     if (res.ok) saved = true;
   } catch {
     // fallback
@@ -444,7 +465,10 @@ export async function saveCmsSettings(settings: CmsSettings): Promise<CmsSetting
 export async function fetchCmsRoles(): Promise<CmsRole[]> {
   const local = readLs<CmsRole[]>(LS_ROLES, DEFAULT_CMS_ROLES);
   try {
-    const res = await fetch(`${API}/api/cms/roles`, { headers: authHeaders(), cache: 'no-store' });
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/roles`, (token) => ({
+      headers: authHeaders(token),
+      cache: 'no-store',
+    }));
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json?.data?.roles)) {
@@ -469,11 +493,11 @@ export async function fetchCmsRoles(): Promise<CmsRole[]> {
 
 export async function createCmsRole(role: { name: string; description?: string; perms: number[] }): Promise<CmsRole> {
   try {
-    const res = await fetch(`${API}/api/cms/roles`, {
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/roles`, (token) => ({
       method: 'POST',
-      headers: authHeaders(),
+      headers: authHeaders(token),
       body: JSON.stringify(role),
-    });
+    }));
     const json = await res.json().catch(() => ({}));
     if (res.ok && json?.data) {
       const current = readLs<CmsRole[]>(LS_ROLES, DEFAULT_CMS_ROLES);
@@ -520,11 +544,11 @@ export async function updateCmsRole(id: string, patch: Partial<CmsRole>): Promis
 
   let saved = false;
   try {
-    const res = await fetch(`${API}/api/cms/roles/${encodeURIComponent(id)}`, {
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/roles/${encodeURIComponent(id)}`, (token) => ({
       method: 'PUT',
-      headers: authHeaders(),
+      headers: authHeaders(token),
       body: JSON.stringify(patch),
-    });
+    }));
     if (res.ok) saved = true;
   } catch {
     // fallback
@@ -546,10 +570,10 @@ export async function deleteCmsRole(id: string): Promise<void> {
 
   let saved = false;
   try {
-    const res = await fetch(`${API}/api/cms/roles/${encodeURIComponent(id)}`, {
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/roles/${encodeURIComponent(id)}`, (token) => ({
       method: 'DELETE',
-      headers: authHeaders(),
-    });
+      headers: authHeaders(token),
+    }));
     if (res.ok) saved = true;
   } catch {
     // fallback
@@ -568,11 +592,11 @@ export async function savePagePermissions(pagePermissions: Record<string, Record
   writeLs(LS_PAGE_PERMS, pagePermissions);
   let saved = false;
   try {
-    const res = await fetch(`${API}/api/cms/page-permissions`, {
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/page-permissions`, (token) => ({
       method: 'PUT',
-      headers: authHeaders(),
+      headers: authHeaders(token),
       body: JSON.stringify({ pagePermissions }),
-    });
+    }));
     if (res.ok) saved = true;
   } catch {
     // fallback
@@ -589,7 +613,10 @@ export async function savePagePermissions(pagePermissions: Record<string, Record
 
 export async function fetchCmsAuditLogs(): Promise<CmsAuditEntry[]> {
   try {
-    const res = await fetch(`${API}/api/cms/audit`, { headers: authHeaders(), cache: 'no-store' });
+    const res = await fetchAdminWithRefresh(`${API}/api/cms/audit`, (token) => ({
+      headers: authHeaders(token),
+      cache: 'no-store',
+    }));
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json?.data)) return json.data;

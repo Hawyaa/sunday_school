@@ -26,7 +26,7 @@ import { EventItem } from '@/components/events/EventCard';
 import { EventIcon } from '@/components/events/EventIcons';
 import { fetchEvents } from '@/services/events';
 import { fetchSchedules } from '@/services/schedule';
-import { useCmsPage, getSection, getFieldVal } from '@/lib/cmsStore';
+import { useCmsPage, getSection, getFieldVal, resolveMediaUrl } from '@/lib/cmsStore';
 import './events.css';
 
 export interface ChurchEvent extends EventItem {
@@ -273,14 +273,6 @@ const PAST_CELEBRATIONS: PastCelebration[] = [
   },
 ];
 
-const CATEGORIES = [
-  'Church Programs',
-  'Teaching',
-  'Community Service',
-  'Church Building',
-  'Feast Celebration',
-];
-
 export default function EventsPage() {
   const { locale } = useAppStore();
   const isAm = locale === 'am';
@@ -297,7 +289,6 @@ export default function EventsPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'timeline'>('grid');
   const [modalEvent, setModalEvent] = useState<EventItem | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [spotlightIdx, setSpotlightIdx] = useState<number>(0);
 
   useEffect(() => {
     // Fetch real events from database
@@ -367,24 +358,6 @@ export default function EventsPage() {
       .catch(() => {});
   }, []);
 
-  // Spotlight / Carousel Events (Active, Previous & Next)
-  const safeSpotlightIdx = eventsList.length > 0 ? spotlightIdx % eventsList.length : 0;
-  const spotlightEvent = eventsList[safeSpotlightIdx] || eventsList[0];
-  const prevSpotlightEvent =
-    eventsList[(safeSpotlightIdx - 1 + eventsList.length) % eventsList.length] || spotlightEvent;
-  const nextSpotlightEvent =
-    eventsList[(safeSpotlightIdx + 1) % eventsList.length] || spotlightEvent;
-
-  const handlePrevSpotlight = () => {
-    if (eventsList.length <= 1) return;
-    setSpotlightIdx((prev) => (prev - 1 + eventsList.length) % eventsList.length);
-  };
-
-  const handleNextSpotlight = () => {
-    if (eventsList.length <= 1) return;
-    setSpotlightIdx((prev) => (prev + 1) % eventsList.length);
-  };
-
   // Filtered Events
   const filteredEvents = useMemo(() => {
     return eventsList.filter((e) => {
@@ -451,213 +424,69 @@ export default function EventsPage() {
       <Header />
 
       <main>
-        {/* ── 1. TICKET CAROUSEL HERO SECTION ── */}
-        <section className="ev-ticket-hero">
-          <div className="ev-ticket-hero-inner">
-            {/* Centered Church Header Content */}
-            <div className="ev-ticket-head">
-              <nav className="ev-ticket-crumb" aria-label="Breadcrumb">
-                <Link href="/">{isAm ? 'መነሻ' : 'Home'}</Link>
-                <span className="sep">›</span>
-                <span>{isAm ? 'መርሐ ግብራት' : 'Events'}</span>
-                <span className="sep">›</span>
-                <span className="ev-ticket-pill">
-                  • {getFieldVal(hSec, 'Eyebrow', isAm ? 'የቤተክርስቲያን መርሐ ግብራት' : 'Church Events', isAm)} •
-                </span>
-              </nav>
+        {/* ── 1. BANNER HERO SECTION ── */}
+        <section
+          aria-labelledby="events-banner-title"
+          className="ev-banner-hero"
+        >
+          <img
+            src={
+              resolveMediaUrl(
+                getFieldVal(hSec, 'Hero photo', '/images/events/hero.jpg', false)
+              ) || '/images/events/hero.jpg'
+            }
+            alt={
+              isAm
+                ? 'በደብረ ዲዮስቆሮስ ቤተክርስቲያን የመንፈሳዊ ጉባኤና የበዓል አከባበር'
+                : 'Candlelit Ethiopian Orthodox church interior during parish celebration'
+            }
+            className="ev-banner-bg"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.includes('featured.jpg')) {
+                img.src = '/images/events/featured.jpg';
+              }
+            }}
+          />
+          <div className="ev-banner-overlay" aria-hidden="true" />
 
-              <h1 className="ev-ticket-title">
-                {isAm ? (
-                  <>
-                    መንፈሳዊ <em>ጉባኤያትና</em> በዓላት
-                  </>
-                ) : (
-                  <>
-                    Upcoming <em>Events</em> &amp; Gatherings
-                  </>
-                )}
-              </h1>
+          <div className="ev-banner-content">
+            <h1 id="events-banner-title" className="ev-banner-title">
+              {getFieldVal(
+                hSec,
+                'Title',
+                isAm ? 'መንፈሳዊ ጉባኤያትና በዓላት' : 'Upcoming Events & Gatherings',
+                isAm
+              )}
+            </h1>
 
-              <p className="ev-ticket-sub">
-                {getFieldVal(
-                  hSec,
-                  'Tagline',
-                  isAm
-                    ? 'በአንድነት እንሰብሰብ፤ እናምልክ፤ በፍቅር እናገልግል።'
-                    : 'Gather. Worship. Serve together.',
-                  isAm
-                )}
-              </p>
-            </div>
+            <p className="ev-banner-desc">
+              {(() => {
+                const defaultHeroCopy = isAm
+                  ? 'በደብረ ዲዮስቆሮስ የበዓላት አከባበር፣ የወጣቶች ትምህርት ጉባኤያትና የማኅበረሰብ አገልግሎት መርሐ ግብራት በአንድነት እንሰብሰብ፣ እናምልክ፣ በፍቅርም እናገልግል።'
+                  : 'Gather, worship, and serve together across our liturgical feasts, youth seminars, and community fellowship at Debre Dioskoros in Addis Ababa.';
+                const cmsTagline = getFieldVal(hSec, 'Tagline', '', isAm).trim();
+                if (!cmsTagline || cmsTagline === 'Gather. Worship. Serve together.') {
+                  return defaultHeroCopy;
+                }
+                return cmsTagline;
+              })()}
+            </p>
 
-            {/* 3-Card Ticket Carousel Row */}
-            <div className="ev-ticket-carousel">
-              {/* Left Peeking Card (Image Side) */}
-              <div className="ev-peek-card ev-peek-left" aria-hidden="true">
-                <img
-                  src={prevSpotlightEvent.img || '/images/events/hero.jpg'}
-                  alt=""
-                  onError={(e) => {
-                    const img = e.currentTarget;
-                    if (!img.src.includes('featured.jpg')) {
-                      img.src = '/images/events/featured.jpg';
-                    }
-                  }}
-                />
-              </div>
-
-              {/* Active Center Ticket Spotlight Card */}
-              <div className="ev-ticket-stage">
-                <button
-                  type="button"
-                  className="ev-ticket-arrow ev-ticket-arrow-prev"
-                  onClick={handlePrevSpotlight}
-                  aria-label={isAm ? 'ቀዳሚ መርሐ ግብር' : 'Previous event'}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                </button>
-
-                <div className="ev-ticket-drop">
-                  <article className="ev-ticket-card" aria-label={isAm ? 'ተመራጭ መርሐ ግብር' : 'Featured Event'}>
-                    {/* Left Content Half */}
-                    <div className="ev-ticket-body">
-                      <div>
-                        <div className="ev-ticket-cat">
-                          {isAm ? spotlightEvent.catAm : spotlightEvent.cat}
-                        </div>
-                        <h2 className="ev-ticket-name">
-                          {isAm ? spotlightEvent.titleAm : spotlightEvent.title}
-                        </h2>
-                        <p className="ev-ticket-desc">
-                          {isAm ? spotlightEvent.placeAm : spotlightEvent.place}
-                          {(isAm ? spotlightEvent.descriptionAm : spotlightEvent.description)
-                            ? ` — ${isAm ? spotlightEvent.descriptionAm : spotlightEvent.description}`
-                            : ''}
-                        </p>
-
-                        <div className="ev-ticket-meta">
-                          <span>
-                            <EventIcon name="cal" className="w-4 h-4" />
-                            <span>
-                              {isAm ? spotlightEvent.monthStrAm : spotlightEvent.monthStr} {spotlightEvent.d}
-                            </span>
-                          </span>
-                          <span>
-                            <EventIcon name="clock" className="w-4 h-4" />
-                            <span>{spotlightEvent.time}</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="ev-ticket-actions">
-                        <button
-                          type="button"
-                          className="ev-ticket-btn-gold"
-                          onClick={() => setModalEvent(spotlightEvent)}
-                        >
-                          {isAm ? 'ሙሉ ዝርዝር ይመልከቱ' : 'View Full Details'}
-                        </button>
-                        <button
-                          type="button"
-                          className="ev-ticket-btn-cal"
-                          onClick={() => downloadIcs(spotlightEvent)}
-                        >
-                          {isAm ? 'ወደ ካላንደር መዝግብ' : 'Add to Calendar'}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Right Photo Half with Perforated Dashed Divider */}
-                    <div className="ev-ticket-media">
-                      <div className="ev-ticket-photo-box">
-                        <img
-                          src={spotlightEvent.img || '/images/events/featured.jpg'}
-                          alt={isAm ? spotlightEvent.titleAm : spotlightEvent.title}
-                          onError={(e) => {
-                            const img = e.currentTarget;
-                            if (!img.src.includes('featured.jpg')) {
-                              img.src = '/images/events/featured.jpg';
-                            }
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </article>
-                </div>
-
-                <button
-                  type="button"
-                  className="ev-ticket-arrow ev-ticket-arrow-next"
-                  onClick={handleNextSpotlight}
-                  aria-label={isAm ? 'ቀጣይ መርሐ ግብር' : 'Next event'}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Right Peeking Card (Text Side) */}
-              <div className="ev-peek-card ev-peek-right" aria-hidden="true">
-                <div>
-                  <div className="ev-peek-cat">
-                    {isAm ? nextSpotlightEvent.catAm : nextSpotlightEvent.cat}
-                  </div>
-                  <div className="ev-peek-title">
-                    {isAm ? nextSpotlightEvent.titleAm : nextSpotlightEvent.title}
-                  </div>
-                  <div className="ev-peek-place">
-                    {isAm ? nextSpotlightEvent.placeAm : nextSpotlightEvent.place}
-                  </div>
-                  <div className="ev-peek-dt">
-                    {isAm ? nextSpotlightEvent.monthStrAm : nextSpotlightEvent.monthStr} {nextSpotlightEvent.d} • {nextSpotlightEvent.time}
-                  </div>
-                </div>
-                <span className="ev-peek-cta">
-                  {isAm ? 'ሙሉ ዝርዝር ይመልከቱ' : 'View Full Details'}
-                </span>
-              </div>
+            <div className="ev-banner-action">
+              <a href="#events-list" className="ev-banner-cta">
+                <EventIcon name="cal" className="w-4 h-4" />
+                <span>{isAm ? 'መርሐ ግብራትን ይመልከቱ ↓' : 'Browse Events ↓'}</span>
+              </a>
             </div>
           </div>
         </section>
 
-        <div className="w">
-          {/* ── 2. DISCOVERY TOOLBAR: CATEGORIES, SEARCH, VIEW MODE ── */}
+        <div id="events-list" className="w ev-list-anchor">
+          {/* ── 2. DISCOVERY TOOLBAR: SEARCH, CATEGORY DROPDOWN, VIEW MODE ── */}
           <div className="ev-toolbar-fresh">
-            {/* Category Pills */}
-            <div className="ev-cat-pills" role="tablist" aria-label="Event Categories">
-              <button
-                type="button"
-                className={`ev-pill-btn ${selectedCat === '' ? 'active' : ''}`}
-                onClick={() => setSelectedCat('')}
-              >
-                {isAm ? 'ሁሉም' : 'All Events'}
-                <i>{ALL_EVENTS.length}</i>
-              </button>
-
-              {CATEGORIES.map((cat) => {
-                const count = ALL_EVENTS.filter((e) => e.cat === cat).length;
-                const isSel = selectedCat === cat;
-                const catAm = ALL_EVENTS.find((e) => e.cat === cat)?.catAm || cat;
-
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    className={`ev-pill-btn ${isSel ? 'active' : ''}`}
-                    onClick={() => setSelectedCat(isSel ? '' : cat)}
-                  >
-                    {isAm ? catAm : cat}
-                    <i>{count}</i>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right Tools: Search & Switcher */}
-            <div className="ev-toolbar-right">
+            {/* Search & Category Filter Dropdown */}
+            <div className="ev-toolbar-left">
               <div className="ev-search-pill">
                 <span className="icon">
                   <EventIcon name="search" className="w-4 h-4" />
@@ -680,6 +509,37 @@ export default function EventsPage() {
                   </button>
                 )}
               </div>
+
+              <div className="ev-cat-select-wrap">
+                <select
+                  value={selectedCat}
+                  onChange={(e) => setSelectedCat(e.target.value)}
+                  aria-label={isAm ? 'የመርሐ ግብር ምድብ' : 'Filter by category'}
+                  className={`ev-cat-select ${selectedCat ? 'active' : ''}`}
+                >
+                  <option value="">
+                    {isAm ? 'ሁሉም መርሐ ግብራት' : 'All Events'} ({eventsList.length})
+                  </option>
+                  {Array.from(
+                    new Set(eventsList.map((e) => e.cat).filter(Boolean))
+                  ).map((cat) => {
+                    const count = eventsList.filter((e) => e.cat === cat).length;
+                    const catAm = eventsList.find((e) => e.cat === cat)?.catAm || cat;
+                    return (
+                      <option key={cat} value={cat}>
+                        {isAm ? catAm : cat} ({count})
+                      </option>
+                    );
+                  })}
+                </select>
+                <span className="ev-cat-select-arrow" aria-hidden="true">
+                  <EventIcon name="chev" className="w-4 h-4" />
+                </span>
+              </div>
+            </div>
+
+            {/* Right Tools: View Switcher */}
+            <div className="ev-toolbar-right">
 
               {/* View Switcher */}
               <div className="ev-view-switch">
@@ -721,8 +581,8 @@ export default function EventsPage() {
           <div className="ev-status-bar">
             <span>
               {isAm
-                ? `${filteredEvents.length} ከ${ALL_EVENTS.length} መርሐ ግብራት ታይተዋል`
-                : `Showing ${filteredEvents.length} of ${ALL_EVENTS.length} events`}
+                ? `${filteredEvents.length} ከ${eventsList.length} መርሐ ግብራት ታይተዋል`
+                : `Showing ${filteredEvents.length} of ${eventsList.length} events`}
             </span>
             {(selectedCat || searchQuery) && (
               <button

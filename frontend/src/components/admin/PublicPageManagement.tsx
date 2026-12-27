@@ -299,7 +299,7 @@ const INITIAL_PAGES: Record<string, PageDef> = {
         nohide: true,
         f: [
           { l: 'Title', v: 'Announcements', am: 'ማስታወቂያ' },
-          { l: 'Subtitle', v: 'News and notices from the church community.' },
+          { l: 'Subtitle', v: 'Parish News, Liturgical Notices & Community Updates', am: 'የቤተክርስቲያን ዜናዎች፣ የቅዳሴ መረጃዎችና የማኅበረሰብ ማስታወቂያዎች' },
         ],
       },
       {

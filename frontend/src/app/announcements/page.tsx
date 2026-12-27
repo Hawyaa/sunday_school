@@ -202,6 +202,7 @@ export default function AnnouncementsPage() {
   const [isAm, setIsAm] = useState(false);
   const [bodies, setBodies] = useState<Record<string, string>>({});
   const [visibleCount, setVisibleCount] = useState<number>(8);
+  const [activeStripIdx, setActiveStripIdx] = useState<number>(0);
   const lastFocus = useRef<HTMLElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -316,75 +317,72 @@ export default function AnnouncementsPage() {
 
       <main id="main" className="flex-1">
         {/* ─────────────────────────────────────────────────────────────
-            1. HERO SECTION (Classic Notice Board with 3 Pinned Paper Cards)
+            1. HERO SECTION (Editorial Strip on Warm Ivory Surface)
             ───────────────────────────────────────────────────────────── */}
-        <section className="an-hero-section" aria-label="Announcements Hero">
+        <section className="an-hero-section" aria-labelledby="announcements-strip-heading">
           <div className="an-hero-inner">
-            <div className="an-hero-top-row">
-              <nav className="an-hero-crumb" aria-label="Breadcrumb">
-                <Link href="/">{isAm ? 'መነሻ' : 'Home'}</Link>
-                <span className="an-hero-crumb-sep">/</span>
-                <span className="an-hero-crumb-active">
-                  {isAm ? 'ማስታወቂያዎች' : 'Announcements'}
-                </span>
-              </nav>
-              <span className="an-hero-dot-sep" aria-hidden="true">•</span>
+            <header className="an-hero-header-block">
               <span className="an-hero-kicker">
-                {isAm ? 'ይፋዊ መረጃዎችና ጥሪዎች' : 'NEWS & NOTICES'}
+                {isAm ? 'የቅርብ ጊዜ ማስታወቂያዎች' : 'Latest Announcements'}
               </span>
-            </div>
 
-            <div className="an-hero-header-block">
-              <h1 className="an-hero-title">
-                {getFieldVal(hSec, 'Title', isAm ? 'የሰንበት ት/ቤት ማስታወቂያዎች' : 'Announcements', false)}
+              <h1 id="announcements-strip-heading" className="an-hero-title">
+                {getFieldVal(hSec, 'Title', isAm ? 'ማስታወቂያዎች' : 'Announcements', isAm)}
               </h1>
-
-              <div className="an-hero-am-title">
-                {getFieldVal(hSec, 'Title', 'ማስታወቂያ', true)}
-              </div>
 
               <p className="an-hero-subtitle">
                 {getFieldVal(
                   hSec,
                   'Subtitle',
                   isAm
-                    ? 'ከደብረ ዲዮስቆሮስ ቤተክርስቲያን ማኅበረሰብ የወጡ ወቅታዊ ማስታወቂያዎችና ጥሪዎች።'
-                    : 'News and notices from the church community.',
+                    ? 'የቤተክርስቲያን ዜናዎች፣ የቅዳሴ መረጃዎችና የማኅበረሰብ ማስታወቂያዎች'
+                    : 'Parish News, Liturgical Notices & Community Updates',
                   isAm
                 )}
               </p>
-            </div>
+            </header>
 
-            {/* 3 Pinned Notice Cards (Left & Right Gently Angled Like Real Pinned Paper) */}
-            <div className="an-pinned-grid" role="region" aria-label="Featured Pinned Announcements">
-              {pinnedHeroCards.map((p, idx) => (
-                <article
-                  key={p.id || idx}
-                  className={`an-pinned-card an-pinned-tilt-${idx % 3}`}
-                >
-                  {/* Realistic 3D Brass Pushpin */}
-                  <div className="an-pinned-seal" aria-hidden="true">
-                    <span className="an-pinned-seal-core" />
-                  </div>
-
-                  <div>
-                    <div className="an-pinned-date">
-                      {p.dateHero || (idx === 0 ? 'Meskerem 10' : idx === 1 ? 'Meskerem 12' : 'Meskerem 20')}
-                    </div>
-                    <h2 className="an-pinned-title">{p.title}</h2>
-                  </div>
-
+            {/* 3-Card Horizontal Editorial Strip */}
+            <div className="an-strip-grid" role="region" aria-label="Featured Pinned Announcements">
+              {pinnedHeroCards.map((p, idx) => {
+                const stripCat =
+                  p.category && p.category !== 'Business' && p.category !== 'Topics'
+                    ? p.category
+                    : idx === 0
+                    ? 'Liturgy'
+                    : idx === 1
+                    ? 'Youth'
+                    : 'Outreach';
+                return (
                   <button
+                    key={p.id || idx}
                     type="button"
-                    className="an-pinned-link"
+                    data-index={idx}
+                    className={`an-strip-card ${activeStripIdx === idx ? 'is-active' : ''}`}
+                    onMouseEnter={() => setActiveStripIdx(idx)}
+                    onFocus={() => setActiveStripIdx(idx)}
                     onClick={(e) => openItem(p, e.currentTarget)}
                   >
-                    {isAm ? 'አንብብ' : 'Read'}
-                    <span className="sr-only"> — {p.title}</span>
-                    <span aria-hidden="true">→</span>
+                    <h2 className="an-strip-card-title">{p.title}</h2>
+
+                    <div className="an-strip-card-foot">
+                      <span className="an-strip-card-date">
+                        {p.dateHero || (idx === 0 ? 'Meskerem 10' : idx === 1 ? 'Meskerem 12' : 'Meskerem 20')}
+                      </span>
+                      <span className="an-strip-card-cat">{stripCat}</span>
+                    </div>
                   </button>
-                </article>
-              ))}
+                );
+              })}
+            </div>
+
+            {/* Bottom Editorial Progress Track */}
+            <div className="an-strip-track" aria-hidden="true">
+              <div
+                id="strip-progress"
+                className="an-strip-progress"
+                style={{ transform: `translateX(${activeStripIdx * 100}%)` }}
+              />
             </div>
           </div>
         </section>

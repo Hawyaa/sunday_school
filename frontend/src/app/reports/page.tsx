@@ -8,7 +8,7 @@ import { useReportsData } from '@/hooks/useReportsData';
 import { useAppStore } from '@/lib/store';
 import { ReportViewer } from '@/components/reports/ReportViewer';
 import type { ChurchReport } from '@/types/report';
-import { useCmsPage, getSection, getFieldVal } from '@/lib/cmsStore';
+import { useCmsPage, getSection, getFieldVal, resolveMediaUrl } from '@/lib/cmsStore';
 import './reports.css';
 
 export default function ReportsPage() {
@@ -95,53 +95,118 @@ export default function ReportsPage() {
       <Header />
 
       <main className="flex-1">
-        <div className="w hero">
-          {/* Breadcrumb */}
-          <div className="crumb">
-            <Link href="/">{isAm ? 'መነሻ' : 'Home'}</Link> › <b>{isAm ? 'ሪፖርቶች' : 'Reports'}</b>
-          </div>
+        {/* ── Blurred Atmospheric Sanctuary Hero Section ── */}
+        <div className="rp-banner-hero">
+          <img
+            src={
+              resolveMediaUrl(
+                getFieldVal(hSec, 'Hero photo', '/images/events/hero.jpg', false)
+              ) || '/images/events/hero.jpg'
+            }
+            alt={
+              isAm
+                ? 'በደብረ ዲዮስቆሮስ ቤተክርስቲያን የመንፈሳዊ ጉባኤና የበዓል አከባበር'
+                : 'Candlelit Ethiopian Orthodox church interior during parish celebration'
+            }
+            className="rp-banner-bg"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.includes('featured.jpg')) {
+                img.src = '/images/events/featured.jpg';
+              }
+            }}
+          />
+          <div className="rp-banner-overlay" aria-hidden="true" />
 
-          {/* Reports Hero Showcase (Clean, Static Presentation) */}
-          <div className="bk">
-            <div className="pgL">
-              <span className="kick">{getFieldVal(hSec, 'Eyebrow', isAm ? 'የሪፖርቶች ማዕከል' : 'REPORTS HUB', isAm)}</span>
-              <h1>
-                <b>{getFieldVal(hSec, 'Title', isAm ? 'ሪፖርቶች' : 'Reports', false).slice(0, 1)}</b>
-                {getFieldVal(hSec, 'Title', isAm ? 'ሪፖርቶች' : 'Reports', false).slice(1)}
-              </h1>
-              <p>
-                {getFieldVal(
-                  hSec,
-                  'Intro',
-                  isAm
-                    ? 'ትምህርታዊ፣ መንፈሳዊና ማህበራዊ አገልግሎቶችን ጨምሮ የተለያዩ ይፋዊ የቤተክርስቲያንና የአስተዳደር ሪፖርቶችን ይመልከቱ።'
-                    : 'Access and review various official church and administrative reports, including educational, service, and community reports.',
-                  isAm
-                )}
-              </p>
-              <div>
-                <a className="btn bn" href="#list">
-                  {getFieldVal(hSec, 'Button label', isAm ? 'ሁሉንም ሪፖርቶች ይመልከቱ →' : 'View all reports →', isAm)}
-                </a>
-              </div>
+          <section aria-labelledby="reports-heading" className="rp-banner-inner">
+            {/* Breadcrumb */}
+            <nav aria-label="Breadcrumb" className="rp-banner-crumb">
+              <Link href="/" className="rp-banner-crumb-link">
+                {isAm ? 'መነሻ' : 'Home'}
+              </Link>
+              <span className="rp-banner-crumb-sep" aria-hidden="true">&gt;</span>
+              <span className="rp-banner-crumb-curr">
+                {isAm ? 'ሪፖርቶች' : 'Reports'}
+              </span>
+            </nav>
+
+            {/* Display Headline with Gold Accent */}
+            <h1 id="reports-heading" className="rp-banner-title">
+              {(() => {
+                const cmsTitle = getFieldVal(hSec, 'Title', '', isAm).trim();
+                if (cmsTitle && cmsTitle !== 'Reports' && cmsTitle !== 'ሪፖርቶች') {
+                  return cmsTitle;
+                }
+                return isAm ? (
+                  <>
+                    ኦፊሴላዊ የቤተክርስቲያንና <span className="rp-banner-title-gold">የአስተዳደር</span> ሪፖርቶች።
+                  </>
+                ) : (
+                  <>
+                    Official Church &amp; <span className="rp-banner-title-gold">Administrative</span> Reports.
+                  </>
+                );
+              })()}
+            </h1>
+
+            {/* Description */}
+            <p className="rp-banner-desc">
+              {getFieldVal(
+                hSec,
+                'Intro',
+                isAm
+                  ? 'ትምህርታዊ፣ መንፈሳዊና ማህበራዊ አገልግሎቶችን ጨምሮ የተለያዩ ይፋዊ የቤተክርስቲያንና የአስተዳደር ሪፖርቶችን ይመልከቱ።'
+                  : 'Access and review various official church and administrative reports, including educational, service, and community reports.',
+                isAm
+              )}
+            </p>
+
+            {/* Dual Action Buttons */}
+            <div className="rp-banner-actions">
+              <a href="#all-reports" className="rp-btn-primary">
+                <span>
+                  {getFieldVal(
+                    hSec,
+                    'Button label',
+                    isAm ? 'ሁሉንም ሪፖርቶች ይመልከቱ' : 'View all reports',
+                    isAm
+                  )}
+                </span>
+                <svg
+                  className="rp-btn-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </a>
+
+              <a href="#report-categories" className="rp-btn-secondary">
+                <span>{isAm ? 'የሪፖርት ምድቦችን ይመልከቱ' : 'Explore Report Categories'}</span>
+                <svg
+                  className="rp-btn-icon rp-btn-icon-gold"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+              </a>
             </div>
+          </section>
+        </div>
 
-            <div className="pgR">
-              <span className="x">✛</span>
-              <q>
-                {getFieldVal(
-                  hSec,
-                  'Scripture quote',
-                  isAm
-                    ? '«መዝገባችሁ ባለበት ልባችሁ ደግሞ በዚያ ይሆናልና።»'
-                    : '“For where your treasure is, there your heart will be also.”',
-                  isAm
-                )}
-              </q>
-              <small>{getFieldVal(hSec, 'Reference', isAm ? 'ማቴዎስ ፮፥፳፩' : 'MATTHEW 6:21', isAm)}</small>
-            </div>
-          </div>
-
+        <div id="all-reports" className="w rp-list-wrap">
           {/* Tools Bar */}
           <div id="list" className="tools">
             <label>
@@ -184,7 +249,7 @@ export default function ReportsPage() {
           </div>
 
           {/* Year Filter Tabs */}
-          <div className="yt" id="yt" role="group" aria-label="Filter by year">
+          <div id="report-categories" className="yt scroll-mt-24" role="group" aria-label="Filter by year">
             <button
               type="button"
               className={selectedYear === '' ? 'sel' : ''}

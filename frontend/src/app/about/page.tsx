@@ -118,131 +118,119 @@ export default function AboutPage() {
       <Header />
 
       <main className="flex-1">
-        {/* ── 2. Full-Bleed Cream-Shade Architectural Hero Section ── */}
-        <section className="about-cream-hero" aria-label={isAm ? 'ስለ እኛ' : 'About Us'}>
-          {/* Full-Bleed Church Architecture Photo */}
-          <img
-            src={resolveMediaUrl(getFieldVal(hSec, 'Church hero photo', '/images/about-church.jpg', false)) || '/images/about-church.jpg'}
-            alt={isAm ? 'የደብረ ዲዮስቆሮስ ቤተክርስቲያን' : 'Debre Dioskoros Ethiopian Orthodox Church'}
-            className="about-cream-hero-img"
-            onError={(e) => {
-              const target = e.currentTarget as HTMLImageElement;
-              if (!target.src.includes('about-church.jpg')) {
-                target.src = '/images/about-church.jpg';
-              }
-            }}
-          />
+        {/* ── 2. Editorial Architectural Hero Section ── */}
+        <section
+          aria-labelledby="about-heading"
+          className="about-editorial-hero"
+        >
+          <div className="about-editorial-container">
+            <div className="about-editorial-grid">
+              {/* Left Editorial Column */}
+              <div className="about-editorial-copy rv">
+                <div className="about-editorial-head">
+                  <span className="about-editorial-label">
+                    {getFieldVal(
+                      hSec,
+                      'Eyebrow pill',
+                      isAm ? 'የእምነትና የአገልግሎት ማዕከል' : 'Our Faith · Our Mission',
+                      isAm
+                    )}
+                  </span>
 
-          {/* Ultra-smooth Multi-Stop Cream Dissolve (#F8F0E5) */}
-          <div className="about-cream-shade" aria-hidden="true" />
+                  <h1 id="about-heading" className="about-editorial-title">
+                    {getFieldVal(hSec, 'Title', isAm ? 'ስለ እኛ' : 'About Us', isAm)}
+                  </h1>
+                </div>
 
-          {/* Foreground Hero Container */}
-          <div className="about-cream-hero-inner">
-            <div className="about-cream-hero-copy rv">
-              {/* Eyebrow Pill */}
-              <div className="about-cream-pill">
-                <span aria-hidden="true">†</span>
-                <span>
+                <p className="about-editorial-body">
                   {getFieldVal(
                     hSec,
-                    'Eyebrow pill',
-                    isAm ? 'የእምነትና የአገልግሎት ማዕከል' : 'Our Faith · Our Mission · Our Community',
+                    'Intro paragraph',
+                    isAm
+                      ? 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ቅዱስ ትውፊትና እምነት በመጠበቅ፣ ምእመናንንና ወጣቶችን በወንጌል እውነትና በክርስቲያናዊ ፍቅር የምናገለግል ማኅበረሰብ ነን።'
+                      : 'Dedicated to preserving the sacred traditions of the Ethiopian Orthodox Tewahedo Church, uplifting families, and nurturing generations in living faith, wisdom, and fellowship.',
                     isAm
                   )}
-                </span>
-              </div>
+                </p>
 
-              {/* About Us Serif Headline */}
-              <h1 className="about-cream-title">
-                {getFieldVal(hSec, 'Title', isAm ? 'ስለ እኛ' : 'About Us', isAm)}
-              </h1>
-
-              {/* Hand-drawn Warm Gold Brush Stroke Underline */}
-              <svg
-                className="about-cream-brush"
-                viewBox="0 0 180 18"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3 10.5C44 5.5 112 2.5 176 5.5"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M18 14.5C58 10.5 104 9.5 142 11.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  opacity="0.7"
-                />
-              </svg>
-
-              {/* Italic Serif Subheadline */}
-              <p className="about-cream-tagline">
-                {getFieldVal(
-                  hSec,
-                  'Tagline',
-                  isAm
-                    ? 'የጸሎት፣ የመንፈሳዊ ዕድገትና የዘላለማዊ ቅርስ ማኅደር።'
-                    : 'A sanctuary of prayer, spiritual growth, and enduring heritage.',
-                  isAm
-                )}
-              </p>
-
-              {/* Mission Copy */}
-              <p className="about-cream-intro">
-                {getFieldVal(
-                  hSec,
-                  'Intro paragraph',
-                  isAm
-                    ? 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ቅዱስ ትውፊትና እምነት በመጠበቅ፣ ምእመናንንና ወጣቶችን በወንጌል እውነትና በክርስቲያናዊ ፍቅር የምናገለግል ማኅበረሰብ ነን።'
-                    : 'Dedicated to preserving the sacred traditions of the Ethiopian Orthodox Tewahedo Church, uplifting families, and nurturing generations in living faith, wisdom, and fellowship.',
-                  isAm
-                )}
-              </p>
-
-              {/* Circular Navy Arrow Button + Text CTA */}
-              <div className="about-cream-actions">
-                <a className="about-cream-primary-cta" href="#legacy">
-                  <span className="about-cream-arrow-circle" aria-hidden="true">
-                    <svg
-                      width="19"
-                      height="19"
-                      viewBox="0 0 24 24"
-                      fill="none"
+                {/* Calligraphic Signature & Attribution */}
+                <div className="about-editorial-sig">
+                  <svg
+                    className="about-editorial-sig-svg"
+                    viewBox="0 0 220 52"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 38C18 22 28 10 34 12C39 14 26 36 32 38C38 40 48 22 54 24C59 26 52 36 58 36C64 36 74 20 80 22C85 24 78 36 86 35C94 34 102 18 110 14C116 11 104 38 112 38C120 38 128 24 136 25C142 26 138 35 146 34C154 33 162 24 170 25C176 26 174 34 184 32C194 30 202 24 210 22"
                       stroke="currentColor"
-                      strokeWidth="2.2"
+                      strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                    >
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </span>
-                  <span>{isAm ? 'ቅርሳችንን ይወቁ' : 'Explore Our Story'}</span>
-                </a>
-
-                <a className="about-cream-secondary-cta" href="#journey">
-                  {isAm ? 'የጉዟችን ታሪክ' : 'Our Journey'}
-                </a>
-              </div>
-            </div>
-
-            {/* Subtle Location Badge on the Bottom Right over the Church Photo */}
-            <div className="about-cream-loc-wrap rv" style={{ '--d': '.15s' } as React.CSSProperties}>
-              <div className="about-cream-loc-badge">
-                <span className="about-cream-loc-emblem" aria-hidden="true">†</span>
-                <div className="about-cream-loc-copy">
-                  <div className="about-cream-loc-title">
+                    />
+                  </svg>
+                  <p className="about-editorial-sig-title">
                     {getFieldVal(hSec, 'Badge heading', isAm ? 'ደብረ ዲዮስቆሮስ' : 'Debre Dioskoros', isAm)}
-                  </div>
-                  <div className="about-cream-loc-sub">
-                    {getFieldVal(hSec, 'Badge caption', isAm ? 'አዲስ አበባ፣ ኢትዮጵያ' : 'Addis Ababa, Ethiopia', isAm)}
-                  </div>
+                    {', '}
+                    {getFieldVal(hSec, 'Badge caption', isAm ? 'አዲስ አበባ' : 'Addis Ababa', isAm)}
+                  </p>
                 </div>
+
+                {/* Primary Rectangular Action */}
+                <div className="about-editorial-action">
+                  <a href="#legacy" className="about-editorial-cta">
+                    <span>{isAm ? 'ቅርሳችንን ይወቁ' : 'Explore Our Story'}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Right Architectural Photography + Overlapping Quote Card */}
+              <div className="about-editorial-media rv" style={{ '--d': '.12s' } as React.CSSProperties}>
+                <div className="about-editorial-photo-frame">
+                  <img
+                    src={
+                      resolveMediaUrl(
+                        getFieldVal(hSec, 'Church hero photo', '/images/about-church.jpg', false)
+                      ) || '/images/about-church.jpg'
+                    }
+                    alt={
+                      isAm
+                        ? 'የደብረ ዲዮስቆሮስ የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያን'
+                        : 'Sunlit stone architecture of Debre Dioskoros Ethiopian Orthodox Tewahedo Church'
+                    }
+                    className="about-editorial-photo"
+                    onError={(e) => {
+                      const target = e.currentTarget as HTMLImageElement;
+                      if (!target.src.includes('about-church.jpg')) {
+                        target.src = '/images/about-church.jpg';
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Floating Overlapping Sanctuary Quote Card */}
+                <article className="about-editorial-quote">
+                  <div className="about-editorial-quote-body">
+                    <p>
+                      “
+                      {getFieldVal(
+                        hSec,
+                        'Tagline',
+                        isAm
+                          ? 'የጸሎት፣ የመንፈሳዊ ዕድገትና የዘላለማዊ ቅርስ ማኅደር።'
+                          : 'A sanctuary of prayer, spiritual growth, and enduring heritage.',
+                        isAm
+                      )}
+                      ”
+                    </p>
+                  </div>
+                  <footer>
+                    <p className="about-editorial-quote-footer">
+                      {isAm ? 'የደብረ ዲዮስቆሮስ ደብር' : 'Debre Dioskoros Parish'}
+                    </p>
+                  </footer>
+                </article>
               </div>
             </div>
           </div>

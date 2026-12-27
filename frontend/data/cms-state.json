@@ -33,7 +33,7 @@
             },
             {
               "l": "Church hero photo",
-              "v": "/images/about-church.jpg",
+              "v": "/api/cms/upload?file=download__14_-1797765581230.jpeg",
               "img": true,
               "accept": "image/*"
             },
@@ -99,13 +99,13 @@
             },
             {
               "l": "Story paragraph",
-              "v": "Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the ",
+              "v": "Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.",
               "am": "ብፁዕ አቡነ ዲዮስቆሮስ ጥልቅ እምነት ያላቸው፣ ራእይ የነበራቸውና የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ያለመታከት ያገለገሉ አባት ነበሩ። ሕይወታቸውን ወንጌልን ለማዳረስ፣ ቤተክርስቲያንን ለማጽናት እና የምእመናንን መንፈሳዊና ማኅበራዊ ሕይወት ከፍ ለማድረግ ሰጥተዋል።",
               "a": true
             },
             {
               "l": "Portrait photo",
-              "v": "/api/cms/upload?file=Ethiopian_Orthodox_Church-1796140988648.jpeg",
+              "v": "/images/abune-diskoros-portrait.png",
               "img": true,
               "accept": "image/*"
             },
@@ -447,7 +447,7 @@
             },
             {
               "l": "Church hero photo",
-              "v": "/images/about-church.jpg",
+              "v": "/api/cms/upload?file=download__14_-1797765581230.jpeg",
               "img": true,
               "accept": "image/*"
             },
@@ -513,13 +513,13 @@
             },
             {
               "l": "Story paragraph",
-              "v": "Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the ",
+              "v": "Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.Abune Diskoros was a visionary bishop, a man of deep faith, and a tireless servant of the Ethiopian Orthodox Tewahedo Church. He dedicated his life to spreading the Gospel, strengthening the Church, and uplifting the spiritual and societal life of the faithful.",
               "am": "ብፁዕ አቡነ ዲዮስቆሮስ ጥልቅ እምነት ያላቸው፣ ራእይ የነበራቸውና የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያንን ያለመታከት ያገለገሉ አባት ነበሩ። ሕይወታቸውን ወንጌልን ለማዳረስ፣ ቤተክርስቲያንን ለማጽናት እና የምእመናንን መንፈሳዊና ማኅበራዊ ሕይወት ከፍ ለማድረግ ሰጥተዋል።",
               "a": true
             },
             {
               "l": "Portrait photo",
-              "v": "/api/cms/upload?file=Ethiopian_Orthodox_Church-1796140988648.jpeg",
+              "v": "/images/abune-diskoros-portrait.png",
               "img": true,
               "accept": "image/*"
             },
@@ -919,5 +919,5 @@
     }
   ],
   "pagePermissions": {},
-  "updatedAt": "2026-12-01T16:05:04.645Z"
+  "updatedAt": "2026-12-20T11:19:55.696Z"
 }

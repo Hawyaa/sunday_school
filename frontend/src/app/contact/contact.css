@@ -122,12 +122,12 @@
 }
 
 .contact-page .cp-hero-title {
-  font-size: clamp(64px, 10.5vw, 148px);
+  font-size: clamp(36px, 4.6vw, 50px);
   letter-spacing: -.02em;
   margin: 18px 0 0;
   overflow: hidden;
   padding-bottom: .08em;
-  line-height: 0.95;
+  line-height: 1.06;
 }
 .contact-page .cp-hero-title em {
   display: block;
@@ -138,7 +138,7 @@
 
 .contact-page .cp-sub {
   display: block;
-  font-size: 26px;
+  font-size: clamp(18px, 2.2vw, 22px);
   color: var(--red);
   font-weight: 700;
   margin-top: 6px;
@@ -177,9 +177,9 @@
 }
 .contact-page .cp-channels-heading {
   color: #fff;
-  font-size: clamp(28px, 3.2vw, 40px);
+  font-size: clamp(28px, 3.2vw, 38px);
   margin: 8px 0 18px;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .contact-page .cp-channel-row {
@@ -253,7 +253,7 @@
   align-items: start;
 }
 .contact-page .cp-form-title {
-  font-size: clamp(36px, 5vw, 60px);
+  font-size: clamp(28px, 3.2vw, 38px);
   margin-bottom: 4px;
 }
 .contact-page .cp-form-intro {
@@ -401,7 +401,7 @@
 }
 .contact-page .cp-visit-row h2 {
   color: #fff;
-  font: italic 500 clamp(36px, 5.4vw, 68px)/1.04 "Cormorant Garamond", Georgia, serif;
+  font: italic 500 clamp(26px, 3.2vw, 38px)/1.15 "Cormorant Garamond", Georgia, serif;
   border-left: 3px solid var(--red);
   padding-left: 28px;
   margin: 0;

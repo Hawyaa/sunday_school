@@ -86,232 +86,265 @@
 }
 
 /* =========================================================================
-   1. Full-Bleed Cream-Shade Editorial Hero
+   1. Editorial Architectural Hero (#FDF8F0)
    ========================================================================= */
-.about-page .about-cream-hero {
-  position: relative;
+.about-page .about-editorial-hero {
   width: 100%;
-  min-height: 600px;
-  padding: 56px 0;
-  overflow: hidden;
-  background: #F8F0E5;
-  display: flex;
-  align-items: center;
-}
-
-.about-page .about-cream-hero-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 72% center;
-  display: block;
-}
-
-.about-page .about-cream-shade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      #F8F0E5 0%,
-      #F8F0E5 26%,
-      rgba(248, 240, 229, 0.94) 36%,
-      rgba(248, 240, 229, 0.72) 46%,
-      rgba(248, 240, 229, 0.40) 56%,
-      rgba(248, 240, 229, 0.14) 66%,
-      rgba(248, 240, 229, 0.0) 76%,
-      rgba(248, 240, 229, 0.0) 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(248, 240, 229, 0.65) 0%,
-      rgba(248, 240, 229, 0.0) 14%,
-      rgba(248, 240, 229, 0.0) 84%,
-      rgba(248, 240, 229, 0.75) 100%
-    );
-  pointer-events: none;
-}
-
-.about-page .about-cream-hero-inner {
-  position: relative;
-  z-index: 10;
-  max-width: 1140px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 56px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-}
-
-.about-page .about-cream-hero-copy {
-  max-width: 520px;
-}
-
-.about-page .about-cream-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid #E5DAC8;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #8A611C;
-  margin-bottom: 20px;
-}
-
-.about-page .about-cream-title {
-  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(42px, 5vw, 58px);
-  line-height: 1.04;
-  font-weight: 700;
-  color: #0C1F4A;
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-
-.about-page .about-cream-brush {
-  width: 160px;
-  height: 16px;
-  margin: 8px 0 16px;
-  color: #C59638;
-  display: block;
-}
-
-.about-page .about-cream-tagline {
-  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  font-style: italic;
-  font-size: 22px;
-  line-height: 1.35;
-  color: #2A426E;
-  margin: 0 0 16px;
-}
-
-.about-page .about-cream-intro {
-  font-size: 15px;
-  line-height: 1.65;
-  color: #475569;
-  max-width: 460px;
-  margin: 0 0 32px;
-}
-
-.about-page .about-cream-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-
-.about-page .about-cream-primary-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #0C1F4A;
-  transition: color 0.2s ease;
-}
-
-.about-page .about-cream-primary-cta:hover {
-  color: #3A6EA5;
-}
-
-.about-page .about-cream-arrow-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
-  background: #0C1F4A;
-  color: #FFFFFF;
+  min-height: min(85vh, 760px);
+  background: #FDF8F0;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 18px rgba(12, 31, 74, 0.22);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.about-page .about-cream-primary-cta:hover .about-cream-arrow-circle {
-  background: #19346B;
-  transform: translateX(2px);
-}
-
-.about-page .about-cream-secondary-cta {
-  padding: 10px 20px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid #D9CEBC;
-  font-size: 12px;
-  font-weight: 600;
-  color: #0C1F4A;
-  transition: background 0.2s ease;
-}
-
-.about-page .about-cream-secondary-cta:hover {
-  background: #FFFFFF;
-}
-
-.about-page .about-cream-loc-wrap {
-  display: none;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: flex-end;
-  align-self: flex-end;
-  padding-bottom: 8px;
-  text-align: right;
+  padding: 56px 24px;
 }
 
 @media (min-width: 1024px) {
-  .about-page .about-cream-loc-wrap {
-    display: flex;
+  .about-page .about-editorial-hero {
+    padding: 64px 48px;
   }
 }
 
-.about-page .about-cream-loc-badge {
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(12, 31, 74, 0.86);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #FFFFFF;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.24);
+.about-page .about-editorial-container {
+  width: 100%;
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+.about-page .about-editorial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+
+@media (min-width: 1024px) {
+  .about-page .about-editorial-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 48px;
+  }
+}
+
+.about-page .about-editorial-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+}
+
+@media (min-width: 1024px) {
+  .about-page .about-editorial-copy {
+    grid-column: span 5 / span 5;
+  }
+}
+
+.about-page .about-editorial-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.about-page .about-editorial-label {
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 2px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #8A651E;
+}
+
+.about-page h1.about-editorial-title {
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0E2148;
+  margin: 0;
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .about-page h1.about-editorial-title {
+    font-size: 44px;
+    line-height: 52px;
+    letter-spacing: 1.5px;
+  }
+}
+
+.about-page .about-editorial-body {
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 400;
+  color: #3D4E68;
+  max-width: 65ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.about-page .about-editorial-sig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.about-page .about-editorial-sig-svg {
+  width: 160px;
+  height: 40px;
+  color: #8A651E;
+}
+
+.about-page .about-editorial-sig-title {
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: #0E2148;
+  margin: 0;
+}
+
+.about-page .about-editorial-action {
+  padding-top: 8px;
+}
+
+.about-page a.about-editorial-cta {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-
-.about-page .about-cream-loc-emblem {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: rgba(197, 150, 56, 0.25);
-  color: #F5D38A;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.about-page .about-cream-loc-copy {
-  text-align: left;
-}
-
-.about-page .about-cream-loc-title {
-  font-size: 12px;
+  background: #0E2148;
+  color: #FFFFFF;
+  padding: 16px 32px;
+  border-radius: 0;
+  text-transform: uppercase;
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 1.75px;
   font-weight: 600;
-  line-height: 1.2;
+  transition: background-color 150ms ease-out;
 }
 
-.about-page .about-cream-loc-sub {
-  font-size: 10px;
-  color: #CBD5E1;
-  line-height: 1.2;
+.about-page a.about-editorial-cta:hover {
+  background: #183266;
+}
+
+.about-page a.about-editorial-cta:focus-visible {
+  outline: 2px solid #0E2148;
+  outline-offset: 2px;
+}
+
+/* Right Architectural Photo + Overlapping Quote Card */
+.about-page .about-editorial-media {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .about-page .about-editorial-media {
+    grid-column: span 7 / span 7;
+    display: block;
+    max-width: 500px;
+    justify-self: end;
+    margin: 0;
+    padding-bottom: 32px;
+  }
+}
+
+.about-page .about-editorial-photo-frame {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  background: #F7F0E4;
+}
+
+.about-page .about-editorial-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0;
+  display: block;
+}
+
+@keyframes aboutQuoteFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    box-shadow: 0 14px 32px rgba(14, 33, 72, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+  25% {
+    transform: translate3d(5px, -7px, 0);
+    box-shadow: 0 22px 48px rgba(14, 33, 72, 0.12), 0 8px 18px rgba(0, 0, 0, 0.05);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+    box-shadow: 0 30px 64px rgba(14, 33, 72, 0.16), 0 12px 26px rgba(0, 0, 0, 0.06);
+  }
+  75% {
+    transform: translate3d(-5px, -6px, 0);
+    box-shadow: 0 22px 46px rgba(14, 33, 72, 0.12), 0 8px 18px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.about-page .about-editorial-quote {
+  background: #FFFFFF;
+  padding: 20px 22px;
+  border-radius: 0;
+  box-shadow: 0 14px 32px rgba(14, 33, 72, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+  max-width: 316px;
+  z-index: 10;
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  animation: aboutQuoteFloat 5.5s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+@media (min-width: 640px) {
+  .about-page .about-editorial-quote {
+    padding: 22px 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-page .about-editorial-quote {
+    position: absolute;
+    bottom: -16px;
+    left: -44px;
+  }
+}
+
+.about-page .about-editorial-quote-body {
+  border-left: 2px solid #8A651E;
+  padding-left: 12px;
+  margin-bottom: 12px;
+}
+
+.about-page .about-editorial-quote-body p {
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: #3D4E68;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.about-page .about-editorial-quote-footer {
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: #0E2148;
+  margin: 0;
 }
 
 @keyframes about_u {
@@ -358,9 +391,9 @@
 }
 
 .about-page h2 {
-  font-size: clamp(28px, 4vw, 44px);
+  font-size: clamp(28px, 3.2vw, 38px);
   margin-bottom: 16px;
-  line-height: 1.12;
+  line-height: 1.15;
 }
 .about-page h2 em {
   color: var(--blue);
@@ -519,10 +552,10 @@
 
 .about-page .chronicle-headline {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(34px, 4.4vw, 54px);
+  font-size: clamp(28px, 3.2vw, 38px);
   color: var(--navy);
   font-weight: 600;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.015em;
   margin: 0;
 }
@@ -548,7 +581,7 @@
 
 .about-page .chronicle-dropcap {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 64px;
+  font-size: 48px;
   line-height: 0.8;
   color: var(--gold);
   opacity: 0.45;
