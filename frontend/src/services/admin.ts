@@ -1,5 +1,13 @@
 import { apiClient } from '@/lib/api';
 
+export interface DashboardActivityItem {
+  id: string;
+  type: 'announcement' | 'event' | 'report' | 'member' | 'message';
+  action: string;
+  title: string;
+  timestamp: string;
+}
+
 export interface DashboardStats {
   announcementsCount: number;
   eventsCount: number;
@@ -7,6 +15,11 @@ export interface DashboardStats {
   mezmurCount: number;
   teachingsCount: number;
   schedulesCount: number;
+  teachersCount?: number;
+  activeAdminsCount?: number;
+  galleryPhotosCount?: number;
+  unreadMessagesCount?: number;
+  recentActivities?: DashboardActivityItem[];
 }
 
 export interface AdminUserRecord {
@@ -15,6 +28,8 @@ export interface AdminUserRecord {
   email: string;
   role: string;
   isActive: boolean;
+  canTakeAttendance?: boolean;
+  assignedClasses?: string | null;
   lastLoginAt?: string | null;
   createdAt: string;
   updatedAt?: string;
@@ -49,7 +64,23 @@ export async function fetchDashboardStats(): Promise<DashboardStats> {
     mezmurCount: 0,
     teachingsCount: 0,
     schedulesCount: 0,
+    teachersCount: 0,
+    activeAdminsCount: 0,
+    galleryPhotosCount: 0,
+    unreadMessagesCount: 0,
+    recentActivities: [],
   };
+}
+
+export async function changeAdminPassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<string> {
+  const res = await apiClient.post('/admin/change-password', {
+    currentPassword,
+    newPassword,
+  });
+  return res.data?.message || 'Password updated successfully';
 }
 
 export async function fetchAdminUsers(): Promise<{ users: AdminUserRecord[]; total: number }> {

@@ -5,7 +5,7 @@ export const createAnnouncementSchema = z.object({
   content: z.string().min(5, 'Content must be at least 5 characters long'),
   summary: z.string().optional(),
   category: z.string().default('General'),
-  imageUrl: z.string().url().or(z.string().startsWith('/uploads/')).optional().nullable(),
+  imageUrl: z.string().optional().nullable(),
   isPinned: z.boolean().default(false),
   isPublished: z.boolean().default(false),
   publishedAt: z.string().datetime().optional().nullable(),

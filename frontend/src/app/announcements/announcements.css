@@ -1,7 +1,7 @@
 /* =========================================================================
    Announcements Page
-   - Hero: Classic Ethiopian Orthodox Notice Board with 3 Suspended Pinned Cards
-   - Below Hero: 2-Column Horizontal Cards Grid matching the Reference Screenshot
+   - Hero: Atmospheric Blurred Sanctuary Hero matching Events & Reports
+   - Below Hero: 2-Column Horizontal Cards Grid
    ========================================================================= */
 
 :root {
@@ -22,196 +22,207 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow-x: clip;
 }
 
 /* ─────────────────────────────────────────────────────────────
-   1. HERO SECTION (Editorial Strip on Warm Ivory Surface)
+   1. ATMOSPHERIC SANCTUARY HERO SECTION (Reports / Events Vibe)
    ───────────────────────────────────────────────────────────── */
 
-.an-hero-section {
+.an-banner-hero {
+  position: relative;
   width: 100%;
-  background: #FDF8F0;
-  border-bottom: 1px solid #EAE0D0;
-}
-
-.an-hero-inner {
-  width: 100%;
-  max-width: 1152px;
-  margin: 0 auto;
-  padding: 48px 24px;
+  overflow: hidden;
+  background: #0E2148;
   display: flex;
-  flex-direction: column;
-  gap: 32px;
+  align-items: center;
 }
 
-@media (min-width: 1024px) {
-  .an-hero-inner {
-    padding: 48px;
-  }
+.an-banner-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.05);
+  filter: blur(2px);
+  display: block;
 }
 
-.an-hero-header-block {
+.an-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 22, 52, 0.84) 0%,
+    rgba(14, 33, 72, 0.64) 54%,
+    rgba(8, 20, 48, 0.42) 100%
+  );
+  pointer-events: none;
+}
+
+.an-banner-inner {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 56px 24px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  margin: 0;
+  justify-content: center;
+  gap: 24px;
 }
 
-.an-hero-kicker {
+@media (min-width: 1024px) {
+  .an-banner-hero {
+    min-height: 450px;
+  }
+  .an-banner-inner {
+    padding: 64px 24px;
+  }
+}
+
+.an-banner-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
   font-size: 12px;
   line-height: 16px;
+  letter-spacing: 1.25px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #8A651E;
 }
 
-.an-hero-title {
-  font-family: "Playfair Display", Georgia, serif;
+a.an-banner-crumb-link {
+  color: #F7E7C4;
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+
+a.an-banner-crumb-link:hover {
+  color: #FFFFFF;
+}
+
+.an-banner-crumb-sep {
+  color: #F7E7C4;
+}
+
+.an-banner-crumb-curr {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+h1.an-banner-title {
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
   font-size: 32px;
   line-height: 38px;
   letter-spacing: 1px;
   font-weight: 700;
-  color: #0E2148;
+  color: #FFFFFF;
+  max-width: 672px;
   margin: 0;
+  text-wrap: balance;
 }
 
 @media (min-width: 1024px) {
-  .an-hero-title {
+  h1.an-banner-title {
     font-size: 44px;
     line-height: 52px;
     letter-spacing: 1.5px;
   }
 }
 
-.an-hero-subtitle {
-  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-  color: #3D4E68;
-  margin: 0;
-}
-
-/* 3-Card Horizontal Editorial Strip */
-.an-strip-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  align-items: stretch;
-}
-
-@media (min-width: 768px) {
-  .an-strip-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.an-strip-card {
-  position: relative;
-  width: 100%;
-  min-height: 210px;
-  background: #0E2148;
-  color: #FFFFFF;
-  padding: 24px;
-  border: 0;
-  border-radius: 4px;
-  box-shadow: 0 10px 24px rgba(14, 33, 72, 0.12);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1),
-              box-shadow 280ms cubic-bezier(0.2, 0, 0, 1),
-              transform 280ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-.an-strip-card.is-active {
-  box-shadow: 0 18px 36px rgba(14, 33, 72, 0.22);
-}
-
-.an-strip-card:hover {
-  background: #183266;
-  box-shadow: 0 18px 36px rgba(14, 33, 72, 0.22);
-  transform: translateY(-4px);
-}
-
-.an-strip-card:focus-visible {
-  outline: 2px solid #8A651E;
-  outline-offset: 2px;
-}
-
-.an-strip-card-title {
-  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
-  font-size: 20px;
-  line-height: 28px;
-  letter-spacing: 0.25px;
-  font-weight: 600;
-  color: #FFFFFF;
-  margin: 0;
-  padding-right: 16px;
-  text-wrap: balance;
-}
-
-.an-strip-card-foot {
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.an-strip-card-date {
-  font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, monospace;
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.an-banner-title-gold {
   color: #F7E7C4;
 }
 
-.an-strip-card-cat {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+.an-banner-desc {
   font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: rgba(247, 231, 196, 0.9);
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.90);
+  max-width: 576px;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.an-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+a.an-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #F7E7C4;
+  color: #4A360D;
+  padding: 16px 32px;
+  border-radius: 9999px;
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 1.75px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+a.an-btn-primary:hover {
+  background: #FDF8F0;
+}
+
+button.an-btn-secondary,
+a.an-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  padding: 16px 32px;
+  border-radius: 9999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: "Poppins", "Plus Jakarta Sans", Inter, sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 1.75px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+button.an-btn-secondary:hover,
+a.an-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+a.an-btn-primary:focus-visible,
+button.an-btn-secondary:focus-visible,
+a.an-btn-secondary:focus-visible {
+  outline: 2px solid #FDF8F0;
+  outline-offset: 2px;
+}
+
+.an-btn-icon {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
-/* Bottom Editorial Progress Track */
-.an-strip-track {
-  position: relative;
-  width: 100%;
-  height: 2px;
-  background: #D5CCB9;
-  overflow: hidden;
-}
-
-.an-strip-progress {
-  height: 100%;
-  width: 33.333333%;
-  background: #8A651E;
-  transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .an-strip-card,
-  .an-strip-progress {
-    transition: none;
-  }
-  .an-strip-card:hover {
-    transform: none;
-  }
+.an-btn-icon-gold {
+  color: #F7E7C4;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -221,14 +232,9 @@
 .an-body-section {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 0 24px 72px;
+  padding: 36px 24px 72px;
   width: 100%;
-}
-
-.an-divider-rule {
-  height: 1px;
-  background: var(--an-border);
-  margin: 24px 0 20px;
+  scroll-margin-top: 96px;
 }
 
 .an-toolbar-row {

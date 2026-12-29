@@ -269,12 +269,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
   padding: 6px 14px;
   border-radius: 99px;
   font: 700 12px 'Inter', sans-serif;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .admin-layout .hdr-role-badge.super {
@@ -334,14 +335,21 @@
   font-size: 17px;
   cursor: pointer;
   user-select: none;
-  padding: 2px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.admin-layout .bell:after {
+.admin-layout .bell.has-dot:after {
   content: '';
   position: absolute;
-  top: 1px;
-  right: -1px;
+  top: 4px;
+  right: 4px;
   width: 8px;
   height: 8px;
   background: var(--red);
@@ -861,8 +869,229 @@
   box-shadow: 0 4px 12px rgba(201, 154, 59, 0.25);
 }
 
+/* ── Simple Dashboard & Friendly Manager Utilities ─────────────────────── */
+.admin-layout .simple-stat-btn {
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.admin-layout .simple-stat-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 20px rgba(8, 32, 82, 0.08);
+}
+
+.admin-layout .simple-attention-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.admin-layout .simple-attention-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff9ec;
+  border: 1px solid #ead4a2;
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.admin-layout .simple-attention-item strong {
+  display: block;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.admin-layout .simple-attention-item span {
+  display: block;
+  color: var(--slate);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.admin-layout .simple-card-sub {
+  color: var(--slate);
+  font-size: 13px;
+  margin: -4px 0 14px;
+}
+
+.admin-layout .simple-action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 10px;
+}
+
+.admin-layout .simple-summary-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-layout .simple-link-pill {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--slate);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.admin-layout .simple-link-pill:hover {
+  border-color: var(--gold);
+  color: var(--navy);
+}
+
+.admin-layout .simple-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-layout .simple-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-layout .simple-empty-box {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--slate);
+  font-size: 14px;
+}
+
+.admin-layout .simple-alert-err {
+  background: #fdeeee;
+  border: 1px solid #f2c0c2;
+  color: var(--red);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.admin-layout .simple-form-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-layout label.simple-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.admin-layout label.simple-check-row input[type='checkbox'] {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.admin-layout label.simple-check-row span b {
+  display: block;
+  color: var(--navy);
+}
+
+.admin-layout label.simple-check-row span small {
+  display: block;
+  color: var(--slate);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.admin-layout .simple-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.admin-layout .simple-gallery-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.admin-layout .simple-gallery-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.admin-layout .simple-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-layout .simple-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.admin-layout .simple-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 80;
+  background: #082052;
+  color: #ffffff;
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 12px 28px rgba(8, 32, 82, 0.25);
+  max-width: 380px;
+}
+
+.admin-layout .simple-toast.err {
+  background: #7f1d1d;
+  border-left-color: #fca5a5;
+}
+
+.admin-layout .mob-backdrop {
+  display: none;
+}
+
 /* ── Responsive Rules ────────────────────────────────────────────────── */
 @media(max-width: 860px) {
+  .admin-layout .mob-backdrop.on {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 32, 82, 0.45);
+    z-index: 24;
+  }
   .admin-layout aside {
     position: fixed;
     left: -260px;
@@ -879,10 +1108,35 @@
   .admin-layout .mob {
     display: inline-flex;
   }
+  .admin-layout .desk-only {
+    display: none;
+  }
+  .admin-layout header {
+    padding: 10px 14px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .admin-layout .search {
+    min-width: 0;
+    font-size: 13px;
+    padding: 7px 10px;
+  }
   .admin-layout .pad {
     padding: 14px;
   }
   .admin-layout .seg {
     margin-left: 0;
+  }
+  .admin-layout .hdr-role-badge {
+    display: none;
+  }
+  .admin-layout .top-heading h1 {
+    font-size: 28px;
+  }
+  .admin-layout .simple-toast {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    max-width: none;
   }
 }

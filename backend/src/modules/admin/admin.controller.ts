@@ -12,6 +12,15 @@ export async function getDashboardStats(_req: Request, res: Response): Promise<v
       mezmurCount,
       teachingsCount,
       schedulesCount,
+      teachersCount,
+      activeAdminsCount,
+      galleryPhotosCount,
+      unreadMessagesCount,
+      recentAnnouncements,
+      recentEvents,
+      recentReports,
+      recentMembers,
+      recentMessages,
     ] = await Promise.all([
       prisma.announcement.count(),
       prisma.event.count(),
@@ -19,7 +28,86 @@ export async function getDashboardStats(_req: Request, res: Response): Promise<v
       prisma.mezmur.count(),
       prisma.teaching.count(),
       prisma.schedule.count(),
+      prisma.admin.count({
+        where: {
+          isActive: true,
+          OR: [{ role: 'EDITOR' }, { canTakeAttendance: true }],
+        },
+      }),
+      prisma.admin.count({ where: { isActive: true } }),
+      prisma.galleryPhoto.count(),
+      prisma.contactMessage.count({ where: { isRead: false } }),
+      prisma.announcement.findMany({
+        take: 3,
+        orderBy: { updatedAt: 'desc' },
+        select: { id: true, title: true, isPublished: true, updatedAt: true },
+      }),
+      prisma.event.findMany({
+        take: 3,
+        orderBy: { updatedAt: 'desc' },
+        select: { id: true, title: true, isPublished: true, updatedAt: true },
+      }),
+      prisma.report.findMany({
+        take: 3,
+        orderBy: { updatedAt: 'desc' },
+        select: { id: true, title: true, isPublished: true, updatedAt: true },
+      }),
+      prisma.memberRegistration.findMany({
+        take: 3,
+        orderBy: { updatedAt: 'desc' },
+        select: { id: true, fullName: true, status: true, updatedAt: true },
+      }),
+      prisma.contactMessage.findMany({
+        take: 2,
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, fullName: true, topic: true, createdAt: true },
+      }),
     ]);
+
+    const recentActivities = [
+      ...recentAnnouncements.map((a) => ({
+        id: `ann-${a.id}`,
+        type: 'announcement' as const,
+        action: a.isPublished ? 'Published announcement' : 'Updated draft announcement',
+        title: a.title,
+        timestamp: a.updatedAt.toISOString(),
+      })),
+      ...recentEvents.map((e) => ({
+        id: `evt-${e.id}`,
+        type: 'event' as const,
+        action: e.isPublished ? 'Published event' : 'Saved draft event',
+        title: e.title,
+        timestamp: e.updatedAt.toISOString(),
+      })),
+      ...recentReports.map((r) => ({
+        id: `rep-${r.id}`,
+        type: 'report' as const,
+        action: r.isPublished ? 'Published report' : 'Saved draft report',
+        title: r.title,
+        timestamp: r.updatedAt.toISOString(),
+      })),
+      ...recentMembers.map((m) => ({
+        id: `mem-${m.id}`,
+        type: 'member' as const,
+        action:
+          m.status === 'APPROVED'
+            ? 'Approved student registration'
+            : m.status === 'REJECTED'
+            ? 'Reviewed registration'
+            : 'New student registration',
+        title: m.fullName,
+        timestamp: m.updatedAt.toISOString(),
+      })),
+      ...recentMessages.map((msg) => ({
+        id: `msg-${msg.id}`,
+        type: 'message' as const,
+        action: 'New contact message',
+        title: `${msg.fullName}${msg.topic ? ` (${msg.topic})` : ''}`,
+        timestamp: msg.createdAt.toISOString(),
+      })),
+    ]
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, 8);
 
     sendSuccess(
       res,
@@ -30,6 +118,11 @@ export async function getDashboardStats(_req: Request, res: Response): Promise<v
         mezmurCount,
         teachingsCount,
         schedulesCount,
+        teachersCount,
+        activeAdminsCount,
+        galleryPhotosCount,
+        unreadMessagesCount,
+        recentActivities,
       },
       'Dashboard stats retrieved'
     );

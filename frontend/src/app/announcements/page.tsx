@@ -8,7 +8,7 @@ import type { Announcement } from '@/types/announcement';
 import { UrgentBanner } from '@/components/layout/UrgentBanner';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { useCmsPage, getSection, getFieldVal } from '@/lib/cmsStore';
+import { useCmsPage, getSection, getFieldVal, resolveMediaUrl } from '@/lib/cmsStore';
 import './announcements.css';
 
 /* ───────── view model + adapter ───────── */
@@ -202,7 +202,6 @@ export default function AnnouncementsPage() {
   const [isAm, setIsAm] = useState(false);
   const [bodies, setBodies] = useState<Record<string, string>>({});
   const [visibleCount, setVisibleCount] = useState<number>(8);
-  const [activeStripIdx, setActiveStripIdx] = useState<number>(0);
   const lastFocus = useRef<HTMLElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -295,11 +294,9 @@ export default function AnnouncementsPage() {
     });
   }, [items, cat, q]);
 
-  // Top 3 suspended pinned bulletin cards in the hero
-  const pinnedHeroCards = items.slice(0, 3);
-
   // Cards for the 2-column grid below the hero
   const gridCards = filteredItems.slice(0, visibleCount);
+  const latestNotice = items[0] ?? null;
 
   // Dynamic counts for category tabs
   const countAll = items.length;
@@ -317,82 +314,136 @@ export default function AnnouncementsPage() {
 
       <main id="main" className="flex-1">
         {/* ─────────────────────────────────────────────────────────────
-            1. HERO SECTION (Editorial Strip on Warm Ivory Surface)
+            1. ATMOSPHERIC SANCTUARY HERO SECTION (Reports / Events Vibe)
             ───────────────────────────────────────────────────────────── */}
-        <section className="an-hero-section" aria-labelledby="announcements-strip-heading">
-          <div className="an-hero-inner">
-            <header className="an-hero-header-block">
-              <span className="an-hero-kicker">
-                {isAm ? 'የቅርብ ጊዜ ማስታወቂያዎች' : 'Latest Announcements'}
+        <div className="an-banner-hero">
+          <img
+            src={
+              resolveMediaUrl(
+                getFieldVal(hSec, 'Hero photo', '/images/events/hero.jpg', false)
+              ) || '/images/events/hero.jpg'
+            }
+            alt={
+              isAm
+                ? 'በደብረ ዲዮስቆሮስ ቤተክርስቲያን የመንፈሳዊ ጉባኤና የማስታወቂያ አገልግሎት'
+                : 'Candlelit Ethiopian Orthodox church interior during parish gathering'
+            }
+            className="an-banner-bg"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.includes('featured.jpg')) {
+                img.src = '/images/events/featured.jpg';
+              }
+            }}
+          />
+          <div className="an-banner-overlay" aria-hidden="true" />
+
+          <section aria-labelledby="announcements-heading" className="an-banner-inner">
+            {/* Breadcrumb */}
+            <nav aria-label="Breadcrumb" className="an-banner-crumb">
+              <Link href="/" className="an-banner-crumb-link">
+                {isAm ? 'መነሻ' : 'Home'}
+              </Link>
+              <span className="an-banner-crumb-sep" aria-hidden="true">&gt;</span>
+              <span className="an-banner-crumb-curr">
+                {isAm ? 'ማስታወቂያዎች' : 'Announcements'}
               </span>
+            </nav>
 
-              <h1 id="announcements-strip-heading" className="an-hero-title">
-                {getFieldVal(hSec, 'Title', isAm ? 'ማስታወቂያዎች' : 'Announcements', isAm)}
-              </h1>
-
-              <p className="an-hero-subtitle">
-                {getFieldVal(
-                  hSec,
-                  'Subtitle',
-                  isAm
-                    ? 'የቤተክርስቲያን ዜናዎች፣ የቅዳሴ መረጃዎችና የማኅበረሰብ ማስታወቂያዎች'
-                    : 'Parish News, Liturgical Notices & Community Updates',
-                  isAm
-                )}
-              </p>
-            </header>
-
-            {/* 3-Card Horizontal Editorial Strip */}
-            <div className="an-strip-grid" role="region" aria-label="Featured Pinned Announcements">
-              {pinnedHeroCards.map((p, idx) => {
-                const stripCat =
-                  p.category && p.category !== 'Business' && p.category !== 'Topics'
-                    ? p.category
-                    : idx === 0
-                    ? 'Liturgy'
-                    : idx === 1
-                    ? 'Youth'
-                    : 'Outreach';
-                return (
-                  <button
-                    key={p.id || idx}
-                    type="button"
-                    data-index={idx}
-                    className={`an-strip-card ${activeStripIdx === idx ? 'is-active' : ''}`}
-                    onMouseEnter={() => setActiveStripIdx(idx)}
-                    onFocus={() => setActiveStripIdx(idx)}
-                    onClick={(e) => openItem(p, e.currentTarget)}
-                  >
-                    <h2 className="an-strip-card-title">{p.title}</h2>
-
-                    <div className="an-strip-card-foot">
-                      <span className="an-strip-card-date">
-                        {p.dateHero || (idx === 0 ? 'Meskerem 10' : idx === 1 ? 'Meskerem 12' : 'Meskerem 20')}
-                      </span>
-                      <span className="an-strip-card-cat">{stripCat}</span>
-                    </div>
-                  </button>
+            {/* Display Headline with Gold Accent */}
+            <h1 id="announcements-heading" className="an-banner-title">
+              {(() => {
+                const cmsTitle = getFieldVal(hSec, 'Title', '', isAm).trim();
+                if (
+                  cmsTitle &&
+                  cmsTitle !== 'Announcements' &&
+                  cmsTitle !== 'ማስታወቂያ' &&
+                  cmsTitle !== 'ማስታወቂያዎች'
+                ) {
+                  return cmsTitle;
+                }
+                return isAm ? (
+                  <>
+                    የቤተክርስቲያን ዜናዎችና <span className="an-banner-title-gold">ይፋዊ</span> ማስታወቂያዎች።
+                  </>
+                ) : (
+                  <>
+                    Parish News &amp; <span className="an-banner-title-gold">Community</span> Announcements.
+                  </>
                 );
-              })}
-            </div>
+              })()}
+            </h1>
 
-            {/* Bottom Editorial Progress Track */}
-            <div className="an-strip-track" aria-hidden="true">
-              <div
-                id="strip-progress"
-                className="an-strip-progress"
-                style={{ transform: `translateX(${activeStripIdx * 100}%)` }}
-              />
+            {/* Description */}
+            <p className="an-banner-desc">
+              {(() => {
+                const defaultDesc = isAm
+                  ? 'ወቅታዊ የቤተክርስቲያን ዜናዎችን፣ የቅዳሴና የበዓላት መረጃዎችን፣ እንዲሁም የሰንበት ትምህርት ቤት እና የማኅበረሰብ ማስታወቂያዎችን ይከታተሉ።'
+                  : 'Stay informed on upcoming liturgical feasts, Sunday school registrations, charity outreach, and official parish notices from Debre Dioskoros.';
+                const cmsSub = getFieldVal(hSec, 'Subtitle', '', isAm).trim();
+                if (
+                  !cmsSub ||
+                  cmsSub === 'Parish News, Liturgical Notices & Community Updates' ||
+                  cmsSub === 'የቤተክርስቲያን ዜናዎች፣ የቅዳሴ መረጃዎችና የማኅበረሰብ ማስታወቂያዎች'
+                ) {
+                  return defaultDesc;
+                }
+                return cmsSub;
+              })()}
+            </p>
+
+            {/* Dual Action Buttons */}
+            <div className="an-banner-actions">
+              <a href="#announcements-feed" className="an-btn-primary">
+                <span>{isAm ? 'ማስታወቂያዎችን ይመልከቱ' : 'Browse Announcements'}</span>
+                <svg
+                  className="an-btn-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+              </a>
+
+              {latestNotice ? (
+                <button
+                  type="button"
+                  className="an-btn-secondary"
+                  onClick={(e) => openItem(latestNotice, e.currentTarget)}
+                >
+                  <span>{isAm ? 'የቅርብ ጊዜ ማስታወቂያን ያንብቡ' : 'Read Latest Notice'}</span>
+                  <svg
+                    className="an-btn-icon an-btn-icon-gold"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              ) : (
+                <a href="#announcements-feed" className="an-btn-secondary">
+                  <span>{isAm ? 'የቅርብ ጊዜ ማስታወቂያዎች' : 'Latest Notices'}</span>
+                </a>
+              )}
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         {/* ─────────────────────────────────────────────────────────────
             2. BODY SECTION (Filter Bar + 2-Column Horizontal Cards Grid)
             ───────────────────────────────────────────────────────────── */}
-        <section className="an-body-section" aria-label="Announcements Catalog">
-          <div className="an-divider-rule" />
-
+        <section id="announcements-feed" className="an-body-section" aria-label="Announcements Catalog">
           {/* Filter Tabs & Search Minimal Toolbar */}
           <div className="an-toolbar-row">
             <div className="an-filter-tabs" role="tablist" aria-label="Announcement categories">
