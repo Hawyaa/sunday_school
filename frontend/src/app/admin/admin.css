@@ -298,17 +298,19 @@
   margin-left: auto;
   background: var(--bg);
   padding: 2px;
+  flex-shrink: 0;
 }
 
 .admin-layout .seg button {
   border: 0;
-  padding: 6px 14px;
+  padding: 6px 12px;
   background: none;
   color: var(--slate);
   font: 600 12px 'Inter', sans-serif;
   cursor: pointer;
   border-radius: 16px;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 
 .admin-layout .seg button.on {
@@ -1112,8 +1114,8 @@
     display: none;
   }
   .admin-layout header {
-    padding: 10px 14px;
-    gap: 8px;
+    padding: 10px 10px;
+    gap: 6px;
     flex-wrap: nowrap;
   }
   .admin-layout .search {
@@ -1126,6 +1128,10 @@
   }
   .admin-layout .seg {
     margin-left: 0;
+  }
+  .admin-layout .seg button {
+    padding: 5px 9px;
+    font-size: 11px;
   }
   .admin-layout .hdr-role-badge {
     display: none;

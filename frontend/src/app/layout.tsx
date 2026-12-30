@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { LocaleSync } from '@/components/LocaleSync';
 
 export const metadata: Metadata = {
   title: 'አቡነ ሚዲያ - Abune Media | Sunday School Platform',
@@ -26,6 +27,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-blue-600 selection:text-white">
+        <LocaleSync />
         {children}
       </body>
     </html>

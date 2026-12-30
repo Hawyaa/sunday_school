@@ -100,7 +100,7 @@ export async function registerMember(req: Request, res: Response): Promise<void>
       schoolOrOccupation: data.schoolOrOccupation || null,
       passwordHash,
 
-      confessionFather: data.confessionFather,
+      confessionFather: data.confessionFather ? String(data.confessionFather).trim() : null,
       confessionChurch: data.confessionChurch || null,
       confessionAddress: data.confessionAddress || null,
 
@@ -635,6 +635,11 @@ export async function updateCurrentMemberProfile(req: Request, res: Response): P
     kebele,
     houseNumber,
     schoolOrOccupation,
+    confessionFather,
+    confessionChurch,
+    confessionAddress,
+    preferredDepartment,
+    talentSkills,
     emergencyContactName,
     emergencyRelationship,
     emergencyContactPhone,
@@ -653,13 +658,18 @@ export async function updateCurrentMemberProfile(req: Request, res: Response): P
 
   const updateData: Prisma.MemberRegistrationUpdateInput = {};
 
-  if (phoneNumber !== undefined) updateData.phoneNumber = String(phoneNumber).trim();
+  if (phoneNumber !== undefined) updateData.phoneNumber = String(phoneNumber).trim() || null;
   if (address !== undefined) updateData.address = String(address).trim();
-  if (kebele !== undefined) updateData.kebele = String(kebele).trim();
-  if (houseNumber !== undefined) updateData.houseNumber = String(houseNumber).trim();
-  if (schoolOrOccupation !== undefined) updateData.schoolOrOccupation = String(schoolOrOccupation).trim();
+  if (kebele !== undefined) updateData.kebele = String(kebele).trim() || null;
+  if (houseNumber !== undefined) updateData.houseNumber = String(houseNumber).trim() || null;
+  if (schoolOrOccupation !== undefined) updateData.schoolOrOccupation = String(schoolOrOccupation).trim() || null;
+  if (confessionFather !== undefined) updateData.confessionFather = String(confessionFather || '').trim() || null;
+  if (confessionChurch !== undefined) updateData.confessionChurch = String(confessionChurch || '').trim() || null;
+  if (confessionAddress !== undefined) updateData.confessionAddress = String(confessionAddress || '').trim() || null;
+  if (preferredDepartment !== undefined) updateData.preferredDepartment = String(preferredDepartment || '').trim() || null;
+  if (talentSkills !== undefined) updateData.talentSkills = String(talentSkills || '').trim() || null;
   if (emergencyContactName !== undefined) updateData.emergencyContactName = String(emergencyContactName).trim();
-  if (emergencyRelationship !== undefined) updateData.emergencyRelationship = String(emergencyRelationship).trim();
+  if (emergencyRelationship !== undefined) updateData.emergencyRelationship = String(emergencyRelationship).trim() || null;
   if (emergencyContactPhone !== undefined) updateData.emergencyContactPhone = String(emergencyContactPhone).trim();
 
   // If updating password

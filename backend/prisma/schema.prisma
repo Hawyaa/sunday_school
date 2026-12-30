@@ -193,7 +193,7 @@ model MemberRegistration {
   photoUrl              String?
   schoolOrOccupation    String?
   passwordHash          String?
-  confessionFather      String
+  confessionFather      String?
   confessionChurch      String?
   confessionAddress     String?
   address               String

@@ -191,7 +191,7 @@
 }
 
 /* ── Dropdown Menus ──────────────────────────────────────────────────── */
-.dd {
+.site-hdr .dd {
   position: absolute;
   left: 50%;
   top: 100%;

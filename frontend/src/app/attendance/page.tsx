@@ -13,6 +13,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSession, clearSession } from '@/lib/auth';
+import { useAppStore } from '@/lib/store';
 import {
   fetchAttendanceRoster,
   fetchAttendanceSessions,
@@ -48,32 +49,38 @@ function mapSessionTypeToApi(
   return 'SUNDAY_SERVICE';
 }
 
-function formatSessionTypeLabel(apiType: string): string {
+function formatSessionTypeLabel(apiType: string, isAm = false): string {
   switch (apiType) {
     case 'SUNDAY_SERVICE':
-      return 'Sunday School session';
+      return isAm ? 'የሰንበት ትምህርት ቤት ክፍለ ጊዜ' : 'Sunday School session';
     case 'SATURDAY_CLASS':
-      return 'Choir practice';
+      return isAm ? 'የመዝሙር ልምምድ' : 'Choir practice';
     case 'WEEKDAY_PRAYER':
-      return 'Weekday prayer';
+      return isAm ? 'የሳምንት ጸሎት' : 'Weekday prayer';
     case 'SPECIAL_EVENT':
-      return 'Special lesson';
+      return isAm ? 'ልዩ ትምህርት' : 'Special lesson';
     default:
       return apiType;
   }
 }
 
-function apiErrorMessage(error: unknown): string {
+function apiErrorMessage(error: unknown, isAm = false): string {
   const responseMessage = (error as { response?: { data?: { message?: string } } })?.response?.data
     ?.message;
   return (
     responseMessage ||
-    (error instanceof Error ? error.message : 'Attendance request failed. Please try again.')
+    (error instanceof Error
+      ? error.message
+      : isAm
+      ? 'የክትትል ጥያቄው አልተሳካም። እባክዎ እንደገና ይሞክሩ።'
+      : 'Attendance request failed. Please try again.')
   );
 }
 
 export default function AttendancePage() {
   const router = useRouter();
+  const { locale, setLocale } = useAppStore();
+  const isAm = locale === 'am';
 
   // Navigation and layout
   const [activeTab, setActiveTab] = useState<'take' | 'hist' | 'rep'>('take');
@@ -137,9 +144,9 @@ export default function AttendancePage() {
         router.replace('/login?next=/attendance');
         return;
       }
-      showToast(apiErrorMessage(error));
+      showToast(apiErrorMessage(error, isAm));
     },
-    [router, showToast]
+    [router, showToast, isAm]
   );
 
   const loadSessions = useCallback(
@@ -260,9 +267,11 @@ export default function AttendancePage() {
 
   const askSaveAttendance = () => {
     setCorrectionTarget(null);
-    setModalTitle('Save Attendance?');
+    setModalTitle(isAm ? 'ክትትሉ ይቀመጥ?' : 'Save Attendance?');
     setModalPrompt(
-      `${selectedClass} · ${sessionType} on ${sessionDate}. Total ${roster.length} students: ${presentCount} present, ${absentCount} absent. Recorded under ${userName}.`
+      isAm
+        ? `${selectedClass} · ${sessionType} በ${sessionDate}። ጠቅላላ ${roster.length} ተማሪዎች፡ ${presentCount} የተገኙ፣ ${absentCount} የቀሩ። በ${userName} ስም ይመዘገባል።`
+        : `${selectedClass} · ${sessionType} on ${sessionDate}. Total ${roster.length} students: ${presentCount} present, ${absentCount} absent. Recorded under ${userName}.`
     );
     setModalAction(() => async () => {
       setSaving(true);
@@ -280,7 +289,7 @@ export default function AttendancePage() {
         setListLoaded(false);
         setMarks({});
         await Promise.all([loadSessions(), loadStats()]);
-        showToast('Attendance saved to database!');
+        showToast(isAm ? 'ክትትሉ በዳታቤዝ ውስጥ ተቀምጧል!' : 'Attendance saved to database!');
       } catch (error) {
         handleApiError(error);
       } finally {
@@ -292,11 +301,13 @@ export default function AttendancePage() {
 
   const askCorrection = (student: StudentRecord, currentVal: 'P' | 'A') => {
     setCorrectionTarget({ student, currentStatus: currentVal });
-    setModalTitle('Correct Attendance Record?');
+    setModalTitle(isAm ? 'የክትትል መዝገብ ይታረም?' : 'Correct Attendance Record?');
     setModalPrompt(
-      `Switch ${student.name} (${student.regNo}) from ${
-        currentVal === 'P' ? 'Present to Absent' : 'Absent to Present'
-      }. A clear reason is required.`
+      isAm
+        ? `${student.name} (${student.regNo}) ከ${currentVal === 'P' ? 'ተገኝቷል ወደ ቀርቷል' : 'ቀርቷል ወደ ተገኝቷል'} ይቀየራል። ግልጽ ምክንያት ማስገባት አስፈላጊ ነው።`
+        : `Switch ${student.name} (${student.regNo}) from ${
+            currentVal === 'P' ? 'Present to Absent' : 'Absent to Present'
+          }. A clear reason is required.`
     );
     setModalReasonInput('');
     setModalAction(null);
@@ -305,7 +316,7 @@ export default function AttendancePage() {
 
   const confirmCorrection = async () => {
     if (modalReasonInput.trim().length < 5) {
-      showToast('Please write a reason of at least 5 characters.');
+      showToast(isAm ? 'እባክዎ ቢያንስ 5 ፊደላት ያለው ምክንያት ይጻፉ።' : 'Please write a reason of at least 5 characters.');
       return;
     }
     if (selectedSessionId && correctionTarget) {
@@ -323,7 +334,7 @@ export default function AttendancePage() {
         setModalOpen(false);
         setCorrectionTarget(null);
         setIsEditingCorrection(false);
-        showToast('Correction saved.');
+        showToast(isAm ? 'እርማቱ ተቀምጧል።' : 'Correction saved.');
       } catch (error) {
         handleApiError(error);
       } finally {
@@ -347,10 +358,12 @@ export default function AttendancePage() {
 
   const handleExportCSV = () => {
     const rows = [
-      ['Date', 'Session', 'Class', 'Recorded By', 'Present', 'Absent', 'Attendance %'],
+      isAm
+        ? ['ቀን', 'ክፍለ ጊዜ', 'ክፍል', 'የመዘገበው', 'የተገኙ', 'የቀሩ', 'የክትትል %']
+        : ['Date', 'Session', 'Class', 'Recorded By', 'Present', 'Absent', 'Attendance %'],
       ...sessions.map((s) => [
         s.date.slice(0, 10),
-        formatSessionTypeLabel(s.sessionType),
+        formatSessionTypeLabel(s.sessionType, isAm),
         s.className,
         s.recordedBy,
         String(s.presentCount),
@@ -365,42 +378,62 @@ export default function AttendancePage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast('Attendance report downloaded.');
+    showToast(isAm ? 'የክትትል ሪፖርቱ ወርዷል።' : 'Attendance report downloaded.');
   };
 
   if (!authReady) {
     return (
-      <div className="att-root" style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ color: 'var(--slate)' }}>Loading attendance workspace…</p>
+      <div className={`att-root ${isAm ? 'am' : ''}`} style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ color: 'var(--slate)' }}>{isAm ? 'የክትትል መሥሪያ ቦታን በመጫን ላይ…' : 'Loading attendance workspace…'}</p>
       </div>
     );
   }
 
+  const translateDivisionLabel = (div: AttendanceDivision) => {
+    if (!isAm) return div === 'CHILDREN' ? 'Children' : div === 'INTERMEDIATE' ? 'Intermediate' : 'Youth';
+    if (div === 'CHILDREN') return 'ሕፃናት';
+    if (div === 'INTERMEDIATE') return 'መካከለኛ';
+    return 'ወጣቶች';
+  };
+
+  const translateSessionUiLabel = (val: string) => {
+    if (!isAm) return val;
+    if (val === 'Choir practice') return 'የመዝሙር ልምምድ';
+    if (val === 'Choir service') return 'የመዝሙር አገልግሎት';
+    if (val === 'Special lesson') return 'ልዩ ትምህርት';
+    return 'የሰንበት ትምህርት ቤት ክፍለ ጊዜ';
+  };
+
+  const translateGroupLabel = (g: string) => {
+    if (!isAm) return g;
+    return g === 'Choir' ? 'መዝሙር ክፍል' : 'ሰንበት ትምህርት ቤት';
+  };
+
   return (
-    <div className="att-root">
+    <div className={`att-root ${isAm ? 'am' : ''}`}>
       {/* ── Left Sidebar ──────────────────────────────────────────────── */}
       <aside className={mobileOpen ? 'open' : ''}>
-        <Link href="/" className="logo" title="Abune Media Home">
+        <Link href="/" className="logo" title={isAm ? 'አቡነ ሚዲያ መነሻ' : 'Abune Media Home'}>
           <b>አ</b>
           <div>
-            <span>Abune Media</span>
-            <small>ATTENDANCE STUDIO</small>
+            <span>{isAm ? 'አቡነ ሚዲያ' : 'Abune Media'}</span>
+            <small>{isAm ? 'የክትትል ክፍል' : 'ATTENDANCE STUDIO'}</small>
           </div>
         </Link>
 
         {roleScope !== 't' && (
           <>
-            <div className="grp">Administration</div>
+            <div className="grp">{isAm ? 'አስተዳደር' : 'Administration'}</div>
             <button type="button" className="nav" onClick={() => router.push('/admin')}>
-              ← Admin Dashboard
+              {isAm ? '← የአስተዳደር ዳሽቦርድ' : '← Admin Dashboard'}
             </button>
             <button type="button" className="nav" onClick={() => router.push('/admin?view=mem')}>
-              Students &amp; Members
+              {isAm ? 'ተማሪዎች እና አባላት' : 'Students & Members'}
             </button>
           </>
         )}
 
-        <div className="grp">Attendance</div>
+        <div className="grp">{isAm ? 'ክትትል (አቴንዳንስ)' : 'Attendance'}</div>
         <button
           type="button"
           className={`nav ${activeTab === 'take' && selectedSessionId === null ? 'on' : ''}`}
@@ -410,7 +443,7 @@ export default function AttendancePage() {
             setMobileOpen(false);
           }}
         >
-          Take Attendance
+          {isAm ? 'ክትትል ውሰድ' : 'Take Attendance'}
         </button>
         <button
           type="button"
@@ -420,7 +453,7 @@ export default function AttendancePage() {
             setMobileOpen(false);
           }}
         >
-          History &amp; Corrections
+          {isAm ? 'ታሪክ እና እርማቶች' : 'History & Corrections'}
         </button>
         <button
           type="button"
@@ -431,17 +464,17 @@ export default function AttendancePage() {
             setMobileOpen(false);
           }}
         >
-          Reports &amp; Summary
+          {isAm ? 'ሪፖርቶች እና ማጠቃለያ' : 'Reports & Summary'}
         </button>
 
         <div className="aside-footer">
           {roleScope !== 't' && (
             <Link href="/admin" className="nav" style={{ color: '#e3eef8', marginBottom: 6 }}>
-              <span>Return to Dashboard</span>
+              <span>{isAm ? 'ወደ ዳሽቦርድ ተመለስ' : 'Return to Dashboard'}</span>
             </Link>
           )}
           <Link href="/" className="nav" style={{ color: '#cfd6ee' }}>
-            <span>View Public Website</span>
+            <span>{isAm ? 'ዋናውን ድረ-ገጽ ይመልከቱ' : 'View Public Website'}</span>
           </Link>
           <button
             type="button"
@@ -452,7 +485,7 @@ export default function AttendancePage() {
               router.push('/login');
             }}
           >
-            <span>Sign Out</span>
+            <span>{isAm ? 'ውጣ' : 'Sign Out'}</span>
           </button>
         </div>
       </aside>
@@ -464,42 +497,53 @@ export default function AttendancePage() {
             type="button"
             className="mob"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle navigation drawer"
+            aria-label={isAm ? 'ምናሌን ክፈት' : 'Toggle navigation drawer'}
           >
             ☰
           </button>
 
           {roleScope !== 't' ? (
-            <Link href="/admin" className="back-btn" title="Back to Admin Dashboard">
+            <Link href="/admin" className="back-btn" title={isAm ? 'ወደ አስተዳደር ዳሽቦርድ ተመለስ' : 'Back to Admin Dashboard'}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 12H5M11 6l-6 6 6 6" />
               </svg>
-              <span>Dashboard</span>
+              <span>{isAm ? 'ዳሽቦርድ' : 'Dashboard'}</span>
             </Link>
           ) : (
-            <Link href="/" className="back-btn" title="Back to Abune Media Website">
+            <Link href="/" className="back-btn" title={isAm ? 'ወደ አቡነ ሚዲያ ድረ-ገጽ ተመለስ' : 'Back to Abune Media Website'}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 12H5M11 6l-6 6 6 6" />
               </svg>
-              <span>Main Website</span>
+              <span>{isAm ? 'ዋና ድረ-ገጽ' : 'Main Website'}</span>
             </Link>
           )}
 
           <b className="serif" style={{ font: "700 22px 'Cormorant Garamond', Georgia, serif" }}>
-            Attendance Workspace
+            {isAm ? 'የክትትል መሥሪያ ክፍል' : 'Attendance Workspace'}
           </b>
+
+          <div className="seg" role="group" aria-label={isAm ? 'ቋንቋ ይምረጡ' : 'Select language'}>
+            <button type="button" className={!isAm ? 'on' : ''} onClick={() => setLocale('en')}>
+              EN
+            </button>
+            <button type="button" className={isAm ? 'on' : ''} onClick={() => setLocale('am')}>
+              አማ
+            </button>
+          </div>
 
           <div className="sc">
             <b>
               {roleScope === 't'
-                ? `${userName} · Teacher`
+                ? `${userName} · ${isAm ? 'መምህር' : 'Teacher'}`
                 : roleScope === 'a'
-                ? `${userName} · Admin`
-                : `${userName} · Super Admin`}
+                ? `${userName} · ${isAm ? 'አስተዳዳሪ' : 'Admin'}`
+                : `${userName} · ${isAm ? 'ዋና አስተዳዳሪ' : 'Super Admin'}`}
             </b>
             <span>
               {roleScope === 't' && assignedClasses.length > 0
-                ? `Classes: ${assignedClasses.join(', ')}`
+                ? `${isAm ? 'ክፍሎች፡' : 'Classes:'} ${assignedClasses.join(', ')}`
+                : isAm
+                ? 'ፈቃድ፡ ሁሉም የተማሪ ቡድኖች'
                 : 'Access: All student groups'}
             </span>
           </div>
@@ -512,14 +556,18 @@ export default function AttendancePage() {
           {activeTab === 'take' && selectedSessionId === null && (
             <div>
               <div className="top">
-                <h1>Take attendance</h1>
-                <p>Select a class and division below, load the students, and mark Present or Absent.</p>
+                <h1>{isAm ? 'ክትትል ውሰድ' : 'Take attendance'}</h1>
+                <p>
+                  {isAm
+                    ? 'ክፍል እና የትምህርት ቡድን ይምረጡ፣ ተማሪዎችን ይጫኑ እና ተገኝቷል ወይም ቀርቷል ብለው ይመዝግቡ።'
+                    : 'Select a class and division below, load the students, and mark Present or Absent.'}
+                </p>
               </div>
 
               <div className="card">
                 <div className="setup">
                   <div>
-                    <label>Group</label>
+                    <label>{isAm ? 'ቡድን' : 'Group'}</label>
                     <select
                       value={selectedGroup}
                       onChange={(e) => {
@@ -531,18 +579,29 @@ export default function AttendancePage() {
                         setListLoaded(false);
                       }}
                     >
-                      <option value="Sunday School">Sunday School</option>
-                      <option value="Choir">Choir</option>
+                      <option value="Sunday School">{translateGroupLabel('Sunday School')}</option>
+                      <option value="Choir">{translateGroupLabel('Choir')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label>Department</label>
-                    <input disabled value={CLASS_ROSTER[selectedClass]?.d || '—'} />
+                    <label>{isAm ? 'ክፍል (ዲፓርትመንት)' : 'Department'}</label>
+                    <input
+                      disabled
+                      value={
+                        isAm
+                          ? CLASS_ROSTER[selectedClass]?.d === 'Timhirt'
+                            ? 'ትምህርት ክፍል'
+                            : CLASS_ROSTER[selectedClass]?.d === 'Mezmur'
+                            ? 'መዝሙር ክፍል'
+                            : '—'
+                          : CLASS_ROSTER[selectedClass]?.d || '—'
+                      }
+                    />
                   </div>
 
                   <div>
-                    <label>Student Division</label>
+                    <label>{isAm ? 'የተማሪ ክፍፍል' : 'Student Division'}</label>
                     <select
                       value={selectedDivision}
                       onChange={(e) => {
@@ -551,14 +610,14 @@ export default function AttendancePage() {
                         setRoster([]);
                       }}
                     >
-                      <option value="CHILDREN">Children</option>
-                      <option value="INTERMEDIATE">Intermediate</option>
-                      <option value="YOUTH">Youth</option>
+                      <option value="CHILDREN">{translateDivisionLabel('CHILDREN')}</option>
+                      <option value="INTERMEDIATE">{translateDivisionLabel('INTERMEDIATE')}</option>
+                      <option value="YOUTH">{translateDivisionLabel('YOUTH')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label>Class</label>
+                    <label>{isAm ? 'ክፍል' : 'Class'}</label>
                     <select
                       value={selectedClass}
                       onChange={(e) => {
@@ -575,7 +634,7 @@ export default function AttendancePage() {
                   </div>
 
                   <div>
-                    <label>Session Type</label>
+                    <label>{isAm ? 'የክፍለ ጊዜ ዓይነት' : 'Session Type'}</label>
                     <select
                       value={sessionType}
                       onChange={(e) => {
@@ -585,20 +644,20 @@ export default function AttendancePage() {
                     >
                       {selectedGroup === 'Choir' ? (
                         <>
-                          <option value="Choir practice">Choir practice</option>
-                          <option value="Choir service">Choir service</option>
+                          <option value="Choir practice">{translateSessionUiLabel('Choir practice')}</option>
+                          <option value="Choir service">{translateSessionUiLabel('Choir service')}</option>
                         </>
                       ) : (
                         <>
-                          <option value="Sunday School session">Sunday School session</option>
-                          <option value="Special lesson">Special lesson</option>
+                          <option value="Sunday School session">{translateSessionUiLabel('Sunday School session')}</option>
+                          <option value="Special lesson">{translateSessionUiLabel('Special lesson')}</option>
                         </>
                       )}
                     </select>
                   </div>
 
                   <div>
-                    <label>Date</label>
+                    <label>{isAm ? 'ቀን' : 'Date'}</label>
                     <input
                       type="date"
                       value={sessionDate}
@@ -615,14 +674,17 @@ export default function AttendancePage() {
                     disabled={Boolean(duplicateSession) || rosterLoading}
                     onClick={() => void loadRoster()}
                   >
-                    {rosterLoading ? 'Loading students…' : 'Load students'}
+                    {rosterLoading ? (isAm ? 'ተማሪዎችን በመጫን ላይ…' : 'Loading students…') : (isAm ? 'ተማሪዎችን አምጣ' : 'Load students')}
                   </button>
                 </div>
               </div>
 
               {duplicateSession && (
                 <div className="note w" style={{ marginTop: 14 }}>
-                  <b>Attendance already saved</b> for {selectedClass} on {sessionDate} (recorded by {duplicateSession.recordedBy}).
+                  <b>{isAm ? 'ክትትሉ አስቀድሞ ተቀምጧል' : 'Attendance already saved'}</b>{' '}
+                  {isAm
+                    ? `ለ${selectedClass} በ${sessionDate} (በ${duplicateSession.recordedBy} የተመዘገበ)።`
+                    : `for ${selectedClass} on ${sessionDate} (recorded by ${duplicateSession.recordedBy}).`}
                   {' '}
                   <button
                     type="button"
@@ -639,14 +701,22 @@ export default function AttendancePage() {
                       setActiveTab('hist');
                     }}
                   >
-                    Open session to review or correct →
+                    {isAm ? 'ለመገምገም ወይም ለማረም ክፍለ ጊዜውን ክፈት →' : 'Open session to review or correct →'}
                   </button>
                 </div>
               )}
 
               {!listLoaded && !duplicateSession && (
                 <div className="note" style={{ marginTop: 14 }}>
-                  Choose the group, division, class, and date, then click <b>Load students</b> to start taking roll call.
+                  {isAm ? (
+                    <>
+                      ቡድን፣ የዕድሜ ክፍል፣ ክፍል እና ቀን ይምረጡ እና ክትትል መውሰድ ለመጀመር <b>ተማሪዎችን አምጣ</b> የሚለውን ይጫኑ።
+                    </>
+                  ) : (
+                    <>
+                      Choose the group, division, class, and date, then click <b>Load students</b> to start taking roll call.
+                    </>
+                  )}
                 </div>
               )}
 
@@ -655,14 +725,14 @@ export default function AttendancePage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                     <div>
                       <h3 style={{ margin: 0 }}>
-                        {selectedClass} · {sessionType}
+                        {selectedClass} · {translateSessionUiLabel(sessionType)}
                       </h3>
                       <span style={{ color: 'var(--slate)' }}>
-                        {sessionDate} · {roster.length} approved students
+                        {sessionDate} · {isAm ? `${roster.length} የጸደቁ ተማሪዎች` : `${roster.length} approved students`}
                       </span>
                     </div>
                     <input
-                      placeholder="Find student name or ID…"
+                      placeholder={isAm ? 'የተማሪ ስም ወይም መለያ ቁጥር ይፈልጉ…' : 'Find student name or ID…'}
                       style={{ maxWidth: 220 }}
                       value={searchFilter}
                       onChange={(e) => setSearchFilter(e.target.value)}
@@ -671,15 +741,15 @@ export default function AttendancePage() {
 
                   <div className="stats">
                     <div className="stat p">
-                      <small>Present</small>
+                      <small>{isAm ? 'የተገኙ' : 'Present'}</small>
                       <b>{presentCount}</b>
                     </div>
                     <div className="stat a">
-                      <small>Absent</small>
+                      <small>{isAm ? 'የቀሩ' : 'Absent'}</small>
                       <b>{absentCount}</b>
                     </div>
                     <div className="stat">
-                      <small>Remaining</small>
+                      <small>{isAm ? 'ያልተሞሉ' : 'Remaining'}</small>
                       <b>{unmarkedCount}</b>
                     </div>
                   </div>
@@ -694,7 +764,7 @@ export default function AttendancePage() {
 
                   <div style={{ marginTop: 12 }}>
                     {roster.length === 0 && (
-                      <p className="note">No approved students found in the selected division.</p>
+                      <p className="note">{isAm ? 'በተመረጠው ክፍል ውስጥ የጸደቁ ተማሪዎች አልተገኙም።' : 'No approved students found in the selected division.'}</p>
                     )}
                     {roster
                       .filter((st) => {
@@ -718,14 +788,14 @@ export default function AttendancePage() {
                                 className={`p ${val === 'P' ? 'on' : ''}`}
                                 onClick={() => handleMark(st.id, 'P')}
                               >
-                                ✓ Present
+                                {isAm ? '✓ ተገኝቷል' : '✓ Present'}
                               </button>
                               <button
                                 type="button"
                                 className={`a ${val === 'A' ? 'on' : ''}`}
                                 onClick={() => handleMark(st.id, 'A')}
                               >
-                                ✕ Absent
+                                {isAm ? '✕ ቀርቷል' : '✕ Absent'}
                               </button>
                             </div>
                           </div>
@@ -739,19 +809,19 @@ export default function AttendancePage() {
                 <div className="bar">
                   <div className="c">
                     <span>
-                      <b style={{ color: 'var(--ok)' }}>{presentCount}</b> present
+                      <b style={{ color: 'var(--ok)' }}>{presentCount}</b> {isAm ? 'ተገኝተዋል' : 'present'}
                     </span>
                     <span>
-                      <b style={{ color: 'var(--red)' }}>{absentCount}</b> absent
+                      <b style={{ color: 'var(--red)' }}>{absentCount}</b> {isAm ? 'ቀርተዋል' : 'absent'}
                     </span>
                     <span>
-                      <b>{unmarkedCount}</b> left
+                      <b>{unmarkedCount}</b> {isAm ? 'ቀሪ' : 'left'}
                     </span>
                   </div>
 
                   {unmarkedCount > 0 && (
                     <button type="button" className="btn o s" onClick={jumpToNext}>
-                      Next unmarked ↓
+                      {isAm ? 'ቀጣዩ ያልተሞላ ↓' : 'Next unmarked ↓'}
                     </button>
                   )}
 
@@ -761,7 +831,13 @@ export default function AttendancePage() {
                     disabled={unmarkedCount > 0 || roster.length === 0 || saving}
                     onClick={askSaveAttendance}
                   >
-                    {unmarkedCount > 0 ? `Mark ${unmarkedCount} more to save` : 'Save attendance'}
+                    {unmarkedCount > 0
+                      ? isAm
+                        ? `ለማስቀመጥ ${unmarkedCount} ተጨማሪ ይሙሉ`
+                        : `Mark ${unmarkedCount} more to save`
+                      : isAm
+                      ? 'ክትትሉን አስቀምጥ'
+                      : 'Save attendance'}
                   </button>
                 </div>
               )}
@@ -784,7 +860,7 @@ export default function AttendancePage() {
                           setIsEditingCorrection(false);
                         }}
                       >
-                        ‹ Back to history
+                        {isAm ? '‹ ወደ ታሪክ ተመለስ' : '‹ Back to history'}
                       </button>
                     </p>
 
@@ -794,17 +870,18 @@ export default function AttendancePage() {
                           {sessionDetail.className} · {sessionDetail.date.slice(0, 10)}
                         </h1>
                         <p>
-                          {formatSessionTypeLabel(sessionDetail.sessionType)} · Recorded by{' '}
-                          <b>{sessionDetail.recordedBy?.name || 'Teacher'}</b>
+                          {formatSessionTypeLabel(sessionDetail.sessionType, isAm)} ·{' '}
+                          {isAm ? 'የተመዘገበው በ' : 'Recorded by'}{' '}
+                          <b>{sessionDetail.recordedBy?.name || (isAm ? 'መምህር' : 'Teacher')}</b>
                         </p>
                       </div>
                       {isEditingCorrection ? (
                         <button type="button" className="btn o" onClick={() => setIsEditingCorrection(false)}>
-                          Done editing
+                          {isAm ? 'ማስተካከል ጨርስ' : 'Done editing'}
                         </button>
                       ) : (
                         <button type="button" className="btn g" onClick={() => setIsEditingCorrection(true)}>
-                          Correct a record
+                          {isAm ? 'መዝገብ አርም' : 'Correct a record'}
                         </button>
                       )}
                     </div>
@@ -819,22 +896,22 @@ export default function AttendancePage() {
                         <>
                           <div className="stats">
                             <div className="stat p">
-                              <small>Present</small>
+                              <small>{isAm ? 'የተገኙ' : 'Present'}</small>
                               <b>{presentRecords.length}</b>
                             </div>
                             <div className="stat a">
-                              <small>Absent</small>
+                              <small>{isAm ? 'የቀሩ' : 'Absent'}</small>
                               <b>{absentRecords.length}</b>
                             </div>
                             <div className="stat">
-                              <small>Attendance</small>
+                              <small>{isAm ? 'ክትትል' : 'Attendance'}</small>
                               <b>{pct}%</b>
                             </div>
                           </div>
 
                           <div className="grid g2">
                             <div className="card">
-                              <h3>Present ({presentRecords.length})</h3>
+                              <h3>{isAm ? `የተገኙ (${presentRecords.length})` : `Present (${presentRecords.length})`}</h3>
                               {presentRecords.map((record) => (
                                 <div key={record.id} className="row">
                                   <div>
@@ -856,7 +933,7 @@ export default function AttendancePage() {
                                         )
                                       }
                                     >
-                                      Switch to Absent
+                                      {isAm ? 'ወደ ቀርቷል ቀይር' : 'Switch to Absent'}
                                     </button>
                                   )}
                                 </div>
@@ -864,7 +941,7 @@ export default function AttendancePage() {
                             </div>
 
                             <div className="card">
-                              <h3>Absent ({absentRecords.length})</h3>
+                              <h3>{isAm ? `የቀሩ (${absentRecords.length})` : `Absent (${absentRecords.length})`}</h3>
                               {absentRecords.length > 0 ? (
                                 absentRecords.map((record) => (
                                   <div key={record.id} className="row">
@@ -887,36 +964,38 @@ export default function AttendancePage() {
                                           )
                                         }
                                       >
-                                        Switch to Present
+                                        {isAm ? 'ወደ ተገኝቷል ቀይር' : 'Switch to Present'}
                                       </button>
                                     )}
                                   </div>
                                 ))
                               ) : (
-                                <p style={{ color: 'var(--slate)', paddingTop: 6 }}>Nobody was absent.</p>
+                                <p style={{ color: 'var(--slate)', paddingTop: 6 }}>
+                                  {isAm ? 'ማንም የቀረ ተማሪ የለም።' : 'Nobody was absent.'}
+                                </p>
                               )}
                             </div>
                           </div>
 
                           <div className="card" style={{ marginTop: 14 }}>
-                            <h3>Edit History</h3>
+                            <h3>{isAm ? 'የእርማት ታሪክ' : 'Edit History'}</h3>
                             {sessionDetail.auditLogs && sessionDetail.auditLogs.length > 0 ? (
                               sessionDetail.auditLogs.map((h) => (
                                 <div key={h.id} className="row">
                                   <div>
                                     <b style={{ color: 'var(--blue)' }}>
-                                      {h.member?.fullName || 'Student'}: {h.previousStatus} → {h.newStatus}
+                                      {h.member?.fullName || (isAm ? 'ተማሪ' : 'Student')}: {h.previousStatus} → {h.newStatus}
                                     </b>
                                     <small>
-                                      By {h.changedBy?.name || 'Staff'} · {new Date(h.timestamp).toLocaleString()} · “<em>{h.reason}</em>”
+                                      {isAm ? 'በ' : 'By'} {h.changedBy?.name || (isAm ? 'አስተባባሪ' : 'Staff')} · {new Date(h.timestamp).toLocaleString()} · “<em>{h.reason}</em>”
                                     </small>
                                   </div>
-                                  <span className="tag dr">Corrected</span>
+                                  <span className="tag dr">{isAm ? 'ታርሟል' : 'Corrected'}</span>
                                 </div>
                               ))
                             ) : (
                               <p style={{ color: 'var(--slate)', paddingTop: 6 }}>
-                                No corrections recorded for this session.
+                                {isAm ? 'ለዚህ ክፍለ ጊዜ የተመዘገበ እርማት የለም።' : 'No corrections recorded for this session.'}
                               </p>
                             )}
                           </div>
@@ -925,25 +1004,29 @@ export default function AttendancePage() {
                     })()}
                   </div>
                 ) : (
-                  <p className="note">Loading attendance record…</p>
+                  <p className="note">{isAm ? 'የክትትል መዝገብን በመጫን ላይ…' : 'Loading attendance record…'}</p>
                 )
               ) : (
                 <div>
                   <div className="top">
-                    <h1>Attendance History &amp; Corrections</h1>
-                    <p>Review past roll calls and make corrections with a documented reason.</p>
+                    <h1>{isAm ? 'የክትትል ታሪክ እና እርማቶች' : 'Attendance History & Corrections'}</h1>
+                    <p>
+                      {isAm
+                        ? 'ያለፉ የክትትል መዝገቦችን ይገምግሙ እና በተመዘገበ ምክንያት እርማቶችን ያድርጉ።'
+                        : 'Review past roll calls and make corrections with a documented reason.'}
+                    </p>
                   </div>
 
                   <div className="fl">
                     <input type="date" value={historyFrom} onChange={(e) => setHistoryFrom(e.target.value)} />
                     <input type="date" value={historyTo} onChange={(e) => setHistoryTo(e.target.value)} />
                     <select value={historyType} onChange={(e) => setHistoryType(e.target.value)}>
-                      <option value="all">All session types</option>
-                      <option value="SUNDAY_SERVICE">Sunday School sessions</option>
-                      <option value="SATURDAY_CLASS">Choir practices</option>
+                      <option value="all">{isAm ? 'ሁሉም የክፍለ ጊዜ ዓይነቶች' : 'All session types'}</option>
+                      <option value="SUNDAY_SERVICE">{isAm ? 'የሰንበት ትምህርት ቤት ክፍለ ጊዜያት' : 'Sunday School sessions'}</option>
+                      <option value="SATURDAY_CLASS">{isAm ? 'የመዝሙር ልምምዶች' : 'Choir practices'}</option>
                     </select>
                     <select value={historyClass} onChange={(e) => setHistoryClass(e.target.value)}>
-                      <option value="all">All classes</option>
+                      <option value="all">{isAm ? 'ሁሉም ክፍሎች' : 'All classes'}</option>
                       {Object.keys(CLASS_ROSTER).map((c) => (
                         <option key={c} value={c}>
                           {c}
@@ -962,7 +1045,7 @@ export default function AttendancePage() {
                         })
                       }
                     >
-                      Apply filters
+                      {isAm ? 'ማጣሪያ ተግብር' : 'Apply filters'}
                     </button>
                   </div>
 
@@ -970,34 +1053,34 @@ export default function AttendancePage() {
                     <table>
                       <thead>
                         <tr>
-                          <th>Date</th>
-                          <th>Session</th>
-                          <th>Class</th>
-                          <th>Taken By</th>
-                          <th>Present</th>
-                          <th>Absent</th>
-                          <th>Action</th>
+                          <th>{isAm ? 'ቀን' : 'Date'}</th>
+                          <th>{isAm ? 'ክፍለ ጊዜ' : 'Session'}</th>
+                          <th>{isAm ? 'ክፍል' : 'Class'}</th>
+                          <th>{isAm ? 'የወሰደው' : 'Taken By'}</th>
+                          <th>{isAm ? 'የተገኙ' : 'Present'}</th>
+                          <th>{isAm ? 'የቀሩ' : 'Absent'}</th>
+                          <th>{isAm ? 'እርምጃ' : 'Action'}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {sessions.length === 0 ? (
                           <tr>
                             <td colSpan={7} style={{ textAlign: 'center', padding: 24, color: 'var(--slate)' }}>
-                              No attendance sessions found.
+                              {isAm ? 'ምንም የክትትል ክፍለ ጊዜ አልተገኘም።' : 'No attendance sessions found.'}
                             </td>
                           </tr>
                         ) : (
                           sessions.map((s) => (
                             <tr key={s.id} className="hv">
                               <td><b>{s.date.slice(0, 10)}</b></td>
-                              <td>{formatSessionTypeLabel(s.sessionType)}</td>
+                              <td>{formatSessionTypeLabel(s.sessionType, isAm)}</td>
                               <td>{s.className}</td>
                               <td>{s.recordedBy}</td>
                               <td><span className="tag pub">{s.presentCount}</span></td>
                               <td><span className={`tag ${s.absentCount > 0 ? 'rdt' : 'un'}`}>{s.absentCount}</span></td>
                               <td>
                                 <button type="button" className="btn o s" onClick={() => void openSession(s.id)}>
-                                  Open
+                                  {isAm ? 'ክፈት' : 'Open'}
                                 </button>
                               </td>
                             </tr>
@@ -1016,35 +1099,47 @@ export default function AttendancePage() {
             <div>
               <div className="top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <h1>Attendance Summary</h1>
-                  <p>Real totals from recorded Sunday school and choir attendance sessions.</p>
+                  <h1>{isAm ? 'የክትትል ማጠቃለያ' : 'Attendance Summary'}</h1>
+                  <p>
+                    {isAm
+                      ? 'ከተመዘገቡ የሰንበት ትምህርት ቤት እና የመዝሙር ክፍል ክትትሎች የተገኙ ትክክለኛ ድምሮች።'
+                      : 'Real totals from recorded Sunday school and choir attendance sessions.'}
+                  </p>
                 </div>
                 <button type="button" className="btn g s" onClick={handleExportCSV}>
-                  Export CSV
+                  {isAm ? 'CSV አውርድ' : 'Export CSV'}
                 </button>
               </div>
 
               <div className="grid g4">
                 <div className="card">
-                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>SESSIONS HELD</small>
+                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>
+                    {isAm ? 'የተካሄዱ ክፍለ ጊዜያት' : 'SESSIONS HELD'}
+                  </small>
                   <b style={{ font: "700 36px 'Cormorant Garamond', Georgia, serif", display: 'block', marginTop: 4 }}>
                     {stats?.totalSessions ?? 0}
                   </b>
                 </div>
                 <div className="card">
-                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>PRESENT MARKS</small>
+                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>
+                    {isAm ? 'የተገኙ ምዝገባዎች' : 'PRESENT MARKS'}
+                  </small>
                   <b style={{ font: "700 36px 'Cormorant Garamond', Georgia, serif", display: 'block', marginTop: 4, color: 'var(--ok)' }}>
                     {stats?.presentRecords ?? 0}
                   </b>
                 </div>
                 <div className="card">
-                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>ABSENT MARKS</small>
+                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>
+                    {isAm ? 'የቀሩ ምዝገባዎች' : 'ABSENT MARKS'}
+                  </small>
                   <b style={{ font: "700 36px 'Cormorant Garamond', Georgia, serif", display: 'block', marginTop: 4, color: 'var(--red)' }}>
                     {stats?.absentRecords ?? 0}
                   </b>
                 </div>
                 <div className="card">
-                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>OVERALL ATTENDANCE</small>
+                  <small style={{ color: 'var(--slate)', letterSpacing: '0.08em' }}>
+                    {isAm ? 'አጠቃላይ የመገኘት መጠን' : 'OVERALL ATTENDANCE'}
+                  </small>
                   <b style={{ font: "700 36px 'Cormorant Garamond', Georgia, serif", display: 'block', marginTop: 4 }}>
                     {stats?.overallRate ?? 0}%
                   </b>
@@ -1052,18 +1147,18 @@ export default function AttendancePage() {
               </div>
 
               <div className="card wrap" style={{ marginTop: 14 }}>
-                <h3 style={{ marginBottom: 10 }}>By Class</h3>
+                <h3 style={{ marginBottom: 10 }}>{isAm ? 'በክፍል ደረጃ' : 'By Class'}</h3>
                 {!stats || stats.classBreakdown.length === 0 ? (
-                  <p style={{ color: 'var(--slate)' }}>No class attendance recorded yet.</p>
+                  <p style={{ color: 'var(--slate)' }}>{isAm ? 'እስካሁን የክፍል ክትትል አልተመዘገበም።' : 'No class attendance recorded yet.'}</p>
                 ) : (
                   <table>
                     <thead>
                       <tr>
-                        <th>Class</th>
-                        <th>Sessions Held</th>
-                        <th>Present Marks</th>
-                        <th>Total Marks</th>
-                        <th>Attendance Rate</th>
+                        <th>{isAm ? 'ክፍል' : 'Class'}</th>
+                        <th>{isAm ? 'የተካሄዱ ክፍለ ጊዜያት' : 'Sessions Held'}</th>
+                        <th>{isAm ? 'የተገኙ ምዝገባዎች' : 'Present Marks'}</th>
+                        <th>{isAm ? 'ጠቅላላ ምዝገባዎች' : 'Total Marks'}</th>
+                        <th>{isAm ? 'የመገኘት መጠን' : 'Attendance Rate'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1093,10 +1188,10 @@ export default function AttendancePage() {
 
           {correctionTarget && (
             <div style={{ marginBottom: 14 }}>
-              <label>Reason for Change *</label>
+              <label>{isAm ? 'የለውጥ ምክንያት *' : 'Reason for Change *'}</label>
               <textarea
                 rows={3}
-                placeholder="Write why this record is being corrected (at least 5 characters)…"
+                placeholder={isAm ? 'ይህ መዝገብ ለምን እንደሚታረም ይጻፉ (ቢያንስ 5 ፊደላት)…' : 'Write why this record is being corrected (at least 5 characters)…'}
                 value={modalReasonInput}
                 onChange={(e) => setModalReasonInput(e.target.value)}
               />
@@ -1113,7 +1208,7 @@ export default function AttendancePage() {
                 setCorrectionTarget(null);
               }}
             >
-              Cancel
+              {isAm ? 'ይቅር' : 'Cancel'}
             </button>
             <button
               type="button"
@@ -1128,7 +1223,7 @@ export default function AttendancePage() {
                 }
               }}
             >
-              {saving ? 'Saving…' : 'Confirm'}
+              {saving ? (isAm ? 'በማስቀመጥ ላይ…' : 'Saving…') : (isAm ? 'አረጋግጥ' : 'Confirm')}
             </button>
           </div>
         </div>

@@ -13,6 +13,8 @@ export interface MemberProfile {
   groupType?: string | null;
   assignedClass?: string | null;
   preferredDepartment?: string | null;
+  talentSkills?: string | null;
+  schoolOrOccupation?: string | null;
   phoneNumber?: string | null;
   emergencyContactName?: string | null;
   emergencyContactPhone?: string | null;
@@ -21,6 +23,7 @@ export interface MemberProfile {
   parentConsent?: boolean;
   confessionFather?: string | null;
   confessionChurch?: string | null;
+  confessionAddress?: string | null;
   address?: string | null;
   kebele?: string | null;
   houseNumber?: string | null;
@@ -97,6 +100,13 @@ export async function fetchMemberProfile(): Promise<MemberProfile | null> {
 export async function updateMemberProfile(data: {
   phoneNumber?: string;
   address?: string;
+  kebele?: string;
+  houseNumber?: string;
+  schoolOrOccupation?: string;
+  confessionFather?: string;
+  confessionChurch?: string;
+  preferredDepartment?: string;
+  talentSkills?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
   emergencyRelationship?: string;

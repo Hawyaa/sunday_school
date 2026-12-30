@@ -327,19 +327,6 @@ export default function AboutPage() {
                       ))}
                     </div>
                   </div>
-
-                  <div className="chronicle-action-bar">
-                    <a className="btn bn chronicle-cta-btn" href="#journey">
-                      <span>{getFieldVal(lgSec, 'Button label', isAm ? 'የጉዟችን ታሪክ' : 'Our journey', isAm)}</span>
-                      <svg className="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </a>
-                    <p className="chronicle-motto">
-                      {getFieldVal(lgSec, 'Motto', isAm ? 'በእምነት የጸና ዘመን ተሻጋሪ ቅርስ' : 'A timeless heritage grounded in faith', isAm)}
-                    </p>
-                  </div>
                 </div>
               </div>
             </div>

@@ -110,6 +110,7 @@ export interface NavItem {
   id: string;
   icon: NavIconKey;
   label: string;
+  labelAm: string;
   badge?: string;
   superOnly?: boolean;
   href: string;
@@ -120,39 +121,40 @@ export interface NavItem {
 export interface NavGroup {
   type: 'G';
   title: string;
+  titleAm: string;
   superOnly?: boolean;
 }
 
 export type NavEntry = NavGroup | (NavItem & { type?: never });
 
 export const NAV_STRUCTURE: NavEntry[] = [
-  { type: 'G', title: 'Overview' },
-  { id: 'ov', icon: 'dash', label: 'Dashboard', viewKey: 'ov', href: '/admin?view=ov' },
+  { type: 'G', title: 'Overview', titleAm: 'አጠቃላይ እይታ' },
+  { id: 'ov', icon: 'dash', label: 'Dashboard', labelAm: 'ዳሽቦርድ', viewKey: 'ov', href: '/admin?view=ov' },
 
-  { type: 'G', title: 'Website Content' },
-  { id: 'c-ann', icon: 'ann', label: 'Announcements', viewKey: 'c-ann', href: '/admin?view=c-ann' },
-  { id: 'c-evt', icon: 'evt', label: 'Events', viewKey: 'c-evt', href: '/admin?view=c-evt' },
-  { id: 'c-rep', icon: 'rep', label: 'Reports', viewKey: 'c-rep', href: '/admin?view=c-rep' },
-  { id: 'c-tch', icon: 'tch', label: 'Teachings', viewKey: 'c-tch', href: '/admin?view=c-tch' },
-  { id: 'c-gal', icon: 'gal', label: 'Gallery', viewKey: 'c-gal', href: '/admin?view=c-gal' },
-  { id: 'c-mez', icon: 'mez', label: 'Mezmur', viewKey: 'c-mez', href: '/admin?view=c-mez' },
-  { id: 'pages', icon: 'pages', label: 'Website Pages', viewKey: 'pages', href: '/admin?view=pages' },
+  { type: 'G', title: 'Website Content', titleAm: 'የድረ-ገጽ ይዘቶች' },
+  { id: 'c-ann', icon: 'ann', label: 'Announcements', labelAm: 'ማስታወቂያዎች', viewKey: 'c-ann', href: '/admin?view=c-ann' },
+  { id: 'c-evt', icon: 'evt', label: 'Events', labelAm: 'መርሐ ግብሮች', viewKey: 'c-evt', href: '/admin?view=c-evt' },
+  { id: 'c-rep', icon: 'rep', label: 'Reports', labelAm: 'ሪፖርቶች', viewKey: 'c-rep', href: '/admin?view=c-rep' },
+  { id: 'c-tch', icon: 'tch', label: 'Teachings', labelAm: 'ትምህርቶች', viewKey: 'c-tch', href: '/admin?view=c-tch' },
+  { id: 'c-gal', icon: 'gal', label: 'Gallery', labelAm: 'ማዕከለ ስዕል', viewKey: 'c-gal', href: '/admin?view=c-gal' },
+  { id: 'c-mez', icon: 'mez', label: 'Mezmur', labelAm: 'መዝሙር', viewKey: 'c-mez', href: '/admin?view=c-mez' },
+  { id: 'pages', icon: 'pages', label: 'Website Pages', labelAm: 'የድረ-ገጽ ገጾች', viewKey: 'pages', href: '/admin?view=pages' },
 
-  { type: 'G', title: 'School & Community' },
-  { id: 'reg', icon: 'reg', label: 'Registrations', viewKey: 'reg', href: '/admin?view=reg' },
-  { id: 'mem', icon: 'mem', label: 'Students & Members', viewKey: 'mem', href: '/admin?view=mem' },
-  { id: 'att', icon: 'att', label: 'Attendance', viewKey: 'att', href: '/admin?view=att' },
-  { id: 'not', icon: 'not', label: 'Student Notices', viewKey: 'not', href: '/admin?view=not' },
-  { id: 'msg', icon: 'msg', label: 'Contact Messages', viewKey: 'msg', href: '/admin?view=msg' },
+  { type: 'G', title: 'School & Community', titleAm: 'ትምህርት ቤት እና ማኅበረሰብ' },
+  { id: 'reg', icon: 'reg', label: 'Registrations', labelAm: 'ምዝገባዎች', viewKey: 'reg', href: '/admin?view=reg' },
+  { id: 'mem', icon: 'mem', label: 'Students & Members', labelAm: 'ተማሪዎች እና አባላት', viewKey: 'mem', href: '/admin?view=mem' },
+  { id: 'att', icon: 'att', label: 'Attendance', labelAm: 'ክትትል (አቴንዳንስ)', viewKey: 'att', href: '/admin?view=att' },
+  { id: 'not', icon: 'not', label: 'Student Notices', labelAm: 'የተማሪ መልዕክቶች', viewKey: 'not', href: '/admin?view=not' },
+  { id: 'msg', icon: 'msg', label: 'Contact Messages', labelAm: 'የመገናኛ መልዕክቶች', viewKey: 'msg', href: '/admin?view=msg' },
 
-  { type: 'G', title: 'Administration', superOnly: true },
-  { id: 'adm', icon: 'adm', label: 'Administrators & Teachers', viewKey: 'adm', superOnly: true, href: '/admin?view=adm' },
-  { id: 'rol', icon: 'rol', label: 'Roles & Permissions', viewKey: 'rol', superOnly: true, href: '/admin?view=rol' },
-  { id: 'aud', icon: 'aud', label: 'Activity Log', viewKey: 'aud', superOnly: true, href: '/admin?view=aud' },
-  { id: 'set', icon: 'set', label: 'Website Settings', viewKey: 'set', superOnly: true, href: '/admin?view=set' },
+  { type: 'G', title: 'Administration', titleAm: 'አስተዳደር', superOnly: true },
+  { id: 'adm', icon: 'adm', label: 'Administrators & Teachers', labelAm: 'አስተዳዳሪዎች እና መምህራን', viewKey: 'adm', superOnly: true, href: '/admin?view=adm' },
+  { id: 'rol', icon: 'rol', label: 'Roles & Permissions', labelAm: 'ሚናዎች እና ፈቃዶች', viewKey: 'rol', superOnly: true, href: '/admin?view=rol' },
+  { id: 'aud', icon: 'aud', label: 'Activity Log', labelAm: 'የእንቅስቃሴ መዝገብ', viewKey: 'aud', superOnly: true, href: '/admin?view=aud' },
+  { id: 'set', icon: 'set', label: 'Website Settings', labelAm: 'የድረ-ገጽ ቅንብሮች', viewKey: 'set', superOnly: true, href: '/admin?view=set' },
 
-  { type: 'G', title: 'Account' },
-  { id: 'myacc', icon: 'acc', label: 'My Account', viewKey: 'myacc', href: '/admin?view=myacc' },
+  { type: 'G', title: 'Account', titleAm: 'መለያ' },
+  { id: 'myacc', icon: 'acc', label: 'My Account', labelAm: 'መለያዬ', viewKey: 'myacc', href: '/admin?view=myacc' },
 ];
 
 const SUPER_ONLY_VIEWS: ViewKey[] = ['pov', 'adm', 'rol', 'aud', 'set'];
@@ -289,6 +291,9 @@ function RegistrationsPanel({
   defaultTab?: RegStatus;
   onMemberDeleted?: () => void;
 }) {
+  const { locale } = useAppStore();
+  const isAm = locale === 'am';
+
   const [tab, setTab] = useState<RegStatus>(defaultTab);
   const [members, setMembers] = useState<RegMember[]>([]);
   const [total, setTotal] = useState(0);
@@ -322,15 +327,15 @@ function RegistrationsPanel({
         headers: { Authorization: `Bearer ${session?.accessToken ?? ''}` },
       });
       const json = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(json?.message || 'Failed to load registrations');
+      if (!r.ok) throw new Error(json?.message || (isAm ? 'ምዝገባዎችን መጫን አልተቻለም' : 'Failed to load registrations'));
       setMembers(Array.isArray(json.data) ? json.data : []);
       setTotal(json.meta?.total ?? json.data?.length ?? 0);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Failed to load');
+      setError(e instanceof Error ? e.message : (isAm ? 'መጫን አልተቻለም' : 'Failed to load'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAm]);
 
   const fetchCounts = useCallback(async () => {
     try {
@@ -392,14 +397,14 @@ function RegistrationsPanel({
         body: JSON.stringify({ status: 'APPROVED' }),
       });
       const json = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(json?.message || 'Approval failed');
-      setActionMsg(`✓ ${member.fullName} approved successfully.`);
+      if (!r.ok) throw new Error(json?.message || (isAm ? 'ማጽደቅ አልተቻለም' : 'Approval failed'));
+      setActionMsg(isAm ? `✓ ${member.fullName} በተሳካ ሁኔታ ጸድቋል።` : `✓ ${member.fullName} approved successfully.`);
       setSelected(null);
       await fetchMembers(tab, search);
       await fetchCounts();
       onMemberDeleted?.();
     } catch (e: unknown) {
-      setActionMsg('✗ ' + (e instanceof Error ? e.message : 'Error'));
+      setActionMsg('✗ ' + (e instanceof Error ? e.message : (isAm ? 'ስህተት ተከስቷል' : 'Error')));
     } finally {
       setActionLoading(false);
     }
@@ -420,8 +425,8 @@ function RegistrationsPanel({
         body: JSON.stringify({ status: 'REJECTED', adminNotes: rejectNotes.trim() || undefined }),
       });
       const json = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(json?.message || 'Rejection failed');
-      setActionMsg(`✓ ${member.fullName} declined.`);
+      if (!r.ok) throw new Error(json?.message || (isAm ? 'ውድቅ ማድረግ አልተቻለም' : 'Rejection failed'));
+      setActionMsg(isAm ? `✓ የ${member.fullName} ምዝገባ ውድቅ ተደርጓል።` : `✓ ${member.fullName} declined.`);
       setSelected(null);
       setShowRejectBox(false);
       setRejectNotes('');
@@ -429,7 +434,7 @@ function RegistrationsPanel({
       await fetchCounts();
       onMemberDeleted?.();
     } catch (e: unknown) {
-      setActionMsg('✗ ' + (e instanceof Error ? e.message : 'Error'));
+      setActionMsg('✗ ' + (e instanceof Error ? e.message : (isAm ? 'ስህተት ተከስቷል' : 'Error')));
     } finally {
       setActionLoading(false);
     }
@@ -445,15 +450,15 @@ function RegistrationsPanel({
         headers: { Authorization: `Bearer ${session?.accessToken ?? ''}` },
       });
       const json = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(json?.message || 'Delete failed');
-      setActionMsg(`✓ Deleted student record for ${member.fullName}.`);
+      if (!r.ok) throw new Error(json?.message || (isAm ? 'መሰረዝ አልተቻለም' : 'Delete failed'));
+      setActionMsg(isAm ? `✓ የ${member.fullName} የተማሪ መዝገብ ተሰርዟል።` : `✓ Deleted student record for ${member.fullName}.`);
       setConfirmDelete(null);
       if (selected?.id === member.id) setSelected(null);
       await fetchMembers(tab, search);
       await fetchCounts();
       onMemberDeleted?.();
     } catch (e: unknown) {
-      setActionMsg('✗ ' + (e instanceof Error ? e.message : 'Delete failed'));
+      setActionMsg('✗ ' + (e instanceof Error ? e.message : (isAm ? 'መሰረዝ አልተቻለም' : 'Delete failed')));
     } finally {
       setActionLoading(false);
     }
@@ -465,19 +470,40 @@ function RegistrationsPanel({
   }
 
   const TAB_LABELS: { key: RegStatus; label: string }[] = [
-    { key: 'PENDING', label: 'Waiting for Review' },
-    { key: 'APPROVED', label: 'Approved Students' },
-    { key: 'REJECTED', label: 'Declined' },
+    { key: 'PENDING', label: isAm ? 'ግምገማ የሚጠብቁ' : 'Waiting for Review' },
+    { key: 'APPROVED', label: isAm ? 'የጸደቁ ተማሪዎች' : 'Approved Students' },
+    { key: 'REJECTED', label: isAm ? 'ውድቅ የተደረጉ' : 'Declined' },
   ];
+
+  const translateDivision = (div?: string) => {
+    if (!div) return '';
+    if (!isAm) return div;
+    if (div === 'CHILDREN') return 'ሕፃናት';
+    if (div === 'INTERMEDIATE') return 'መካከለኛ';
+    if (div === 'YOUTH') return 'ወጣቶች';
+    return div;
+  };
 
   return (
     <div>
       <div className="top-heading">
         <div>
-          <h1>{defaultTab === 'APPROVED' ? 'Students & Members' : 'Student Registrations'}</h1>
+          <h1>
+            {defaultTab === 'APPROVED'
+              ? isAm
+                ? 'ተማሪዎች እና አባላት'
+                : 'Students & Members'
+              : isAm
+              ? 'የተማሪ ምዝገባዎች'
+              : 'Student Registrations'}
+          </h1>
           <p>
             {defaultTab === 'APPROVED'
-              ? 'View all approved Sunday school students and manage their records.'
+              ? isAm
+                ? 'የጸደቁ የሰንበት ትምህርት ቤት ተማሪዎችን ሁሉ ይመልከቱ እና መዝገባቸውን ያስተዳድሩ።'
+                : 'View all approved Sunday school students and manage their records.'
+              : isAm
+              ? 'አዲስ የተማሪ ምዝገባዎችን ያጽድቁ ወይም ውድቅ የተደረጉ ማመልከቻዎችን ይገምግሙ።'
               : 'Approve new student registrations or review declined applications.'}
           </p>
         </div>
@@ -505,11 +531,11 @@ function RegistrationsPanel({
           ref={searchRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search student name, registration number, or phone…"
+          placeholder={isAm ? 'በተማሪ ስም፣ የምዝገባ ቁጥር ወይም ስልክ ይፈልጉ…' : 'Search student name, registration number, or phone…'}
           style={{ flex: 1, minWidth: 200 }}
         />
         <button type="submit" className="btn o">
-          Search
+          {isAm ? 'ፈልግ' : 'Search'}
         </button>
         {search && (
           <button
@@ -520,7 +546,7 @@ function RegistrationsPanel({
               fetchMembers(tab, '');
             }}
           >
-            Clear
+            {isAm ? 'አጽዳ' : 'Clear'}
           </button>
         )}
       </form>
@@ -545,10 +571,16 @@ function RegistrationsPanel({
         style={{ gridTemplateColumns: selected ? 'minmax(250px, 1fr) minmax(300px, 1.3fr)' : '1fr', gap: 16 }}
       >
         <div className="card" style={{ padding: '4px 14px' }}>
-          {loading && <p style={{ color: 'var(--slate)', padding: '16px 0', textAlign: 'center' }}>Loading students…</p>}
+          {loading && (
+            <p style={{ color: 'var(--slate)', padding: '16px 0', textAlign: 'center' }}>
+              {isAm ? 'ተማሪዎችን በመጫን ላይ…' : 'Loading students…'}
+            </p>
+          )}
           {!loading && visibleMembers.length === 0 && (
             <p style={{ color: 'var(--slate)', padding: '16px 0', textAlign: 'center' }}>
-              No {tab.toLowerCase()} records found{search.trim() ? ` matching "${search.trim()}"` : ''}.
+              {isAm
+                ? `ምንም መዝገብ አልተገኘም${search.trim() ? ` ("${search.trim()}")` : ''}።`
+                : `No ${tab.toLowerCase()} records found${search.trim() ? ` matching "${search.trim()}"` : ''}.`}
             </p>
           )}
           {visibleMembers.map((m) => (
@@ -571,31 +603,41 @@ function RegistrationsPanel({
                 <b>{m.fullName}</b>
                 <small>
                   {m.christianName && <> · {m.christianName}</>}
-                  {m.division && <> · {m.division}</>}
+                  {m.division && <> · {translateDivision(m.division)}</>}
                   {m.registrationNumber && <> · {m.registrationNumber}</>}
                 </small>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span className={m.status === 'APPROVED' ? 'tag pub' : m.status === 'REJECTED' ? 'tag dr' : 'tag un'}>
-                  {m.status === 'APPROVED' ? 'Approved' : m.status === 'REJECTED' ? 'Declined' : 'Pending'}
+                  {m.status === 'APPROVED'
+                    ? isAm
+                      ? 'የጸደቀ'
+                      : 'Approved'
+                    : m.status === 'REJECTED'
+                    ? isAm
+                      ? 'ውድቅ የተደረገ'
+                      : 'Declined'
+                    : isAm
+                    ? 'በመጠባበቅ ላይ'
+                    : 'Pending'}
                 </span>
                 <button
                   type="button"
                   className="btn r s"
-                  title={`Delete ${m.fullName}`}
+                  title={isAm ? `${m.fullName} ሰርዝ` : `Delete ${m.fullName}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setConfirmDelete(m);
                   }}
                 >
-                  Delete
+                  {isAm ? 'ሰርዝ' : 'Delete'}
                 </button>
               </div>
             </div>
           ))}
           {!loading && total > members.length && (
             <p style={{ color: 'var(--slate)', fontSize: 12, padding: '8px 0' }}>
-              Showing {members.length} of {total}
+              {isAm ? `ከ${total} ውስጥ ${members.length} እየታየ ነው` : `Showing ${members.length} of ${total}`}
             </p>
           )}
         </div>
@@ -608,28 +650,28 @@ function RegistrationsPanel({
                 <small style={{ color: 'var(--slate)' }}>{selected.registrationNumber}</small>
               </div>
               <button className="btn o s" onClick={() => setSelected(null)}>
-                Close
+                {isAm ? 'ዝጋ' : 'Close'}
               </button>
             </div>
 
             <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 14 }}>
               {[
-                ['Christian name', selected.christianName],
-                ['Division', selected.division],
-                ['Program', selected.registrationType],
-                ['Gender', selected.gender],
-                ['Age', selected.age],
-                ['Birth date (E.C.)', selected.dateOfBirth ? formatEthiopianDate(selected.dateOfBirth) : undefined],
-                ['Phone', selected.phoneNumber],
-                ['Mother', selected.motherName],
-                ['Address', selected.address],
-                ['Kebele', selected.kebele],
-                ['Confession father', selected.confessionFather],
-                ['Confession church', selected.confessionChurch],
-                ['Department', selected.preferredDepartment],
-                ['Skills', selected.talentSkills],
-                ['Emergency contact', selected.emergencyContactName],
-                ['Emergency phone', selected.emergencyContactPhone],
+                [isAm ? 'የክርስትና ስም' : 'Christian name', selected.christianName],
+                [isAm ? 'ክፍል' : 'Division', translateDivision(selected.division)],
+                [isAm ? 'ፕሮግራም' : 'Program', selected.registrationType],
+                [isAm ? 'ጾታ' : 'Gender', selected.gender],
+                [isAm ? 'ዕድሜ' : 'Age', selected.age],
+                [isAm ? 'የልደት ቀን (ዓ.ም.)' : 'Birth date (E.C.)', selected.dateOfBirth ? formatEthiopianDate(selected.dateOfBirth) : undefined],
+                [isAm ? 'ስልክ' : 'Phone', selected.phoneNumber],
+                [isAm ? 'የእናት ስም' : 'Mother', selected.motherName],
+                [isAm ? 'አድራሻ' : 'Address', selected.address],
+                [isAm ? 'ቀበሌ' : 'Kebele', selected.kebele],
+                [isAm ? 'የንስሐ አባት' : 'Confession father', selected.confessionFather],
+                [isAm ? 'የንስሐ ቤተ ክርስቲያን' : 'Confession church', selected.confessionChurch],
+                [isAm ? 'የሚፈልጉት ክፍል' : 'Department', selected.preferredDepartment],
+                [isAm ? 'ክህሎቶች' : 'Skills', selected.talentSkills],
+                [isAm ? 'የአደጋ ጊዜ ተጠሪ' : 'Emergency contact', selected.emergencyContactName],
+                [isAm ? 'የአደጋ ጊዜ ስልክ' : 'Emergency phone', selected.emergencyContactPhone],
               ]
                 .filter(([, v]) => v !== undefined && v !== null && v !== '')
                 .map(([label, val]) => (
@@ -645,7 +687,7 @@ function RegistrationsPanel({
 
             {selected.adminNotes && (
               <div className="note w" style={{ marginBottom: 12 }}>
-                <b>Notes:</b> {selected.adminNotes}
+                <b>{isAm ? 'ማስታወሻ፡' : 'Notes:'}</b> {selected.adminNotes}
               </div>
             )}
 
@@ -653,21 +695,31 @@ function RegistrationsPanel({
               <>
                 {showRejectBox && (
                   <div style={{ marginBottom: 10 }}>
-                    <label>Reason for declining (optional)</label>
+                    <label>{isAm ? 'ውድቅ የተደረገበት ምክንያት (አማራጭ)' : 'Reason for declining (optional)'}</label>
                     <textarea
                       value={rejectNotes}
                       onChange={(e) => setRejectNotes(e.target.value)}
                       rows={3}
-                      placeholder="Write a helpful note…"
+                      placeholder={isAm ? 'አጋዥ ማስታወሻ ይጻፉ…' : 'Write a helpful note…'}
                     />
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                   <button className="btn g" disabled={actionLoading} onClick={() => handleApprove(selected)}>
-                    {actionLoading ? 'Saving…' : 'Approve Student'}
+                    {actionLoading ? (isAm ? 'በማስቀመጥ ላይ…' : 'Saving…') : (isAm ? 'ተማሪውን አጽድቅ' : 'Approve Student')}
                   </button>
                   <button className="btn r" disabled={actionLoading} onClick={() => handleReject(selected)}>
-                    {showRejectBox ? (actionLoading ? 'Saving…' : 'Confirm Decline') : 'Decline'}
+                    {showRejectBox
+                      ? actionLoading
+                        ? isAm
+                          ? 'በማስቀመጥ ላይ…'
+                          : 'Saving…'
+                        : isAm
+                        ? 'ውድቅ ማድረግን አረጋግጥ'
+                        : 'Confirm Decline'
+                      : isAm
+                      ? 'ውድቅ አድርግ'
+                      : 'Decline'}
                   </button>
                   {showRejectBox && (
                     <button
@@ -677,7 +729,7 @@ function RegistrationsPanel({
                         setRejectNotes('');
                       }}
                     >
-                      Cancel
+                      {isAm ? 'ይቅር' : 'Cancel'}
                     </button>
                   )}
                 </div>
@@ -697,7 +749,9 @@ function RegistrationsPanel({
               }}
             >
               <small style={{ color: 'var(--slate)' }}>
-                Deleting permanently removes this student and their portal access.
+                {isAm
+                  ? 'መሰረዝ ይህን ተማሪ እና የፖርታል መግቢያውን ለዘለቄታው ያስወግዳል።'
+                  : 'Deleting permanently removes this student and their portal access.'}
               </small>
               <button
                 type="button"
@@ -705,7 +759,7 @@ function RegistrationsPanel({
                 disabled={actionLoading}
                 onClick={() => setConfirmDelete(selected)}
               >
-                Delete Student
+                {isAm ? 'ተማሪውን ሰርዝ' : 'Delete Student'}
               </button>
             </div>
           </div>
@@ -715,14 +769,23 @@ function RegistrationsPanel({
       {confirmDelete && (
         <div className="modal on" role="dialog" aria-modal="true" onClick={() => !actionLoading && setConfirmDelete(null)}>
           <div className="card" style={{ maxWidth: 440, width: '100%' }} onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ color: 'var(--red)' }}>Delete Student Record?</h3>
+            <h3 style={{ color: 'var(--red)' }}>{isAm ? 'የተማሪ መዝገብ ይሰረዝ?' : 'Delete Student Record?'}</h3>
             <p style={{ color: 'var(--slate)', marginTop: 8, fontSize: 13.5, lineHeight: 1.55 }}>
-              Are you sure you want to permanently delete <b>{confirmDelete.fullName}</b>{' '}
-              {confirmDelete.registrationNumber ? `(${confirmDelete.registrationNumber})` : ''}?
+              {isAm ? (
+                <>
+                  የ<b>{confirmDelete.fullName}</b>{' '}
+                  {confirmDelete.registrationNumber ? `(${confirmDelete.registrationNumber})` : ''} መዝገብ ለዘለቄታው መሰረዝ ይፈልጋሉ?
+                </>
+              ) : (
+                <>
+                  Are you sure you want to permanently delete <b>{confirmDelete.fullName}</b>{' '}
+                  {confirmDelete.registrationNumber ? `(${confirmDelete.registrationNumber})` : ''}?
+                </>
+              )}
             </p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
               <button type="button" className="btn o" disabled={actionLoading} onClick={() => setConfirmDelete(null)}>
-                Cancel
+                {isAm ? 'ይቅር' : 'Cancel'}
               </button>
               <button
                 type="button"
@@ -730,7 +793,7 @@ function RegistrationsPanel({
                 disabled={actionLoading}
                 onClick={() => handleDeleteMember(confirmDelete)}
               >
-                {actionLoading ? 'Deleting…' : 'Yes, Delete'}
+                {actionLoading ? (isAm ? 'በመሰረዝ ላይ…' : 'Deleting…') : (isAm ? 'አዎ፣ ሰርዝ' : 'Yes, Delete')}
               </button>
             </div>
           </div>
@@ -746,6 +809,8 @@ function RegistrationsPanel({
 export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { locale, setLocale } = useAppStore();
+  const isAm = locale === 'am';
 
   // Session & role
   const [userName, setUserName] = useState<string>('Administrator');
@@ -832,17 +897,17 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
   // Roles & Permissions (Super Admin)
   const ROLE_PERM_LABELS = [
-    'View',
-    'Create',
-    'Edit',
-    'Delete',
-    'Publish',
-    'Members',
-    'Content',
-    'Media',
-    'Pages',
-    'Messages',
-    'Users',
+    { key: 'View', en: 'View', am: 'ማየት' },
+    { key: 'Create', en: 'Create', am: 'መፍጠር' },
+    { key: 'Edit', en: 'Edit', am: 'ማስተካከል' },
+    { key: 'Delete', en: 'Delete', am: 'መሰረዝ' },
+    { key: 'Publish', en: 'Publish', am: 'ማተም' },
+    { key: 'Members', en: 'Members', am: 'አባላት' },
+    { key: 'Content', en: 'Content', am: 'ይዘት' },
+    { key: 'Media', en: 'Media', am: 'ሚዲያ' },
+    { key: 'Pages', en: 'Pages', am: 'ገጾች' },
+    { key: 'Messages', en: 'Messages', am: 'መልዕክቶች' },
+    { key: 'Users', en: 'Users', am: 'ተጠቃሚዎች' },
   ];
   const [rolesList, setRolesList] = useState<CmsRole[]>(DEFAULT_CMS_ROLES);
   const [showNewRoleModal, setShowNewRoleModal] = useState<boolean>(false);
@@ -1061,7 +1126,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
-  const ask = (title: string, prompt: string, action?: () => void, okLabel = 'Confirm') => {
+  const ask = (title: string, prompt: string, action?: () => void, okLabel = isAm ? 'አረጋግጥ' : 'Confirm') => {
     setModalTitle(title);
     setModalPrompt(prompt);
     setModalOkLabel(okLabel);
@@ -1082,7 +1147,10 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const navigateTo = (view: DashboardNavTarget, openNew = false) => {
     if (!isSuper && SUPER_ONLY_VIEWS.includes(view as ViewKey)) {
       setActiveView('ov');
-      showToast('Super Administrator access is required for that section.', true);
+      showToast(
+        isAm ? 'ለዚህ ክፍል የዋና አስተዳዳሪ (Super Admin) ፈቃድ ያስፈልጋል።' : 'Super Administrator access is required for that section.',
+        true
+      );
       return;
     }
     setActiveView(view as ViewKey);
@@ -1114,7 +1182,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const handlePublishNotice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!noticeTitle.trim() || !noticeContent.trim()) {
-      setNoticeMsg('Please enter both a title and a message.');
+      setNoticeMsg(isAm ? 'እባክዎ ርዕስ እና መልዕክት ሁለቱንም ያስገቡ።' : 'Please enter both a title and a message.');
       return;
     }
     setNoticeSaving(true);
@@ -1137,16 +1205,16 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
         }),
       });
       const json = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(json?.message || 'Failed to send notice');
+      if (!r.ok) throw new Error(json?.message || (isAm ? 'መልዕክቱን መላክ አልተቻለም' : 'Failed to send notice'));
       setNoticeTitle('');
       setNoticeContent('');
       setNoticeClass('');
       setNoticeDivision('ALL');
-      setNoticeMsg('Notice sent to Student Portals!');
-      showToast('Student notice sent successfully.');
+      setNoticeMsg(isAm ? 'መልዕክቱ ወደ ተማሪ ፖርታሎች ተልኳል!' : 'Notice sent to Student Portals!');
+      showToast(isAm ? 'የተማሪ መልዕክት በተሳካ ሁኔታ ተልኳል።' : 'Student notice sent successfully.');
       await loadAdminNotices();
     } catch (err: any) {
-      setNoticeMsg(err?.message || 'Failed to send notice');
+      setNoticeMsg(err?.message || (isAm ? 'መልዕክቱን መላክ አልተቻለም' : 'Failed to send notice'));
     } finally {
       setNoticeSaving(false);
     }
@@ -1154,8 +1222,8 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
   const handleDeleteNotice = (id: string, title: string) => {
     ask(
-      'Delete Student Notice',
-      `Are you sure you want to remove "${title}" from Student Portals?`,
+      isAm ? 'የተማሪ መልዕክት ሰርዝ' : 'Delete Student Notice',
+      isAm ? `"${title}" ከተማሪ ፖርታሎች እንዲወገድ እርግጠኛ ነዎት?` : `Are you sure you want to remove "${title}" from Student Portals?`,
       async () => {
         const session = getSession();
         await fetch(`${API}/api/admin/notices/${id}`, {
@@ -1163,9 +1231,9 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
           headers: { Authorization: `Bearer ${session?.accessToken ?? ''}` },
         }).catch(() => {});
         setAdminNotices((prev) => prev.filter((n) => n.id !== id));
-        showToast('Student notice deleted.');
+        showToast(isAm ? 'የተማሪ መልዕክት ተሰርዟል።' : 'Student notice deleted.');
       },
-      'Delete Notice'
+      isAm ? 'መልዕክቱን ሰርዝ' : 'Delete Notice'
     );
   };
 
@@ -1192,15 +1260,15 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const handleSaveAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminFormName.trim()) {
-      setAdminError('Please enter a full name.');
+      setAdminError(isAm ? 'እባክዎ ሙሉ ስም ያስገቡ።' : 'Please enter a full name.');
       return;
     }
     if (!editingAdmin && !adminFormEmail.trim()) {
-      setAdminError('Please enter an email address.');
+      setAdminError(isAm ? 'እባክዎ ኢሜይል አድራሻ ያስገቡ።' : 'Please enter an email address.');
       return;
     }
     if (!editingAdmin && adminFormPassword && adminFormPassword.length < 8) {
-      setAdminError('Password must be at least 8 characters long.');
+      setAdminError(isAm ? 'የይለፍ ቃል ቢያንስ 8 ፊደላት/ቁጥሮች መሆን አለበት።' : 'Password must be at least 8 characters long.');
       return;
     }
     setAdminSaving(true);
@@ -1211,7 +1279,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
           name: adminFormName.trim(),
           role: adminFormRole,
         });
-        showToast(`Updated ${adminFormName.trim()}'s account.`);
+        showToast(isAm ? `የ${adminFormName.trim()} መለያ ተዘምኗል።` : `Updated ${adminFormName.trim()}'s account.`);
       } else {
         await createAdminUser({
           name: adminFormName.trim(),
@@ -1219,13 +1287,13 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
           password: adminFormPassword.trim() || undefined,
           role: adminFormRole,
         });
-        showToast(`Added ${adminFormName.trim()} to the team!`);
+        showToast(isAm ? `${adminFormName.trim()} ወደ ቡድኑ ተጨምሯል!` : `Added ${adminFormName.trim()} to the team!`);
       }
       setShowAddAdminModal(false);
       setEditingAdmin(null);
       await loadAdminData();
     } catch (err: any) {
-      setAdminError(err?.response?.data?.message || err?.message || 'Could not save account');
+      setAdminError(err?.response?.data?.message || err?.message || (isAm ? 'መለያውን ማስቀመጥ አልተቻለም' : 'Could not save account'));
     } finally {
       setAdminSaving(false);
     }
@@ -1234,17 +1302,29 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const handleToggleAdminActive = (u: AdminUserRecord) => {
     const nextActive = !u.isActive;
     ask(
-      nextActive ? 'Reactivate Account' : 'Pause Account',
+      nextActive ? (isAm ? 'መለያውን እንደገና አንቃ' : 'Reactivate Account') : (isAm ? 'መለያውን ለጊዜው አግድ' : 'Pause Account'),
       nextActive
-        ? `Allow ${u.name} to sign back into the dashboard?`
+        ? isAm
+          ? `${u.name} ወደ ዳሽቦርዱ ተመልሰው እንዲገቡ ይፈቅዳሉ?`
+          : `Allow ${u.name} to sign back into the dashboard?`
+        : isAm
+        ? `የ${u.name}ን መግቢያ ለጊዜው ያግዱ? እስኪነቃ ድረስ መግባት አይችሉም።`
         : `Pause access for ${u.name}? They will not be able to sign in until reactivated.`,
       async () => {
         try {
           await updateAdminUser(u.id, { isActive: nextActive });
           setAdminUsers((prev) => prev.map((x) => (x.id === u.id ? { ...x, isActive: nextActive } : x)));
-          showToast(nextActive ? `${u.name} is now active.` : `${u.name} has been paused.`);
+          showToast(
+            nextActive
+              ? isAm
+                ? `${u.name} አሁን ንቁ ነው።`
+                : `${u.name} is now active.`
+              : isAm
+              ? `${u.name} ለጊዜው ታግዷል።`
+              : `${u.name} has been paused.`
+          );
         } catch (err: any) {
-          showToast(err?.response?.data?.message || 'Could not update status', true);
+          showToast(err?.response?.data?.message || (isAm ? 'ሁኔታውን ማዘመን አልተቻለም' : 'Could not update status'), true);
         }
       }
     );
@@ -1252,18 +1332,20 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
   const handleDeleteAdmin = (id: string, name: string) => {
     ask(
-      'Remove Administrator',
-      `Are you sure you want to permanently remove "${name}"? This cannot be undone.`,
+      isAm ? 'አስተዳዳሪውን አስወግድ' : 'Remove Administrator',
+      isAm
+        ? `"${name}"ን ለዘለቄታው ማስወገድ እንደሚፈልጉ እርግጠኛ ነዎት? ይህ እርምጃ ሊመለስ አይችልም።`
+        : `Are you sure you want to permanently remove "${name}"? This cannot be undone.`,
       async () => {
         try {
           await deleteAdminUser(id);
           setAdminUsers((prev) => prev.filter((a) => a.id !== id));
-          showToast(`Removed ${name} from administrators.`);
+          showToast(isAm ? `${name} ከአስተዳዳሪዎች ተወግዷል።` : `Removed ${name} from administrators.`);
         } catch (err: any) {
-          showToast(err?.response?.data?.message || 'Failed to delete administrator', true);
+          showToast(err?.response?.data?.message || (isAm ? 'አስተዳዳሪውን መሰረዝ አልተቻለም' : 'Failed to delete administrator'), true);
         }
       },
-      'Yes, Remove'
+      isAm ? 'አዎ፣ አስወግድ' : 'Yes, Remove'
     );
   };
 
@@ -1272,17 +1354,29 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
     if (!target) return;
     const nextAuth = !target.authorized;
     ask(
-      nextAuth ? 'Allow Attendance Access' : 'Remove Attendance Access',
+      nextAuth ? (isAm ? 'የክትትል ፈቃድ ስጥ' : 'Allow Attendance Access') : (isAm ? 'የክትትል ፈቃድ አንሳ' : 'Remove Attendance Access'),
       nextAuth
-        ? `Allow ${target.name} to take student attendance roll calls?`
+        ? isAm
+          ? `${target.name} የተማሪዎችን ክትትል (አቴንዳንስ) እንዲወስዱ ይፈቅዳሉ?`
+          : `Allow ${target.name} to take student attendance roll calls?`
+        : isAm
+        ? `የ${target.name}ን የክትትል መውሰጃ ፈቃድ ያነሳሉ?`
         : `Remove attendance permission from ${target.name}?`,
       async () => {
         setAttendanceStaff((curr) => curr.map((item) => (item.id === id ? { ...item, authorized: nextAuth } : item)));
         try {
           await updateAdminUser(id, { canTakeAttendance: nextAuth } as any);
-          showToast(nextAuth ? `${target.name} can now take attendance.` : `Removed attendance access for ${target.name}.`);
+          showToast(
+            nextAuth
+              ? isAm
+                ? `${target.name} አሁን ክትትል መውሰድ ይችላሉ።`
+                : `${target.name} can now take attendance.`
+              : isAm
+              ? `የ${target.name} የክትትል ፈቃድ ተነስቷል።`
+              : `Removed attendance access for ${target.name}.`
+          );
         } catch {
-          showToast('Could not update permission on server.', true);
+          showToast(isAm ? 'ፈቃዱን በሰርቨር ላይ ማዘመን አልተቻለም።' : 'Could not update permission on server.', true);
         }
       }
     );
@@ -1292,7 +1386,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
     e.preventDefault();
     const trimmed = newRoleName.trim();
     if (!trimmed) {
-      setRoleError('Please enter a role name.');
+      setRoleError(isAm ? 'እባክዎ የሚና ስም ያስገቡ።' : 'Please enter a role name.');
       return;
     }
     setRoleSaving(true);
@@ -1307,9 +1401,9 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
       setShowNewRoleModal(false);
       setNewRoleName('');
       setNewRoleDesc('');
-      showToast(`Created role "${created.name}".`);
+      showToast(isAm ? `"${created.name}" የተባለ ሚና ተፈጥሯል።` : `Created role "${created.name}".`);
     } catch (err: any) {
-      setRoleError(err?.message || 'Failed to add role');
+      setRoleError(err?.message || (isAm ? 'ሚና መጨመር አልተቻለም' : 'Failed to add role'));
     } finally {
       setRoleSaving(false);
     }
@@ -1320,16 +1414,21 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
     const nextPerms = role.perms.map((v, i) => (i === pIdx ? (v ? 0 : 1) : v));
     setRolesList((prev) => prev.map((r) => (r.id === role.id ? { ...r, perms: nextPerms } : r)));
     await updateCmsRole(role.id, { perms: nextPerms });
-    showToast(`Updated permissions for ${role.name}.`);
+    showToast(isAm ? `ለ${role.name} ፈቃዶች ተዘምነዋል።` : `Updated permissions for ${role.name}.`);
   };
 
   const handleDeleteCustomRole = (role: CmsRole) => {
     if (role.locked) return;
-    ask('Delete Role', `Delete the custom role "${role.name}"?`, async () => {
-      await deleteCmsRole(role.id);
-      setRolesList((prev) => prev.filter((r) => r.id !== role.id));
-      showToast(`Deleted role "${role.name}".`);
-    }, 'Delete Role');
+    ask(
+      isAm ? 'ሚና ሰርዝ' : 'Delete Role',
+      isAm ? `ብጁ ሚናውን "${role.name}" መሰረዝ ይፈልጋሉ?` : `Delete the custom role "${role.name}"?`,
+      async () => {
+        await deleteCmsRole(role.id);
+        setRolesList((prev) => prev.filter((r) => r.id !== role.id));
+        showToast(isAm ? `"${role.name}" ሚና ተሰርዟል።` : `Deleted role "${role.name}".`);
+      },
+      isAm ? 'ሚናውን ሰርዝ' : 'Delete Role'
+    );
   };
 
   const handleSavePlatformSettings = async () => {
@@ -1338,10 +1437,10 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
     try {
       await saveCmsSettings(platformSettings);
       notifyLogoChanged();
-      setSettingsMsg('Settings saved and updated on the public website.');
-      showToast('Website settings saved!');
+      setSettingsMsg(isAm ? 'ቅንብሮች ተቀምጠው በዋናው ድረ-ገጽ ላይ ተዘምነዋል።' : 'Settings saved and updated on the public website.');
+      showToast(isAm ? 'የድረ-ገጽ ቅንብሮች ተቀምጠዋል!' : 'Website settings saved!');
     } catch (err: any) {
-      setSettingsMsg(err?.message || 'Failed to save settings');
+      setSettingsMsg(err?.message || (isAm ? 'ቅንብሮችን ማስቀመጥ አልተቻለም' : 'Failed to save settings'));
     } finally {
       setSettingsSaving(false);
     }
@@ -1360,9 +1459,17 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
       setPlatformSettings(updated);
       await saveCmsSettings(updated);
       notifyLogoChanged();
-      showToast(`${kind === 'logo' ? 'Website logo' : 'Favicon'} updated!`);
+      showToast(
+        kind === 'logo'
+          ? isAm
+            ? 'የድረ-ገጹ አርማ ተዘምኗል!'
+            : 'Website logo updated!'
+          : isAm
+          ? 'የብራውዘር አዶ (Favicon) ተዘምኗል!'
+          : 'Favicon updated!'
+      );
     } catch (err: any) {
-      setSettingsMsg(err?.message || 'Upload failed');
+      setSettingsMsg(err?.message || (isAm ? 'መጫን አልተሳካም' : 'Upload failed'));
     } finally {
       setUploadingBrandAsset(null);
     }
@@ -1372,15 +1479,15 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
     e.preventDefault();
     setPwMsg('');
     if (!curPw) {
-      setPwMsg('Please enter your current password.');
+      setPwMsg(isAm ? 'እባክዎ የአሁኑን የይለፍ ቃል ያስገቡ።' : 'Please enter your current password.');
       return;
     }
     if (newPw.length < 8) {
-      setPwMsg('New password must be at least 8 characters long.');
+      setPwMsg(isAm ? 'አዲሱ የይለፍ ቃል ቢያንስ 8 ፊደላት/ቁጥሮች መሆን አለበት።' : 'New password must be at least 8 characters long.');
       return;
     }
     if (newPw !== confirmPw) {
-      setPwMsg('New password and confirmation do not match.');
+      setPwMsg(isAm ? 'አዲሱ የይለፍ ቃል እና ማረጋገጫው አይመሳሰሉም።' : 'New password and confirmation do not match.');
       return;
     }
     setPwSaving(true);
@@ -1389,10 +1496,10 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
       setCurPw('');
       setNewPw('');
       setConfirmPw('');
-      setPwMsg('Password updated successfully!');
-      showToast(msg);
+      setPwMsg(isAm ? 'የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!' : 'Password updated successfully!');
+      showToast(isAm ? 'የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!' : msg);
     } catch (err: any) {
-      setPwMsg(err?.response?.data?.message || err?.message || 'Could not update password.');
+      setPwMsg(err?.response?.data?.message || err?.message || (isAm ? 'የይለፍ ቃሉን ማዘመን አልተቻለም።' : 'Could not update password.'));
     } finally {
       setPwSaving(false);
     }
@@ -1402,7 +1509,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
   const hasNotifications = memberStats.pending > 0 || unreadMessagesCount > 0;
 
   return (
-    <div className={`admin-layout ${isSuper ? 'super' : ''} ${collapsed ? 'col' : ''}`}>
+    <div className={`admin-layout ${isSuper ? 'super' : ''} ${collapsed ? 'col' : ''} ${isAm ? 'am' : ''}`}>
       {/* Mobile Sidebar Backdrop */}
       <div
         className={`mob-backdrop ${mobileOpen ? 'on' : ''}`}
@@ -1412,15 +1519,15 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
       {/* ── Single Clean Sidebar ───────────────────────────────────────── */}
       <aside id="side" className={mobileOpen ? 'open' : ''}>
-        <Link href="/" className="logo" title="Visit public website">
+        <Link href="/" className="logo" title={isAm ? 'ዋናውን ድረ-ገጽ ይጎብኙ' : 'Visit public website'}>
           <b className="am">አ</b>
           <div>
-            <span>Abune Media</span>
-            <small>{isSuper ? 'SUPER ADMIN' : 'ADMIN PANEL'}</small>
+            <span>{isAm ? 'አቡነ ሚዲያ' : 'Abune Media'}</span>
+            <small>{isSuper ? (isAm ? 'ዋና አስተዳዳሪ' : 'SUPER ADMIN') : (isAm ? 'የአስተዳደር ፓነል' : 'ADMIN PANEL')}</small>
           </div>
         </Link>
 
-        <div className="badge">{isSuper ? 'Super Admin' : 'Admin'}</div>
+        <div className="badge">{isSuper ? (isAm ? 'ዋና አስተዳዳሪ' : 'Super Admin') : (isAm ? 'አስተዳዳሪ' : 'Admin')}</div>
 
         <nav style={{ flex: 1 }}>
           {NAV_STRUCTURE.map((item, idx) => {
@@ -1428,7 +1535,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               if (item.superOnly && !isSuper) return null;
               return (
                 <div key={`grp-${idx}`} className="grp">
-                  {item.title}
+                  {isAm ? item.titleAm : item.title}
                 </div>
               );
             }
@@ -1447,12 +1554,14 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 ? String(memberStats.pending)
                 : undefined;
 
+            const navLabel = isAm ? navItem.labelAm : navItem.label;
+
             return (
               <Link
                 key={navItem.id}
                 href={navItem.href}
                 className={`nav-btn ${isCurrent ? 'on' : ''}`}
-                title={navItem.label}
+                title={navLabel}
                 onClick={() => {
                   setMobileOpen(false);
                   if (navItem.viewKey && !pageSlug) {
@@ -1463,7 +1572,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <u style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                   <NavSvgIcon kind={navItem.icon} />
                 </u>
-                <span>{navItem.label}</span>
+                <span>{navLabel}</span>
                 {displayBadge && <i>{displayBadge}</i>}
               </Link>
             );
@@ -1475,14 +1584,21 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
             <u style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
               <NavSvgIcon kind="pages" />
             </u>
-            <span>View Public Website</span>
+            <span>{isAm ? 'ዋናውን ድረ-ገጽ ይመልከቱ' : 'View Public Website'}</span>
             <em>↗</em>
           </Link>
           <button
             type="button"
             className="nav-btn"
             style={{ fontSize: 13, color: '#f8dcdc' }}
-            onClick={() => ask('Sign Out', 'Are you sure you want to log out of the dashboard?', handleLogout, 'Sign Out')}
+            onClick={() =>
+              ask(
+                isAm ? 'ከመለያ ውጣ' : 'Sign Out',
+                isAm ? 'ከአስተዳደር ዳሽቦርዱ መውጣት ይፈልጋሉ?' : 'Are you sure you want to log out of the dashboard?',
+                handleLogout,
+                isAm ? 'ውጣ' : 'Sign Out'
+              )
+            }
           >
             <u style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg className="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1491,7 +1607,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <line x1="21" y1="12" x2="9" y2="12" />
               </svg>
             </u>
-            <span>Sign Out</span>
+            <span>{isAm ? 'ውጣ' : 'Sign Out'}</span>
           </button>
         </div>
       </aside>
@@ -1503,7 +1619,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
             type="button"
             className="ib mob"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Open menu"
+            aria-label={isAm ? 'ምናሌ ክፈት' : 'Open menu'}
           >
             ☰
           </button>
@@ -1512,18 +1628,18 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
             type="button"
             className="ib desk-only"
             onClick={() => setCollapsed(!collapsed)}
-            title="Show or hide sidebar labels"
-            aria-label="Toggle sidebar collapse"
+            title={isAm ? 'የጎን ምናሌ ስሞችን አሳይ/ደብቅ' : 'Show or hide sidebar labels'}
+            aria-label={isAm ? 'የጎን ምናሌን አሳንስ/ዘርጋ' : 'Toggle sidebar collapse'}
           >
             {collapsed ? '⇥' : '⇤'}
           </button>
 
           {/* Simple Quick Find */}
-          <div ref={globalSearchWrapRef} style={{ position: 'relative', flex: 1, maxWidth: 360 }}>
+          <div ref={globalSearchWrapRef} style={{ position: 'relative', flex: 1, maxWidth: 340, minWidth: 0 }}>
             <input
               className="search"
               style={{ width: '100%', maxWidth: '100%' }}
-              placeholder="Find a section or student…"
+              placeholder={isAm ? 'ክፍል ወይም ተማሪ ይፈልጉ…' : 'Find a section or student…'}
               value={searchQuery}
               onFocus={() => setGlobalSearchOpen(true)}
               onChange={(e) => {
@@ -1533,7 +1649,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setGlobalSearchOpen(false);
               }}
-              aria-label="Find a section or student"
+              aria-label={isAm ? 'ክፍል ወይም ተማሪ ይፈልጉ' : 'Find a section or student'}
             />
             {searchQuery && (
               <button
@@ -1553,7 +1669,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                   color: 'var(--slate)',
                   fontSize: 13,
                 }}
-                aria-label="Clear search"
+                aria-label={isAm ? 'ፍለጋን አጽዳ' : 'Clear search'}
               >
                 ✕
               </button>
@@ -1563,7 +1679,9 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
               const q = searchQuery.trim().toLowerCase();
               const navMatches = NAV_STRUCTURE.filter(
                 (item): item is NavItem =>
-                  !('type' in item) && (!item.superOnly || isSuper) && item.label.toLowerCase().includes(q)
+                  !('type' in item) &&
+                  (!item.superOnly || isSuper) &&
+                  (item.label.toLowerCase().includes(q) || item.labelAm.toLowerCase().includes(q))
               );
               return (
                 <div
@@ -1585,7 +1703,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                   {navMatches.length > 0 && (
                     <div style={{ marginBottom: 6 }}>
                       <small style={{ color: 'var(--slate)', fontWeight: 700, fontSize: 10, padding: '4px 8px', display: 'block', textTransform: 'uppercase' }}>
-                        Sections
+                        {isAm ? 'ክፍሎች' : 'Sections'}
                       </small>
                       {navMatches.map((m) => (
                         <button
@@ -1613,7 +1731,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                           }}
                         >
                           <NavSvgIcon kind={m.icon} />
-                          <b>{m.label}</b>
+                          <b>{isAm ? m.labelAm : m.label}</b>
                         </button>
                       ))}
                     </div>
@@ -1622,7 +1740,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                   {globalMemberHits.length > 0 && (
                     <div>
                       <small style={{ color: 'var(--slate)', fontWeight: 700, fontSize: 10, padding: '4px 8px', display: 'block', textTransform: 'uppercase' }}>
-                        Students
+                        {isAm ? 'ተማሪዎች' : 'Students'}
                       </small>
                       {globalMemberHits.map((mem) => (
                         <button
@@ -1653,7 +1771,13 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                             <small style={{ color: 'var(--slate)' }}> · {mem.registrationNumber}</small>
                           </span>
                           <span className={`tag ${mem.status === 'APPROVED' ? 'pub' : mem.status === 'REJECTED' ? 'dr' : 'un'}`}>
-                            {mem.status}
+                            {isAm
+                              ? mem.status === 'APPROVED'
+                                ? 'የጸደቀ'
+                                : mem.status === 'REJECTED'
+                                ? 'ውድቅ'
+                                : 'በመጠባበቅ'
+                              : mem.status}
                           </span>
                         </button>
                       ))}
@@ -1662,7 +1786,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
                   {navMatches.length === 0 && globalMemberHits.length === 0 && (
                     <div style={{ padding: 14, textAlign: 'center', color: 'var(--slate)', fontSize: 13 }}>
-                      No matching sections or students for “{searchQuery}”.
+                      {isAm ? `ለ“${searchQuery}” የሚዛመድ ክፍል ወይም ተማሪ አልተገኘም።` : `No matching sections or students for “${searchQuery}”.`}
                     </div>
                   )}
                 </div>
@@ -1670,34 +1794,74 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
             })()}
           </div>
 
+          {/* Live EN / አማ Language Switcher */}
+          <div className="seg" role="group" aria-label={isAm ? 'ቋንቋ ይምረጡ' : 'Select language'}>
+            <button
+              type="button"
+              className={!isAm ? 'on' : ''}
+              onClick={() => setLocale('en')}
+              aria-pressed={!isAm}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className={isAm ? 'on' : ''}
+              onClick={() => setLocale('am')}
+              aria-pressed={isAm}
+            >
+              አማ
+            </button>
+          </div>
+
           <div className={`hdr-role-badge ${isSuper ? 'super' : 'admin'}`}>
-            <span>{isSuper ? 'Super Admin' : 'Admin'}</span>
+            <span>{isSuper ? (isAm ? 'ዋና አስተዳዳሪ' : 'Super Admin') : (isAm ? 'አስተዳዳሪ' : 'Admin')}</span>
           </div>
 
           {/* Live Notifications */}
           <button
             type="button"
             className={`bell ${hasNotifications ? 'has-dot' : ''}`}
-            title="Check pending items"
-            aria-label="Notifications"
+            title={isAm ? 'በመጠባበቅ ላይ ያሉ ጉዳዮችን ይመልከቱ' : 'Check pending items'}
+            aria-label={isAm ? 'ማሳወቂያዎች' : 'Notifications'}
             onClick={() => {
               const lines: string[] = [];
               if (memberStats.pending > 0) {
-                lines.push(`${memberStats.pending} student registration${memberStats.pending === 1 ? '' : 's'} waiting for review.`);
+                lines.push(
+                  isAm
+                    ? `${memberStats.pending} የተማሪ ምዝገባ${memberStats.pending === 1 ? '' : 'ዎች'} ግምገማ ይጠብቃሉ።`
+                    : `${memberStats.pending} student registration${memberStats.pending === 1 ? '' : 's'} waiting for review.`
+                );
               }
               if (unreadMessagesCount > 0) {
-                lines.push(`${unreadMessagesCount} unread contact message${unreadMessagesCount === 1 ? '' : 's'}.`);
+                lines.push(
+                  isAm
+                    ? `${unreadMessagesCount} ያልተነበበ${unreadMessagesCount === 1 ? '' : 'ቡ'} የመገናኛ መልዕክት${unreadMessagesCount === 1 ? '' : 'ዎች'} አሉ።`
+                    : `${unreadMessagesCount} unread contact message${unreadMessagesCount === 1 ? '' : 's'}.`
+                );
               }
               ask(
-                'Pending Tasks',
+                isAm ? 'በመጠባበቅ ላይ ያሉ ተግባራት' : 'Pending Tasks',
                 lines.length > 0
                   ? lines.join(' ')
+                  : isAm
+                  ? 'ሁሉም ተከናውነዋል! በአሁኑ ጊዜ ግምገማ የሚጠብቁ ምዝገባዎች ወይም ያልተነበቡ መልዕክቶች የሉም።'
                   : 'All caught up! There are no pending student registrations or unread messages right now.',
                 () => {
                   if (memberStats.pending > 0) navigateTo('reg');
                   else if (unreadMessagesCount > 0) navigateTo('msg');
                 },
-                memberStats.pending > 0 ? 'Review Registrations' : unreadMessagesCount > 0 ? 'Open Messages' : 'OK'
+                memberStats.pending > 0
+                  ? isAm
+                    ? 'ምዝገባዎችን ይገምግሙ'
+                    : 'Review Registrations'
+                  : unreadMessagesCount > 0
+                  ? isAm
+                    ? 'መልዕክቶችን ክፈት'
+                    : 'Open Messages'
+                  : isAm
+                  ? 'እሺ'
+                  : 'OK'
               );
             }}
           >
@@ -1707,7 +1871,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
           <button
             type="button"
             className="av"
-            title={`${userName} (${isSuper ? 'Super Admin' : 'Admin'})`}
+            title={`${userName} (${isSuper ? (isAm ? 'ዋና አስተዳዳሪ' : 'Super Admin') : (isAm ? 'አስተዳዳሪ' : 'Admin')})`}
             onClick={() => navigateTo('myacc')}
             style={{ border: 0, cursor: 'pointer' }}
           >
@@ -1720,12 +1884,16 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
             isDirectAccessDenied ? (
               <div style={{ padding: '24px 0' }}>
                 <div className="card" style={{ padding: 24, borderLeft: '4px solid var(--red)' }}>
-                  <h2 style={{ color: 'var(--red)', marginBottom: 8 }}>Super Admin Access Required</h2>
+                  <h2 style={{ color: 'var(--red)', marginBottom: 8 }}>
+                    {isAm ? 'የዋና አስተዳዳሪ ፈቃድ ያስፈልጋል' : 'Super Admin Access Required'}
+                  </h2>
                   <p style={{ marginBottom: 16 }}>
-                    Only a Super Admin can edit website-wide header/footer settings or manage page permissions.
+                    {isAm
+                      ? 'የድረ-ገጹን ዋና ራስጌ/ግርጌ ቅንብሮች ወይም የገጽ ፈቃዶችን ማስተካከል የሚችለው ዋና አስተዳዳሪ ብቻ ነው።'
+                      : 'Only a Super Admin can edit website-wide header/footer settings or manage page permissions.'}
                   </p>
                   <Link href="/admin" className="btn o">
-                    ← Back to Dashboard
+                    {isAm ? '← ወደ ዳሽቦርድ ተመለስ' : '← Back to Dashboard'}
                   </Link>
                 </div>
               </div>
@@ -1801,25 +1969,73 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Website Pages</h1>
-                      <p>Choose any public website page to edit its headline, photos, or stories.</p>
+                      <h1>{isAm ? 'የድረ-ገጽ ገጾች' : 'Website Pages'}</h1>
+                      <p>
+                        {isAm
+                          ? 'ርዕሶችን፣ ፎቶዎችን ወይም ታሪኮችን ለማስተካከል የፈለጉትን የድረ-ገጽ ክፍል ይምረጡ።'
+                          : 'Choose any public website page to edit its headline, photos, or stories.'}
+                      </p>
                     </div>
                   </div>
                   <div className="simple-pages-grid">
                     {[
-                      { slug: 'home', title: 'Home Page', desc: 'Hero banner photos/video, welcome text, and homepage highlights.' },
-                      { slug: 'about', title: 'About Us', desc: 'Church mission, parish story, and legacy portrait.' },
-                      { slug: 'abune-diskoros', title: 'Abune Diskoros Story', desc: 'Biography text, photo gallery, and video tributes.' },
-                      { slug: 'announcements', title: 'Announcements Header', desc: 'Page title, subtitle, and hero photo for Announcements.' },
-                      { slug: 'events', title: 'Events Header', desc: 'Banner photo and welcome copy for Events.' },
-                      { slug: 'reports', title: 'Reports Header', desc: 'Headline, description, and hero banner for Reports.' },
-                      { slug: 'teachings', title: 'Teachings Header', desc: 'Page banner and learning materials text.' },
-                      { slug: 'mezmur', title: 'Mezmur Header', desc: 'Sacred hymn archive introduction text.' },
-                      { slug: 'gallery', title: 'Gallery Header', desc: 'Photo gallery title and cover banner.' },
-                      { slug: 'contact', title: 'Contact Page', desc: 'Parish address, phone numbers, map, and hours.' },
+                      {
+                        slug: 'home',
+                        title: isAm ? 'መነሻ ገጽ' : 'Home Page',
+                        desc: isAm ? 'የመነሻ ገጽ ፎቶዎች/ቪዲዮዎች፣ የእንኳን ደህና መጡ ጽሑፍ እና ዋና ዋና ነጥቦች።' : 'Hero banner photos/video, welcome text, and homepage highlights.',
+                      },
+                      {
+                        slug: 'about',
+                        title: isAm ? 'ስለ እኛ' : 'About Us',
+                        desc: isAm ? 'የቤተ ክርስቲያኑ ተልዕኮ፣ የደብሩ ታሪክ እና የብፁዕ አቡነ ዲዮስቆሮስ መታሰቢያ።' : 'Church mission, parish story, and legacy portrait.',
+                      },
+                      {
+                        slug: 'abune-diskoros',
+                        title: isAm ? 'የብፁዕ አቡነ ዲዮስቆሮስ ታሪክ' : 'Abune Diskoros Story',
+                        desc: isAm ? 'የሕይወት ታሪክ ጽሑፍ፣ የፎቶ ማዕከል እና የቪዲዮ መታሰቢያዎች።' : 'Biography text, photo gallery, and video tributes.',
+                      },
+                      {
+                        slug: 'announcements',
+                        title: isAm ? 'የማስታወቂያዎች ራስጌ' : 'Announcements Header',
+                        desc: isAm ? 'የማስታወቂያዎች ገጽ ርዕስ፣ ንዑስ ርዕስ እና የጀርባ ፎቶ።' : 'Page title, subtitle, and hero photo for Announcements.',
+                      },
+                      {
+                        slug: 'events',
+                        title: isAm ? 'የመርሐ ግብሮች ራስጌ' : 'Events Header',
+                        desc: isAm ? 'የመርሐ ግብሮች ገጽ ባነር ፎቶ እና መግቢያ ጽሑፍ።' : 'Banner photo and welcome copy for Events.',
+                      },
+                      {
+                        slug: 'reports',
+                        title: isAm ? 'የሪፖርቶች ራስጌ' : 'Reports Header',
+                        desc: isAm ? 'የሪፖርቶች ገጽ ርዕስ፣ መግለጫ እና የባነር ምስል።' : 'Headline, description, and hero banner for Reports.',
+                      },
+                      {
+                        slug: 'teachings',
+                        title: isAm ? 'የትምህርቶች ራስጌ' : 'Teachings Header',
+                        desc: isAm ? 'የትምህርቶች ገጽ ባነር እና የትምህርት መጻሕፍት ጽሑፍ።' : 'Page banner and learning materials text.',
+                      },
+                      {
+                        slug: 'mezmur',
+                        title: isAm ? 'የመዝሙር ራስጌ' : 'Mezmur Header',
+                        desc: isAm ? 'የቅዱሳን መዝሙራት መዝገብ መግቢያ ጽሑፍ።' : 'Sacred hymn archive introduction text.',
+                      },
+                      {
+                        slug: 'gallery',
+                        title: isAm ? 'የማዕከለ ስዕል ራስጌ' : 'Gallery Header',
+                        desc: isAm ? 'የፎቶ ማዕከል ርዕስ እና የሽፋን ባነር።' : 'Photo gallery title and cover banner.',
+                      },
+                      {
+                        slug: 'contact',
+                        title: isAm ? 'የመገናኛ ገጽ' : 'Contact Page',
+                        desc: isAm ? 'የደብሩ አድራሻ፣ የስልክ ቁጥሮች፣ ካርታ እና የአገልግሎት ሰዓታት።' : 'Parish address, phone numbers, map, and hours.',
+                      },
                       ...(isSuper
                         ? [
-                            { slug: 'shared', title: 'Header, Footer & Top Bar', desc: 'Navigation menu links, site-wide footer text, and urgent top bar.' },
+                            {
+                              slug: 'shared',
+                              title: isAm ? 'ራስጌ፣ ግርጌ እና የላይኛው አሞሌ' : 'Header, Footer & Top Bar',
+                              desc: isAm ? 'የአሰሳ ምናሌ አገናኞች፣ የድረ-ገጽ ግርጌ ጽሑፍ እና አስቸኳይ ማስታወቂያ አሞሌ።' : 'Navigation menu links, site-wide footer text, and urgent top bar.',
+                            },
                           ]
                         : []),
                     ].map((pg) => (
@@ -1829,7 +2045,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                           <p style={{ color: 'var(--slate)', fontSize: 13.5, lineHeight: 1.5 }}>{pg.desc}</p>
                         </div>
                         <Link href={`/admin/pages/${pg.slug}`} className="btn o" style={{ justifyContent: 'center' }}>
-                          Edit Page →
+                          {isAm ? 'ገጹን አስተካክል →' : 'Edit Page →'}
                         </Link>
                       </div>
                     ))}
@@ -1846,44 +2062,56 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Attendance</h1>
-                      <p>View recent Sunday school &amp; choir roll-call sessions or record today’s attendance.</p>
+                      <h1>{isAm ? 'ክትትል (አቴንዳንስ)' : 'Attendance'}</h1>
+                      <p>
+                        {isAm
+                          ? 'የሰንበት ትምህርት ቤት እና የመዝሙር ክፍል የቅርብ ጊዜ የክትትል መዝገቦችን ይመልከቱ ወይም የዛሬውን ክትትል ይውሰዱ።'
+                          : 'View recent Sunday school & choir roll-call sessions or record today’s attendance.'}
+                      </p>
                     </div>
                     <Link href="/attendance" className="btn g" style={{ textDecoration: 'none' }}>
-                      Take Attendance ↗
+                      {isAm ? 'ክትትል ውሰድ ↗' : 'Take Attendance ↗'}
                     </Link>
                   </div>
 
                   <div className="grid g3">
                     <div className="card stat w">
-                      <small>Recorded Sessions</small>
+                      <small>{isAm ? 'የተመዘገቡ ክፍለ ጊዜያት' : 'Recorded Sessions'}</small>
                       <b>{attendanceSummary?.totalSessions ?? 0}</b>
                     </div>
                     <div className="card stat">
-                      <small>Average Attendance</small>
+                      <small>{isAm ? 'አማካይ የመገኘት መጠን' : 'Average Attendance'}</small>
                       <b style={{ color: 'var(--ok)' }}>{Math.round(attendanceSummary?.averageRate ?? 0)}%</b>
                     </div>
                     <div className="card stat">
-                      <small>Active Teachers</small>
+                      <small>{isAm ? 'ንቁ መምህራን' : 'Active Teachers'}</small>
                       <b>{stats.teachersCount ?? 0}</b>
                     </div>
                   </div>
 
                   <div className="card wrap" style={{ marginTop: 16 }}>
-                    <h3 style={{ marginBottom: 10 }}>Recent Roll Calls</h3>
+                    <h3 style={{ marginBottom: 10 }}>{isAm ? 'የቅርብ ጊዜ የክትትል መዝገቦች' : 'Recent Roll Calls'}</h3>
                     {!attendanceSummary || attendanceSummary.recentSessions.length === 0 ? (
                       <div className="simple-empty-box">
-                        No roll-call sessions recorded yet. Click <b>Take Attendance</b> above to record one.
+                        {isAm ? (
+                          <>
+                            እስካሁን ምንም የክትትል ክፍለ ጊዜ አልተመዘገበም። ለመመዝገብ ከላይ ያለውን <b>ክትትል ውሰድ</b> የሚለውን ይጫኑ።
+                          </>
+                        ) : (
+                          <>
+                            No roll-call sessions recorded yet. Click <b>Take Attendance</b> above to record one.
+                          </>
+                        )}
                       </div>
                     ) : (
                       <table>
                         <thead>
                           <tr>
-                            <th>Date</th>
-                            <th>Class</th>
-                            <th>Type</th>
-                            <th>Recorded By</th>
-                            <th>Students Marked</th>
+                            <th>{isAm ? 'ቀን' : 'Date'}</th>
+                            <th>{isAm ? 'ክፍል' : 'Class'}</th>
+                            <th>{isAm ? 'ዓይነት' : 'Type'}</th>
+                            <th>{isAm ? 'የመዘገበው' : 'Recorded By'}</th>
+                            <th>{isAm ? 'የተመዘገቡ ተማሪዎች' : 'Students Marked'}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1892,7 +2120,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                               <td><b>{new Date(sess.date).toLocaleDateString()}</b></td>
                               <td>{sess.className}</td>
                               <td>{sess.sessionType}</td>
-                              <td>{typeof sess.recordedBy === 'string' ? sess.recordedBy : sess.recordedBy?.name || 'Teacher'}</td>
+                              <td>{typeof sess.recordedBy === 'string' ? sess.recordedBy : sess.recordedBy?.name || (isAm ? 'መምህር' : 'Teacher')}</td>
                               <td>{sess.totalStudents ?? sess._count?.records ?? 0}</td>
                             </tr>
                           ))}
@@ -1908,8 +2136,12 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Contact Messages</h1>
-                      <p>Questions and prayer requests sent from the public Contact page.</p>
+                      <h1>{isAm ? 'የመገናኛ መልዕክቶች' : 'Contact Messages'}</h1>
+                      <p>
+                        {isAm
+                          ? 'ከዋናው ድረ-ገጽ የመገናኛ (Contact) ገጽ የተላኩ ጥያቄዎች እና የጸሎት መልዕክቶች።'
+                          : 'Questions and prayer requests sent from the public Contact page.'}
+                      </p>
                     </div>
                   </div>
 
@@ -1919,21 +2151,21 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                       className={`chip ${messagesFilter === 'all' ? 'on' : ''}`}
                       onClick={() => setMessagesFilter('all')}
                     >
-                      All
+                      {isAm ? 'ሁሉም' : 'All'}
                     </button>
                     <button
                       type="button"
                       className={`chip ${messagesFilter === 'unread' ? 'on' : ''}`}
                       onClick={() => setMessagesFilter('unread')}
                     >
-                      Unread ({unreadMessagesCount})
+                      {isAm ? `ያልተነበቡ (${unreadMessagesCount})` : `Unread (${unreadMessagesCount})`}
                     </button>
                     <button
                       type="button"
                       className={`chip ${messagesFilter === 'read' ? 'on' : ''}`}
                       onClick={() => setMessagesFilter('read')}
                     >
-                      Resolved
+                      {isAm ? 'ምላሽ የተሰጣቸው' : 'Resolved'}
                     </button>
                   </div>
 
@@ -1941,19 +2173,19 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     <table>
                       <thead>
                         <tr>
-                          <th>From</th>
-                          <th>Topic</th>
-                          <th>Message</th>
-                          <th>Date</th>
-                          <th>Status</th>
-                          <th style={{ textAlign: 'right' }}>Actions</th>
+                          <th>{isAm ? 'ከ' : 'From'}</th>
+                          <th>{isAm ? 'ርዕስ' : 'Topic'}</th>
+                          <th>{isAm ? 'መልዕክት' : 'Message'}</th>
+                          <th>{isAm ? 'ቀን' : 'Date'}</th>
+                          <th>{isAm ? 'ሁኔታ' : 'Status'}</th>
+                          <th style={{ textAlign: 'right' }}>{isAm ? 'እርምጃዎች' : 'Actions'}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {contactMessages.length === 0 ? (
                           <tr>
                             <td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--slate)' }}>
-                              {loadingMessages ? 'Loading messages…' : 'No contact messages found.'}
+                              {loadingMessages ? (isAm ? 'መልዕክቶችን በመጫን ላይ…' : 'Loading messages…') : (isAm ? 'ምንም የመገናኛ መልዕክት አልተገኘም።' : 'No contact messages found.')}
                             </td>
                           </tr>
                         ) : (
@@ -1963,14 +2195,14 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                 <b>{msg.fullName}</b>
                                 <small style={{ display: 'block', color: 'var(--slate)' }}>{msg.contactInfo}</small>
                               </td>
-                              <td>{msg.topic || 'General'}</td>
+                              <td>{msg.topic || (isAm ? 'ጠቅላላ' : 'General')}</td>
                               <td style={{ maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {msg.message}
                               </td>
                               <td>{new Date(msg.createdAt).toLocaleDateString()}</td>
                               <td>
                                 <span className={`tag ${msg.isRead ? 'pub' : 'dr'}`}>
-                                  {msg.isRead ? 'Resolved' : 'New'}
+                                  {msg.isRead ? (isAm ? 'ምላሽ ተሰጥቷል' : 'Resolved') : (isAm ? 'አዲስ' : 'New')}
                                 </span>
                               </td>
                               <td style={{ textAlign: 'right' }}>
@@ -1980,18 +2212,20 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                     className="btn o s"
                                     onClick={() =>
                                       ask(
-                                        `Message from ${msg.fullName}`,
-                                        `Contact: ${msg.contactInfo} | Topic: ${msg.topic || 'General'}\n\n${msg.message}`,
+                                        isAm ? `ከ${msg.fullName} የተላከ መልዕክት` : `Message from ${msg.fullName}`,
+                                        isAm
+                                          ? `መገናኛ፡ ${msg.contactInfo} | ርዕስ፡ ${msg.topic || 'ጠቅላላ'}\n\n${msg.message}`
+                                          : `Contact: ${msg.contactInfo} | Topic: ${msg.topic || 'General'}\n\n${msg.message}`,
                                         () => {
                                           if (!msg.isRead) {
                                             toggleMessageReadStatus(msg.id, true).then(() => loadContactMessages());
                                           }
                                         },
-                                        msg.isRead ? 'Close' : 'Mark Resolved'
+                                        msg.isRead ? (isAm ? 'ዝጋ' : 'Close') : (isAm ? 'ምላሽ እንደተሰጠው ምልክት አድርግ' : 'Mark Resolved')
                                       )
                                     }
                                   >
-                                    Read
+                                    {isAm ? 'አንብብ' : 'Read'}
                                   </button>
                                   <button
                                     type="button"
@@ -1999,30 +2233,38 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                     onClick={() =>
                                       toggleMessageReadStatus(msg.id, !msg.isRead).then(() => {
                                         loadContactMessages();
-                                        showToast(msg.isRead ? 'Marked as unread.' : 'Message marked resolved.');
+                                        showToast(
+                                          msg.isRead
+                                            ? isAm
+                                              ? 'እንዳልተነበበ ምልክት ተደርጓል።'
+                                              : 'Marked as unread.'
+                                            : isAm
+                                            ? 'መልዕክቱ ምላሽ እንደተሰጠው ተመዝግቧል።'
+                                            : 'Message marked resolved.'
+                                        );
                                       })
                                     }
                                   >
-                                    {msg.isRead ? 'Mark Unread' : 'Resolve'}
+                                    {msg.isRead ? (isAm ? 'ያልተነበበ አድርግ' : 'Mark Unread') : (isAm ? 'ተፈቷል' : 'Resolve')}
                                   </button>
                                   <button
                                     type="button"
                                     className="btn r s"
                                     onClick={() =>
                                       ask(
-                                        'Delete Message',
-                                        `Delete the message from ${msg.fullName}?`,
+                                        isAm ? 'መልዕክት ሰርዝ' : 'Delete Message',
+                                        isAm ? `ከ${msg.fullName} የተላከውን መልዕክት መሰረዝ ይፈልጋሉ?` : `Delete the message from ${msg.fullName}?`,
                                         () => {
                                           deleteContactMessage(msg.id).then(() => {
                                             loadContactMessages();
-                                            showToast('Message deleted.');
+                                            showToast(isAm ? 'መልዕክቱ ተሰርዟል።' : 'Message deleted.');
                                           });
                                         },
-                                        'Delete'
+                                        isAm ? 'ሰርዝ' : 'Delete'
                                       )
                                     }
                                   >
-                                    Delete
+                                    {isAm ? 'ሰርዝ' : 'Delete'}
                                   </button>
                                 </div>
                               </td>
@@ -2040,64 +2282,68 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Student Notices</h1>
-                      <p>Send messages directly to students inside their Student Portal.</p>
+                      <h1>{isAm ? 'የተማሪ መልዕክቶች' : 'Student Notices'}</h1>
+                      <p>
+                        {isAm
+                          ? 'በተማሪ ፖርታላቸው ውስጥ ለተማሪዎች በቀጥታ መልዕክቶችን ይላኩ።'
+                          : 'Send messages directly to students inside their Student Portal.'}
+                      </p>
                     </div>
                   </div>
 
                   <div className="grid g2">
                     <div className="card">
-                      <h3>Send New Notice</h3>
+                      <h3>{isAm ? 'አዲስ መልዕክት ላክ' : 'Send New Notice'}</h3>
                       {noticeMsg && (
                         <div className="note w" style={{ marginBottom: 12 }}>
                           {noticeMsg}
                         </div>
                       )}
                       <form onSubmit={handlePublishNotice}>
-                        <label>Notice Title *</label>
+                        <label>{isAm ? 'የመልዕክት ርዕስ *' : 'Notice Title *'}</label>
                         <input
                           required
                           value={noticeTitle}
                           onChange={(e) => setNoticeTitle(e.target.value)}
-                          placeholder="e.g. Saturday Choir Practice Time"
+                          placeholder={isAm ? 'ለምሳሌ፡ የቅዳሜ የመዝሙር ልምምድ ሰዓት' : 'e.g. Saturday Choir Practice Time'}
                         />
 
                         <div className="grid g2" style={{ gap: 10 }}>
                           <div>
-                            <label>Topic</label>
+                            <label>{isAm ? 'ርዕሰ ጉዳይ' : 'Topic'}</label>
                             <select value={noticeCategory} onChange={(e) => setNoticeCategory(e.target.value)}>
-                              <option value="General">General</option>
-                              <option value="Academic">Sunday School</option>
-                              <option value="Event">Event</option>
-                              <option value="Choir">Choir</option>
-                              <option value="Urgent">Urgent</option>
+                              <option value="General">{isAm ? 'ጠቅላላ' : 'General'}</option>
+                              <option value="Academic">{isAm ? 'ሰንበት ትምህርት ቤት' : 'Sunday School'}</option>
+                              <option value="Event">{isAm ? 'መርሐ ግብር' : 'Event'}</option>
+                              <option value="Choir">{isAm ? 'መዝሙር ክፍል' : 'Choir'}</option>
+                              <option value="Urgent">{isAm ? 'አስቸኳይ' : 'Urgent'}</option>
                             </select>
                           </div>
                           <div>
-                            <label>Importance</label>
+                            <label>{isAm ? 'አስፈላጊነት' : 'Importance'}</label>
                             <select value={noticePriority} onChange={(e) => setNoticePriority(e.target.value)}>
-                              <option value="NORMAL">Normal</option>
-                              <option value="HIGH">Important / Urgent</option>
+                              <option value="NORMAL">{isAm ? 'መደበኛ' : 'Normal'}</option>
+                              <option value="HIGH">{isAm ? 'አስፈላጊ / አስቸኳይ' : 'Important / Urgent'}</option>
                             </select>
                           </div>
                         </div>
 
-                        <label>Message *</label>
+                        <label>{isAm ? 'መልዕክት *' : 'Message *'}</label>
                         <textarea
                           required
                           rows={4}
                           value={noticeContent}
                           onChange={(e) => setNoticeContent(e.target.value)}
-                          placeholder="Write your message for students…"
+                          placeholder={isAm ? 'ለተማሪዎች መልዕክትዎን ይጻፉ…' : 'Write your message for students…'}
                         />
 
-                        <label>Who should see this?</label>
+                        <label>{isAm ? 'ማን ይመልከተው?' : 'Who should see this?'}</label>
                         <div className="chips" style={{ marginTop: 6 }}>
                           {[
-                            { key: 'ALL', label: 'All Students' },
-                            { key: 'CHILDREN', label: 'Children' },
-                            { key: 'INTERMEDIATE', label: 'Intermediate' },
-                            { key: 'YOUTH', label: 'Youth' },
+                            { key: 'ALL', label: isAm ? 'ሁሉም ተማሪዎች' : 'All Students' },
+                            { key: 'CHILDREN', label: isAm ? 'ሕፃናት' : 'Children' },
+                            { key: 'INTERMEDIATE', label: isAm ? 'መካከለኛ' : 'Intermediate' },
+                            { key: 'YOUTH', label: isAm ? 'ወጣቶች' : 'Youth' },
                           ].map((aud) => (
                             <button
                               key={aud.key}
@@ -2110,16 +2356,16 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                           ))}
                         </div>
 
-                        <label>Specific Class (optional)</label>
+                        <label>{isAm ? 'የተወሰነ ክፍል (አማራጭ)' : 'Specific Class (optional)'}</label>
                         <input
                           value={noticeClass}
                           onChange={(e) => setNoticeClass(e.target.value)}
-                          placeholder="Leave blank for everyone in the chosen group"
+                          placeholder={isAm ? 'በተመረጠው ቡድን ውስጥ ላሉ ሁሉ ክፍት ይተዉት' : 'Leave blank for everyone in the chosen group'}
                         />
 
                         <div style={{ marginTop: 16 }}>
                           <button type="submit" className="btn g" disabled={noticeSaving}>
-                            {noticeSaving ? 'Sending…' : 'Send Notice'}
+                            {noticeSaving ? (isAm ? 'በመላክ ላይ…' : 'Sending…') : (isAm ? 'መልዕክቱን ላክ' : 'Send Notice')}
                           </button>
                         </div>
                       </form>
@@ -2127,30 +2373,32 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
                     <div className="card wrap">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                        <h3 style={{ margin: 0 }}>Sent Notices ({adminNotices.length})</h3>
+                        <h3 style={{ margin: 0 }}>
+                          {isAm ? `የተላኩ መልዕክቶች (${adminNotices.length})` : `Sent Notices (${adminNotices.length})`}
+                        </h3>
                         <button type="button" className="btn o s" onClick={loadAdminNotices}>
-                          Refresh
+                          {isAm ? 'አድስ' : 'Refresh'}
                         </button>
                       </div>
                       <table>
                         <thead>
                           <tr>
-                            <th>Notice</th>
-                            <th>Audience</th>
-                            <th style={{ textAlign: 'right' }}>Action</th>
+                            <th>{isAm ? 'መልዕክት' : 'Notice'}</th>
+                            <th>{isAm ? 'ተደራሽ' : 'Audience'}</th>
+                            <th style={{ textAlign: 'right' }}>{isAm ? 'እርምጃ' : 'Action'}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {loadingNotices ? (
                             <tr>
                               <td colSpan={3} style={{ textAlign: 'center', padding: 20, color: 'var(--slate)' }}>
-                                Loading sent notices…
+                                {isAm ? 'የተላኩ መልዕክቶችን በመጫን ላይ…' : 'Loading sent notices…'}
                               </td>
                             </tr>
                           ) : adminNotices.length === 0 ? (
                             <tr>
                               <td colSpan={3} style={{ textAlign: 'center', padding: 20, color: 'var(--slate)' }}>
-                                No notices sent yet.
+                                {isAm ? 'እስካሁን የተላከ መልዕክት የለም።' : 'No notices sent yet.'}
                               </td>
                             </tr>
                           ) : (
@@ -2164,7 +2412,16 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                 </td>
                                 <td>
                                   <span className={`tag ${n.targetDivision ? 'bl' : 'pub'}`}>
-                                    {n.targetClass || n.targetDivision || 'All Students'}
+                                    {n.targetClass ||
+                                      (isAm
+                                        ? n.targetDivision === 'CHILDREN'
+                                          ? 'ሕፃናት'
+                                          : n.targetDivision === 'INTERMEDIATE'
+                                          ? 'መካከለኛ'
+                                          : n.targetDivision === 'YOUTH'
+                                          ? 'ወጣቶች'
+                                          : 'ሁሉም ተማሪዎች'
+                                        : n.targetDivision || 'All Students')}
                                   </span>
                                 </td>
                                 <td style={{ textAlign: 'right' }}>
@@ -2173,7 +2430,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                     className="btn r s"
                                     onClick={() => handleDeleteNotice(n.id, n.title)}
                                   >
-                                    Delete
+                                    {isAm ? 'ሰርዝ' : 'Delete'}
                                   </button>
                                 </td>
                               </tr>
@@ -2191,21 +2448,37 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Administrators &amp; Teachers</h1>
-                      <p>Add or manage staff accounts, assign roles, or pause access.</p>
+                      <h1>{isAm ? 'አስተዳዳሪዎች እና መምህራን' : 'Administrators & Teachers'}</h1>
+                      <p>
+                        {isAm
+                          ? 'የአገልጋዮች/ሰራተኞች መለያዎችን ያክሉ ወይም ያስተዳድሩ፣ ሚናዎችን ይመድቡ ወይም መዳረሻን ለጊዜው ያግዱ።'
+                          : 'Add or manage staff accounts, assign roles, or pause access.'}
+                      </p>
                     </div>
                     <button type="button" className="btn g" onClick={openAddAdmin}>
-                      + Add Staff Member
+                      {isAm ? '+ አዲስ አባል ጨምር' : '+ Add Staff Member'}
                     </button>
                   </div>
 
                   {showAddAdminModal && (
                     <div className="modal on" role="dialog" aria-modal="true" onClick={() => !adminSaving && setShowAddAdminModal(false)}>
                       <div className="card" style={{ maxWidth: 480, width: '100%' }} onClick={(e) => e.stopPropagation()}>
-                        <h3>{editingAdmin ? 'Edit Staff Account' : 'Add Staff or Administrator'}</h3>
+                        <h3>
+                          {editingAdmin
+                            ? isAm
+                              ? 'የአስተዳዳሪ/መምህር መለያ አስተካክል'
+                              : 'Edit Staff Account'
+                            : isAm
+                            ? 'አስተዳዳሪ ወይም መምህር ጨምር'
+                            : 'Add Staff or Administrator'}
+                        </h3>
                         <p className="simple-card-sub">
                           {editingAdmin
-                            ? 'Update display name or access role.'
+                            ? isAm
+                              ? 'የሚታየውን ስም ወይም የመዳረሻ ሚና ያዘምኑ።'
+                              : 'Update display name or access role.'
+                            : isAm
+                            ? 'ለአዲስ የድረ-ገጽ አስተዳዳሪ ወይም የሰንበት ትምህርት ቤት መምህር መግቢያ ይፍጠሩ።'
                             : 'Create a login for a new website admin or Sunday school teacher.'}
                         </p>
                         {adminError && (
@@ -2214,17 +2487,17 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                           </div>
                         )}
                         <form onSubmit={handleSaveAdmin}>
-                          <label>Full Name *</label>
+                          <label>{isAm ? 'ሙሉ ስም *' : 'Full Name *'}</label>
                           <input
                             required
                             value={adminFormName}
                             onChange={(e) => setAdminFormName(e.target.value)}
-                            placeholder="e.g. Yohannes Bekele"
+                            placeholder={isAm ? 'ለምሳሌ፡ ዮሐንስ በቀለ' : 'e.g. Yohannes Bekele'}
                           />
 
                           {!editingAdmin && (
                             <>
-                              <label>Email Address *</label>
+                              <label>{isAm ? 'ኢሜይል አድራሻ *' : 'Email Address *'}</label>
                               <input
                                 type="email"
                                 required
@@ -2232,21 +2505,25 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                 onChange={(e) => setAdminFormEmail(e.target.value)}
                                 placeholder="e.g. yohannes@abunemedia.org"
                               />
-                              <label>Initial Password</label>
+                              <label>{isAm ? 'የመጀመሪያ የይለፍ ቃል' : 'Initial Password'}</label>
                               <input
                                 type="password"
                                 value={adminFormPassword}
                                 onChange={(e) => setAdminFormPassword(e.target.value)}
-                                placeholder="At least 8 characters"
+                                placeholder={isAm ? 'ቢያንስ 8 ፊደላት/ቁጥሮች' : 'At least 8 characters'}
                               />
                             </>
                           )}
 
-                          <label>Access Role</label>
+                          <label>{isAm ? 'የመዳረሻ ሚና' : 'Access Role'}</label>
                           <select value={adminFormRole} onChange={(e) => setAdminFormRole(e.target.value)}>
-                            <option value="ADMIN">Website Admin (Manage content &amp; students)</option>
-                            <option value="EDITOR">Teacher / Content Editor</option>
-                            <option value="SUPER_ADMIN">Super Admin (Full platform control)</option>
+                            <option value="ADMIN">
+                              {isAm ? 'የድረ-ገጽ አስተዳዳሪ (ይዘቶችን እና ተማሪዎችን ያስተዳድራል)' : 'Website Admin (Manage content & students)'}
+                            </option>
+                            <option value="EDITOR">{isAm ? 'መምህር / የይዘት አዘጋጅ' : 'Teacher / Content Editor'}</option>
+                            <option value="SUPER_ADMIN">
+                              {isAm ? 'ዋና አስተዳዳሪ (ሙሉ የመድረክ ቁጥጥር)' : 'Super Admin (Full platform control)'}
+                            </option>
                           </select>
 
                           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
@@ -2256,10 +2533,20 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                               disabled={adminSaving}
                               onClick={() => setShowAddAdminModal(false)}
                             >
-                              Cancel
+                              {isAm ? 'ይቅር' : 'Cancel'}
                             </button>
                             <button type="submit" className="btn g" disabled={adminSaving}>
-                              {adminSaving ? 'Saving…' : editingAdmin ? 'Save Changes' : 'Create Account'}
+                              {adminSaving
+                                ? isAm
+                                  ? 'በማስቀመጥ ላይ…'
+                                  : 'Saving…'
+                                : editingAdmin
+                                ? isAm
+                                  ? 'ለውጦችን አስቀምጥ'
+                                  : 'Save Changes'
+                                : isAm
+                                ? 'መለያ ፍጠር'
+                                : 'Create Account'}
                             </button>
                           </div>
                         </form>
@@ -2271,12 +2558,12 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     <table>
                       <thead>
                         <tr>
-                          <th>Name</th>
-                          <th>Email</th>
-                          <th>Role</th>
-                          <th>Last Sign In</th>
-                          <th>Status</th>
-                          <th style={{ textAlign: 'right' }}>Actions</th>
+                          <th>{isAm ? 'ስም' : 'Name'}</th>
+                          <th>{isAm ? 'ኢሜይል' : 'Email'}</th>
+                          <th>{isAm ? 'ሚና' : 'Role'}</th>
+                          <th>{isAm ? 'የመጨረሻ መግቢያ' : 'Last Sign In'}</th>
+                          <th>{isAm ? 'ሁኔታ' : 'Status'}</th>
+                          <th style={{ textAlign: 'right' }}>{isAm ? 'እርምጃዎች' : 'Actions'}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2287,34 +2574,46 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                               <td>{a.email}</td>
                               <td>
                                 <span className={`tag ${a.role === 'SUPER_ADMIN' ? 'fe' : 'bl'}`}>
-                                  {a.role === 'SUPER_ADMIN' ? 'Super Admin' : a.role === 'EDITOR' ? 'Teacher' : 'Admin'}
+                                  {a.role === 'SUPER_ADMIN'
+                                    ? isAm
+                                      ? 'ዋና አስተዳዳሪ'
+                                      : 'Super Admin'
+                                    : a.role === 'EDITOR'
+                                    ? isAm
+                                      ? 'መምህር'
+                                      : 'Teacher'
+                                    : isAm
+                                    ? 'አስተዳዳሪ'
+                                    : 'Admin'}
                                 </span>
                               </td>
-                              <td>{a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleDateString() : 'Never'}</td>
+                              <td>{a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleDateString() : (isAm ? 'በጭራሽ' : 'Never')}</td>
                               <td>
                                 <span className={`tag ${a.isActive ? 'pub' : 'rd'}`}>
-                                  {a.isActive ? 'Active' : 'Paused'}
+                                  {a.isActive ? (isAm ? 'ንቁ' : 'Active') : (isAm ? 'የታገደ' : 'Paused')}
                                 </span>
                               </td>
                               <td style={{ textAlign: 'right' }}>
                                 {a.email !== userEmail ? (
                                   <div className="simple-row-actions">
                                     <button type="button" className="btn o s" onClick={() => openEditAdmin(a)}>
-                                      Edit Role
+                                      {isAm ? 'ሚና አስተካክል' : 'Edit Role'}
                                     </button>
                                     <button type="button" className="btn o s" onClick={() => handleToggleAdminActive(a)}>
-                                      {a.isActive ? 'Pause' : 'Activate'}
+                                      {a.isActive ? (isAm ? 'አግድ' : 'Pause') : (isAm ? 'አንቃ' : 'Activate')}
                                     </button>
                                     <button
                                       type="button"
                                       className="btn r s"
                                       onClick={() => handleDeleteAdmin(a.id, a.name)}
                                     >
-                                      Remove
+                                      {isAm ? 'አስወግድ' : 'Remove'}
                                     </button>
                                   </div>
                                 ) : (
-                                  <span style={{ color: 'var(--slate)', fontSize: 12 }}>You (Current Session)</span>
+                                  <span style={{ color: 'var(--slate)', fontSize: 12 }}>
+                                    {isAm ? 'እርስዎ (የአሁኑ ክፍለ ጊዜ)' : 'You (Current Session)'}
+                                  </span>
                                 )}
                               </td>
                             </tr>
@@ -2322,7 +2621,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                         ) : (
                           <tr>
                             <td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--slate)' }}>
-                              {loadingAdmins ? 'Loading team accounts…' : 'No administrators found.'}
+                              {loadingAdmins ? (isAm ? 'የቡድን መለያዎችን በመጫን ላይ…' : 'Loading team accounts…') : (isAm ? 'ምንም አስተዳዳሪ አልተገኘም።' : 'No administrators found.')}
                             </td>
                           </tr>
                         )}
@@ -2337,12 +2636,16 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Roles &amp; Permissions</h1>
-                      <p>Decide what staff roles and teachers can manage across the platform.</p>
+                      <h1>{isAm ? 'ሚናዎች እና ፈቃዶች' : 'Roles & Permissions'}</h1>
+                      <p>
+                        {isAm
+                          ? 'አስተዳዳሪዎች እና መምህራን በመድረኩ ላይ ምን ማስተዳደር እንደሚችሉ ይወስኑ።'
+                          : 'Decide what staff roles and teachers can manage across the platform.'}
+                      </p>
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <Link href="/admin/pages/acc" className="btn o" style={{ textDecoration: 'none' }}>
-                        Page Access Rules →
+                        {isAm ? 'የገጽ መዳረሻ ደንቦች →' : 'Page Access Rules →'}
                       </Link>
                       <button
                         type="button"
@@ -2355,7 +2658,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                           setShowNewRoleModal(true);
                         }}
                       >
-                        + Add Role
+                        {isAm ? '+ ሚና ጨምር' : '+ Add Role'}
                       </button>
                     </div>
                   </div>
@@ -2363,30 +2666,30 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                   {showNewRoleModal && (
                     <div className="modal on" role="dialog" aria-modal="true" onClick={() => setShowNewRoleModal(false)}>
                       <div className="card" style={{ maxWidth: 540, width: '100%' }} onClick={(e) => e.stopPropagation()}>
-                        <h3>Add Custom Role</h3>
+                        <h3>{isAm ? 'አዲስ ሚና ጨምር' : 'Add Custom Role'}</h3>
                         {roleError && <div className="simple-alert-err">{roleError}</div>}
                         <form onSubmit={handleCreateCustomRole}>
-                          <label>Role Name *</label>
+                          <label>{isAm ? 'የሚና ስም *' : 'Role Name *'}</label>
                           <input
                             required
                             autoFocus
-                            placeholder="e.g. Choir Coordinator"
+                            placeholder={isAm ? 'ለምሳሌ፡ የመዝሙር ክፍል አስተባባሪ' : 'e.g. Choir Coordinator'}
                             value={newRoleName}
                             onChange={(e) => setNewRoleName(e.target.value)}
                           />
-                          <label>Short Description</label>
+                          <label>{isAm ? 'አጭር መግለጫ' : 'Short Description'}</label>
                           <input
-                            placeholder="What does this role manage?"
+                            placeholder={isAm ? 'ይህ ሚና ምን ያስተዳድራል?' : 'What does this role manage?'}
                             value={newRoleDesc}
                             onChange={(e) => setNewRoleDesc(e.target.value)}
                           />
-                          <label style={{ marginTop: 14 }}>Allowed Actions</label>
+                          <label style={{ marginTop: 14 }}>{isAm ? 'የተፈቀዱ ተግባራት' : 'Allowed Actions'}</label>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8, marginTop: 6 }}>
-                            {ROLE_PERM_LABELS.map((label, idx) => {
+                            {ROLE_PERM_LABELS.map((perm, idx) => {
                               const on = newRolePerms[idx] === 1;
                               return (
                                 <label
-                                  key={label}
+                                  key={perm.key}
                                   className="simple-check-row"
                                   style={{
                                     padding: '8px 10px',
@@ -2402,17 +2705,17 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                       setNewRolePerms((prev) => prev.map((v, i) => (i === idx ? (v ? 0 : 1) : v)))
                                     }
                                   />
-                                  <span>{label}</span>
+                                  <span>{isAm ? perm.am : perm.en}</span>
                                 </label>
                               );
                             })}
                           </div>
                           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
                             <button type="button" className="btn o" onClick={() => setShowNewRoleModal(false)}>
-                              Cancel
+                              {isAm ? 'ይቅር' : 'Cancel'}
                             </button>
                             <button type="submit" className="btn g" disabled={roleSaving}>
-                              {roleSaving ? 'Adding…' : 'Save Role'}
+                              {roleSaving ? (isAm ? 'በመጨመር ላይ…' : 'Adding…') : (isAm ? 'ሚናውን አስቀምጥ' : 'Save Role')}
                             </button>
                           </div>
                         </form>
@@ -2424,11 +2727,11 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     <table>
                       <thead>
                         <tr>
-                          <th>Role</th>
+                          <th>{isAm ? 'ሚና' : 'Role'}</th>
                           {ROLE_PERM_LABELS.map((p) => (
-                            <th key={p} style={{ textAlign: 'center' }}>{p}</th>
+                            <th key={p.key} style={{ textAlign: 'center' }}>{isAm ? p.am : p.en}</th>
                           ))}
-                          <th style={{ textAlign: 'right' }}>Action</th>
+                          <th style={{ textAlign: 'right' }}>{isAm ? 'እርምጃ' : 'Action'}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2463,10 +2766,12 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                   className="btn r s"
                                   onClick={() => handleDeleteCustomRole(row)}
                                 >
-                                  Delete
+                                  {isAm ? 'ሰርዝ' : 'Delete'}
                                 </button>
                               ) : (
-                                <span style={{ color: 'var(--slate)', fontSize: 11 }}>Protected</span>
+                                <span style={{ color: 'var(--slate)', fontSize: 11 }}>
+                                  {isAm ? 'የተጠበቀ' : 'Protected'}
+                                </span>
                               )}
                             </td>
                           </tr>
@@ -2477,29 +2782,41 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
                   {/* Attendance Permissions */}
                   <div className="card wrap" style={{ marginTop: 18 }}>
-                    <h3 style={{ marginBottom: 4 }}>Attendance Taking Access</h3>
+                    <h3 style={{ marginBottom: 4 }}>{isAm ? 'የክትትል (አቴንዳንስ) መውሰጃ ፈቃድ' : 'Attendance Taking Access'}</h3>
                     <p className="simple-card-sub">
-                      Choose which teachers or staff can open the roll-call workspace.
+                      {isAm
+                        ? 'የክትትል መውሰጃ ክፍሉን መክፈት የሚችሉ መምህራንን ወይም አስተባባሪዎችን ይምረጡ።'
+                        : 'Choose which teachers or staff can open the roll-call workspace.'}
                     </p>
                     <table>
                       <thead>
                         <tr>
-                          <th>Staff Member</th>
-                          <th>Role</th>
-                          <th>Classes</th>
-                          <th>Status</th>
-                          <th style={{ textAlign: 'right' }}>Action</th>
+                          <th>{isAm ? 'አስተባባሪ/መምህር' : 'Staff Member'}</th>
+                          <th>{isAm ? 'ሚና' : 'Role'}</th>
+                          <th>{isAm ? 'ክፍሎች' : 'Classes'}</th>
+                          <th>{isAm ? 'ሁኔታ' : 'Status'}</th>
+                          <th style={{ textAlign: 'right' }}>{isAm ? 'እርምጃ' : 'Action'}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {attendanceStaff.map((staff) => (
                           <tr key={staff.id} className="hv">
                             <td><b>{staff.name}</b></td>
-                            <td>{staff.role}</td>
+                            <td>
+                              {isAm
+                                ? staff.role === 'Super Admin'
+                                  ? 'ዋና አስተዳዳሪ'
+                                  : staff.role === 'Teacher / Editor'
+                                  ? 'መምህር / አዘጋጅ'
+                                  : staff.role === 'Website Admin'
+                                  ? 'የድረ-ገጽ አስተዳዳሪ'
+                                  : staff.role
+                                : staff.role}
+                            </td>
                             <td>{staff.assignedClasses}</td>
                             <td>
                               <span className={`tag ${staff.authorized ? 'pub' : 'rd'}`}>
-                                {staff.authorized ? 'Allowed' : 'Paused'}
+                                {staff.authorized ? (isAm ? 'ተፈቅዷል' : 'Allowed') : (isAm ? 'ታግዷል' : 'Paused')}
                               </span>
                             </td>
                             <td style={{ textAlign: 'right' }}>
@@ -2508,7 +2825,13 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                                 className={`btn ${staff.authorized ? 'o' : 'g'} s`}
                                 onClick={() => toggleAttendancePermission(staff.id)}
                               >
-                                {staff.authorized ? 'Remove Access' : 'Allow Attendance'}
+                                {staff.authorized
+                                  ? isAm
+                                    ? 'ፈቃዱን አንሳ'
+                                    : 'Remove Access'
+                                  : isAm
+                                  ? 'ክትትል ፍቀድ'
+                                  : 'Allow Attendance'}
                               </button>
                             </td>
                           </tr>
@@ -2524,8 +2847,12 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Activity Log</h1>
-                      <p>History of website edits, permission changes, and settings updates.</p>
+                      <h1>{isAm ? 'የእንቅስቃሴ መዝገብ' : 'Activity Log'}</h1>
+                      <p>
+                        {isAm
+                          ? 'የድረ-ገጽ ማስተካከያዎች፣ የፈቃድ ለውጦች እና የቅንብር ማዘመኛዎች ታሪክ።'
+                          : 'History of website edits, permission changes, and settings updates.'}
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -2548,19 +2875,25 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                         URL.revokeObjectURL(url);
                       }}
                     >
-                      Download CSV
+                      {isAm ? 'CSV አውርድ' : 'Download CSV'}
                     </button>
                   </div>
 
                   <div className="chips">
-                    {['All', 'Content', 'Permissions', 'Settings', 'Accounts'].map((cat) => (
+                    {[
+                      { key: 'All', en: 'All', am: 'ሁሉም' },
+                      { key: 'Content', en: 'Content', am: 'ይዘት' },
+                      { key: 'Permissions', en: 'Permissions', am: 'ፈቃዶች' },
+                      { key: 'Settings', en: 'Settings', am: 'ቅንብሮች' },
+                      { key: 'Accounts', en: 'Accounts', am: 'መለያዎች' },
+                    ].map((cat) => (
                       <button
-                        key={cat}
+                        key={cat.key}
                         type="button"
-                        className={`chip ${auditFilter === cat ? 'on' : ''}`}
-                        onClick={() => setAuditFilter(cat)}
+                        className={`chip ${auditFilter === cat.key ? 'on' : ''}`}
+                        onClick={() => setAuditFilter(cat.key)}
                       >
-                        {cat}
+                        {isAm ? cat.am : cat.en}
                       </button>
                     ))}
                   </div>
@@ -2569,18 +2902,18 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     <table>
                       <thead>
                         <tr>
-                          <th>When</th>
-                          <th>Who</th>
-                          <th>Action</th>
-                          <th>Target</th>
-                          <th>Details</th>
+                          <th>{isAm ? 'መቼ' : 'When'}</th>
+                          <th>{isAm ? 'ማን' : 'Who'}</th>
+                          <th>{isAm ? 'ድርጊት' : 'Action'}</th>
+                          <th>{isAm ? 'ዒላማ' : 'Target'}</th>
+                          <th>{isAm ? 'ዝርዝር' : 'Details'}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {auditLogs.length === 0 ? (
                           <tr>
                             <td colSpan={5} style={{ textAlign: 'center', padding: 24, color: 'var(--slate)' }}>
-                              No activity recorded yet.
+                              {isAm ? 'እስካሁን የተመዘገበ እንቅስቃሴ የለም።' : 'No activity recorded yet.'}
                             </td>
                           </tr>
                         ) : (
@@ -2607,8 +2940,12 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>Website Settings</h1>
-                      <p>Update your website name, logo, contact information, and site preferences.</p>
+                      <h1>{isAm ? 'የድረ-ገጽ ቅንብሮች' : 'Website Settings'}</h1>
+                      <p>
+                        {isAm
+                          ? 'የድረ-ገጽ ስም፣ አርማ፣ የመገናኛ መረጃ እና የድረ-ገጽ ምርጫዎችን ያዘምኑ።'
+                          : 'Update your website name, logo, contact information, and site preferences.'}
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -2616,7 +2953,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                       disabled={settingsSaving}
                       onClick={handleSavePlatformSettings}
                     >
-                      {settingsSaving ? 'Saving…' : 'Save Settings'}
+                      {settingsSaving ? (isAm ? 'በማስቀመጥ ላይ…' : 'Saving…') : (isAm ? 'ቅንብሮችን አስቀምጥ' : 'Save Settings')}
                     </button>
                   </div>
 
@@ -2628,13 +2965,13 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
 
                   <div className="grid g2">
                     <div className="card">
-                      <h3>Website Identity</h3>
-                      <label>Website Name</label>
+                      <h3>{isAm ? 'የድረ-ገጽ መለያ' : 'Website Identity'}</h3>
+                      <label>{isAm ? 'የድረ-ገጽ ስም' : 'Website Name'}</label>
                       <input
                         value={platformSettings.websiteName}
                         onChange={(e) => setPlatformSettings((s) => ({ ...s, websiteName: e.target.value }))}
                       />
-                      <label>Logo</label>
+                      <label>{isAm ? 'አርማ (Logo)' : 'Logo'}</label>
                       <label className="drop" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                         {platformSettings.logoUrl && (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -2644,7 +2981,15 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                             style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--gold)' }}
                           />
                         )}
-                        <span>{uploadingBrandAsset === 'logo' ? 'Uploading logo…' : 'Click to upload logo'}</span>
+                        <span>
+                          {uploadingBrandAsset === 'logo'
+                            ? isAm
+                              ? 'አርማ በመጫን ላይ…'
+                              : 'Uploading logo…'
+                            : isAm
+                            ? 'አርማ ለመጫን ጠቅ ያድርጉ'
+                            : 'Click to upload logo'}
+                        </span>
                         <input
                           type="file"
                           accept="image/*"
@@ -2652,7 +2997,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                           onChange={(e) => handleUploadBrandAsset('logo', e.target.files?.[0] || null)}
                         />
                       </label>
-                      <label>Browser Icon (Favicon)</label>
+                      <label>{isAm ? 'የብራውዘር አዶ (Favicon)' : 'Browser Icon (Favicon)'}</label>
                       <label className="drop" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                         {platformSettings.faviconUrl && (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -2662,7 +3007,15 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                             style={{ width: 28, height: 28, objectFit: 'contain' }}
                           />
                         )}
-                        <span>{uploadingBrandAsset === 'favicon' ? 'Uploading icon…' : 'Click to upload icon'}</span>
+                        <span>
+                          {uploadingBrandAsset === 'favicon'
+                            ? isAm
+                              ? 'አዶ በመጫን ላይ…'
+                              : 'Uploading icon…'
+                            : isAm
+                            ? 'አዶ ለመጫን ጠቅ ያድርጉ'
+                            : 'Click to upload icon'}
+                        </span>
                         <input
                           type="file"
                           accept="image/*,.ico"
@@ -2673,28 +3026,28 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     </div>
 
                     <div className="card">
-                      <h3>Contact &amp; Social Media</h3>
-                      <label>Church Address</label>
+                      <h3>{isAm ? 'መገናኛ እና ማኅበራዊ ሚዲያ' : 'Contact & Social Media'}</h3>
+                      <label>{isAm ? 'የቤተ ክርስቲያኑ አድራሻ' : 'Church Address'}</label>
                       <input
                         value={platformSettings.address}
                         onChange={(e) => setPlatformSettings((s) => ({ ...s, address: e.target.value }))}
                       />
-                      <label>Phone Number</label>
+                      <label>{isAm ? 'ስልክ ቁጥር' : 'Phone Number'}</label>
                       <input
                         value={platformSettings.phone}
                         onChange={(e) => setPlatformSettings((s) => ({ ...s, phone: e.target.value }))}
                       />
-                      <label>Telegram Link</label>
+                      <label>{isAm ? 'የቴሌግራም አገናኝ' : 'Telegram Link'}</label>
                       <input
                         value={platformSettings.telegram}
                         onChange={(e) => setPlatformSettings((s) => ({ ...s, telegram: e.target.value }))}
                       />
-                      <label>YouTube Link</label>
+                      <label>{isAm ? 'የዩቲዩብ አገናኝ' : 'YouTube Link'}</label>
                       <input
                         value={platformSettings.youtube}
                         onChange={(e) => setPlatformSettings((s) => ({ ...s, youtube: e.target.value }))}
                       />
-                      <label>TikTok Link</label>
+                      <label>{isAm ? 'የቲክቶክ አገናኝ' : 'TikTok Link'}</label>
                       <input
                         value={platformSettings.tiktok}
                         onChange={(e) => setPlatformSettings((s) => ({ ...s, tiktok: e.target.value }))}
@@ -2702,14 +3055,14 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     </div>
 
                     <div className="card">
-                      <h3>File Upload Limits</h3>
-                      <label>Max Image Size (MB)</label>
+                      <h3>{isAm ? 'የፋይል መጫኛ ገደቦች' : 'File Upload Limits'}</h3>
+                      <label>{isAm ? 'ከፍተኛው የምስል መጠን (MB)' : 'Max Image Size (MB)'}</label>
                       <input
                         type="number"
                         value={platformSettings.maxImageMb}
                         onChange={(e) => setPlatformSettings((s) => ({ ...s, maxImageMb: Number(e.target.value) || 5 }))}
                       />
-                      <label>Max Video Size (MB)</label>
+                      <label>{isAm ? 'ከፍተኛው የቪዲዮ መጠን (MB)' : 'Max Video Size (MB)'}</label>
                       <input
                         type="number"
                         value={platformSettings.maxVideoMb}
@@ -2718,11 +3071,15 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                     </div>
 
                     <div className="card">
-                      <h3>Website Visibility &amp; Security</h3>
+                      <h3>{isAm ? 'የድረ-ገጽ ታይነት እና ደህንነት' : 'Website Visibility & Security'}</h3>
                       <div className="row">
                         <span>
-                          Maintenance Mode
-                          <small>Temporarily show a maintenance notice to public visitors</small>
+                          {isAm ? 'የጥገና ሁኔታ (Maintenance Mode)' : 'Maintenance Mode'}
+                          <small>
+                            {isAm
+                              ? 'ለሕዝብ ጎብኚዎች ለጊዜው የጥገና መልዕክት አሳይ'
+                              : 'Temporarily show a maintenance notice to public visitors'}
+                          </small>
                         </span>
                         <span
                           className={`sw ${platformSettings.maintenanceMode ? 'on' : ''}`}
@@ -2734,8 +3091,12 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                       </div>
                       <div className="row">
                         <span>
-                          Require Strong Passwords
-                          <small>Require at least 8 characters for staff passwords</small>
+                          {isAm ? 'ጠንካራ የይለፍ ቃል አስገድድ' : 'Require Strong Passwords'}
+                          <small>
+                            {isAm
+                              ? 'ለአስተዳዳሪ/መምህር የይለፍ ቃላት ቢያንስ 8 ፊደላትን አስገድድ'
+                              : 'Require at least 8 characters for staff passwords'}
+                          </small>
                         </span>
                         <span
                           className={`sw ${platformSettings.requireStrongPasswords ? 'on' : ''}`}
@@ -2757,48 +3118,48 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                 <div>
                   <div className="top-heading">
                     <div>
-                      <h1>My Account</h1>
-                      <p>Your profile details and password settings.</p>
+                      <h1>{isAm ? 'መለያዬ' : 'My Account'}</h1>
+                      <p>{isAm ? 'የግል መገለጫ ዝርዝሮችዎ እና የይለፍ ቃል ቅንብሮች።' : 'Your profile details and password settings.'}</p>
                     </div>
                   </div>
 
                   <div className="grid g2">
                     <div className="card">
-                      <h3>Profile Details</h3>
-                      <label>Name</label>
+                      <h3>{isAm ? 'የመገለጫ ዝርዝሮች' : 'Profile Details'}</h3>
+                      <label>{isAm ? 'ስም' : 'Name'}</label>
                       <input disabled value={userName} />
-                      <label>Email</label>
+                      <label>{isAm ? 'ኢሜይል' : 'Email'}</label>
                       <input disabled value={userEmail} />
-                      <label>Account Role</label>
-                      <input disabled value={isSuper ? 'Super Admin' : 'Admin'} />
+                      <label>{isAm ? 'የመለያ ሚና' : 'Account Role'}</label>
+                      <input disabled value={isSuper ? (isAm ? 'ዋና አስተዳዳሪ' : 'Super Admin') : (isAm ? 'አስተዳዳሪ' : 'Admin')} />
                     </div>
 
                     <div className="card">
-                      <h3>Change Password</h3>
+                      <h3>{isAm ? 'የይለፍ ቃል ቀይር' : 'Change Password'}</h3>
                       {pwMsg && (
                         <div
                           className="note w"
                           style={{
                             marginBottom: 12,
-                            color: pwMsg.includes('successfully') ? 'var(--ok)' : 'var(--red)',
+                            color: pwMsg.includes('successfully') || pwMsg.includes('ተቀይሯል') ? 'var(--ok)' : 'var(--red)',
                           }}
                         >
                           {pwMsg}
                         </div>
                       )}
                       <form onSubmit={handleChangePassword}>
-                        <label>Current Password *</label>
+                        <label>{isAm ? 'የአሁኑ የይለፍ ቃል *' : 'Current Password *'}</label>
                         <input type="password" required value={curPw} onChange={(e) => setCurPw(e.target.value)} />
-                        <label>New Password *</label>
+                        <label>{isAm ? 'አዲስ የይለፍ ቃል *' : 'New Password *'}</label>
                         <input
                           type="password"
                           required
                           minLength={8}
                           value={newPw}
                           onChange={(e) => setNewPw(e.target.value)}
-                          placeholder="At least 8 characters"
+                          placeholder={isAm ? 'ቢያንስ 8 ፊደላት/ቁጥሮች' : 'At least 8 characters'}
                         />
-                        <label>Confirm New Password *</label>
+                        <label>{isAm ? 'አዲሱን የይለፍ ቃል ያረጋግጡ *' : 'Confirm New Password *'}</label>
                         <input
                           type="password"
                           required
@@ -2807,7 +3168,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
                         />
                         <div style={{ marginTop: 16 }}>
                           <button type="submit" className="btn g" disabled={pwSaving}>
-                            {pwSaving ? 'Updating…' : 'Update Password'}
+                            {pwSaving ? (isAm ? 'በማዘመን ላይ…' : 'Updating…') : (isAm ? 'የይለፍ ቃል አዘምን' : 'Update Password')}
                           </button>
                         </div>
                       </form>
@@ -2829,7 +3190,7 @@ export function AdminDashboardShell({ pageSlug }: AdminDashboardShellProps) {
           </p>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
             <button type="button" className="btn o" onClick={closeModal}>
-              Cancel
+              {isAm ? 'ይቅር' : 'Cancel'}
             </button>
             <button type="button" className="btn g" onClick={confirmModal}>
               {modalOkLabel}

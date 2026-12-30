@@ -40,6 +40,11 @@ const SVG_PATHS: Record<string, string> = {
   gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 1-2-1V5h-4v2l-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1v2h4v-2l2-1 2 1 2-4-2-1z',
   out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   lock: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3',
+  phone: 'M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.12.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0122 16.92z',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  church: 'M12 2v4M10 4h4M6 21v-8l6-5 6 5v8M10 21v-5h4v5',
+  edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z',
+  copy: 'M9 9h10v10H9zM5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1',
 };
 
 function Icon({ name, style }: { name: string; style?: React.CSSProperties }) {
@@ -130,11 +135,19 @@ export default function MemberPortalPage() {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [kebele, setKebele] = useState('');
+  const [houseNumber, setHouseNumber] = useState('');
+  const [schoolOrOccupation, setSchoolOrOccupation] = useState('');
+  const [confessionFather, setConfessionFather] = useState('');
+  const [confessionChurch, setConfessionChurch] = useState('');
+  const [preferredDepartment, setPreferredDepartment] = useState('');
+  const [talentSkills, setTalentSkills] = useState('');
   const [emergencyName, setEmergencyName] = useState('');
   const [emergencyRel, setEmergencyRel] = useState('');
   const [emergencyPhone, setEmergencyPhone] = useState('');
   const [parentName, setParentName] = useState('');
   const [parentConsent, setParentConsent] = useState(false);
+  const [memberSince, setMemberSince] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
 
   // Real Notices, Attendance, & Notifications
   const [memberNoticesList, setMemberNoticesList] = useState<NoticeItem[]>([]);
@@ -186,11 +199,18 @@ export default function MemberPortalPage() {
           if (p.phoneNumber) setPhone(p.phoneNumber);
           if (p.address) setAddress(p.address);
           if (p.kebele) setKebele(p.kebele);
+          if (p.houseNumber) setHouseNumber(p.houseNumber);
+          if (p.schoolOrOccupation) setSchoolOrOccupation(p.schoolOrOccupation);
+          if (p.confessionFather) setConfessionFather(p.confessionFather);
+          if (p.confessionChurch) setConfessionChurch(p.confessionChurch);
+          if (p.preferredDepartment) setPreferredDepartment(p.preferredDepartment);
+          if (p.talentSkills) setTalentSkills(p.talentSkills);
           if (p.emergencyContactName) setEmergencyName(p.emergencyContactName);
           if (p.emergencyRelationship) setEmergencyRel(p.emergencyRelationship);
           if (p.emergencyContactPhone) setEmergencyPhone(p.emergencyContactPhone);
           if (p.parentName) setParentName(p.parentName);
           if (typeof p.parentConsent === 'boolean') setParentConsent(p.parentConsent);
+          if (p.createdAt) setMemberSince(p.createdAt);
         }
 
         const notices = await fetchMemberNotices();
@@ -267,19 +287,54 @@ export default function MemberPortalPage() {
     };
   }, [router]);
 
+  const resetProfileEdits = () => {
+    setPhone(profile?.phoneNumber || '');
+    setAddress(profile?.address || '');
+    setKebele(profile?.kebele || '');
+    setHouseNumber(profile?.houseNumber || '');
+    setSchoolOrOccupation(profile?.schoolOrOccupation || '');
+    setConfessionFather(profile?.confessionFather || '');
+    setConfessionChurch(profile?.confessionChurch || '');
+    setPreferredDepartment(profile?.preferredDepartment || '');
+    setTalentSkills(profile?.talentSkills || '');
+    setEmergencyName(profile?.emergencyContactName || '');
+    setEmergencyRel(profile?.emergencyRelationship || '');
+    setEmergencyPhone(profile?.emergencyContactPhone || '');
+    setIsEditingProfile(false);
+  };
+
   const handleSaveProfile = async () => {
+    if (!address.trim()) {
+      showToast('Please enter your residential address');
+      return;
+    }
+    if (!emergencyName.trim() || !emergencyPhone.trim()) {
+      showToast('Emergency contact name and phone are required');
+      return;
+    }
+    setSavingProfile(true);
     try {
-      await updateMemberProfile({
-        phoneNumber: phone,
-        address,
-        emergencyContactName: emergencyName,
-        emergencyRelationship: emergencyRel,
-        emergencyContactPhone: emergencyPhone,
+      const updated = await updateMemberProfile({
+        phoneNumber: phone.trim(),
+        address: address.trim(),
+        kebele: kebele.trim(),
+        houseNumber: houseNumber.trim(),
+        schoolOrOccupation: schoolOrOccupation.trim(),
+        confessionFather: confessionFather.trim(),
+        confessionChurch: confessionChurch.trim(),
+        preferredDepartment: preferredDepartment.trim(),
+        talentSkills: talentSkills.trim(),
+        emergencyContactName: emergencyName.trim(),
+        emergencyRelationship: emergencyRel.trim(),
+        emergencyContactPhone: emergencyPhone.trim(),
       });
+      if (updated) setProfile(updated);
       setIsEditingProfile(false);
       showToast('Profile updated successfully');
     } catch (err: any) {
       showToast(err?.response?.data?.message || err?.message || 'Failed to update profile');
+    } finally {
+      setSavingProfile(false);
     }
   };
 
@@ -629,273 +684,609 @@ export default function MemberPortalPage() {
             </div>
           )}
 
-          {/* 2. PROFILE VIEW (prof) */}
-          {cur === 'prof' && (
-            <div>
-              <div className="pt">
-                <h1>My profile</h1>
-                <p>Your registration information and church records.</p>
-              </div>
+          {/* 2. PROFILE VIEW (prof) — Redesigned Premium Editorial Experience */}
+          {cur === 'prof' && (() => {
+            const divisionLabelText =
+              division === 'CHILDREN'
+                ? 'Children Division'
+                : division === 'INTERMEDIATE'
+                ? 'Intermediate Division'
+                : division === 'YOUTH'
+                ? 'Youth Division'
+                : division || 'Sunday School';
 
-              <div
-                className="card"
-                style={{
-                  display: 'flex',
-                  gap: 18,
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  marginBottom: 16,
-                }}
-              >
-                <div className="av" style={{ width: 84, height: 84, fontSize: 32 }}>
-                  {initials}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <h2 style={{ fontSize: 34 }}>{studentName || 'Student'}</h2>
-                  {christianName && (
-                    <span className="am" style={{ color: 'var(--ochre)' }}>
-                      {christianName}
-                    </span>
-                  )}
-                  <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-                    <span className="tag pub">{status || 'Approved'}</span>
-                    <span className="tag bl">{groupType || 'Sunday School'}</span>
+            const regTypeLabel =
+              registrationType === 'SHORT_TERM' ? 'Short-Term Track' : 'Long-Term Track';
+
+            const formattedJoined = memberSince
+              ? new Date(memberSince).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+              : '—';
+
+            const missingItems: string[] = [];
+            if (!phone.trim()) missingItems.push('Phone');
+            if (!emergencyName.trim() || !emergencyPhone.trim()) missingItems.push('Emergency contact');
+
+            const isComplete = missingItems.length === 0;
+
+            return (
+              <div>
+                {/* Top Editorial Header */}
+                <div className="prof-top-bar">
+                  <div>
+                    <div className="prof-breadcrumb">
+                      <span>Student Studio</span>
+                      <span aria-hidden="true">›</span>
+                      <span>My Profile</span>
+                    </div>
+                    <h1 style={{ fontSize: 40, margin: 0 }}>My profile</h1>
+                    <p style={{ color: 'var(--slate)', marginTop: 4, marginBottom: 0 }}>
+                      Your Sunday School identity, spiritual heritage, and contact records.
+                    </p>
+                  </div>
+
+                  <div className="prof-top-actions">
+                    {!isEditingProfile ? (
+                      <button
+                        type="button"
+                        className="btn g"
+                        onClick={() => setIsEditingProfile(true)}
+                      >
+                        <Icon name="edit" style={{ width: 15, height: 15, marginRight: 7 }} />
+                        Edit my details
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="btn o"
+                          disabled={savingProfile}
+                          onClick={resetProfileEdits}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          className="btn g"
+                          disabled={savingProfile}
+                          onClick={handleSaveProfile}
+                        >
+                          {savingProfile ? 'Saving…' : 'Save changes'}
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
-                {!isEditingProfile && (
-                  <button
-                    type="button"
-                    className="btn g"
-                    onClick={() => setIsEditingProfile(true)}
+
+                {/* Signature Navy Identity Hero Card */}
+                <section className="prof-identity-hero" aria-label="Student Identity Summary">
+                  <div className="prof-identity-left">
+                    <div className="prof-avatar-wrap">
+                      <div className="prof-avatar-lg">{initials}</div>
+                      <span
+                        className={`prof-status-dot ${status === 'PENDING' ? 'pending' : ''}`}
+                        title={`Membership status: ${status || 'Approved'}`}
+                      />
+                    </div>
+
+                    <div style={{ minWidth: 0 }}>
+                      <div className="prof-eyebrow">
+                        <span>†</span>
+                        <span>{(groupType || 'Sunday School').toUpperCase()} MEMBER</span>
+                      </div>
+                      <h2 className="prof-identity-name">{studentName || 'Student Member'}</h2>
+
+                      {christianName && (
+                        <div className="prof-christian-line">
+                          <span style={{ opacity: 0.78, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                            Christian Name:
+                          </span>
+                          <span className="am" style={{ fontWeight: 600, fontSize: 16 }}>
+                            {christianName}
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="prof-hero-pills">
+                        <span className="prof-hero-pill ok">
+                          ● {status || 'APPROVED'}
+                        </span>
+                        <span className="prof-hero-pill">{divisionLabelText}</span>
+                        <span className="prof-hero-pill">{regTypeLabel}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="prof-identity-actions">
+                    <button
+                      type="button"
+                      className="prof-reg-chip"
+                      title="Copy registration number"
+                      onClick={() => {
+                        if (regNo && typeof navigator !== 'undefined' && navigator.clipboard) {
+                          navigator.clipboard.writeText(regNo).catch(() => {});
+                          showToast(`Copied registration number ${regNo}`);
+                        }
+                      }}
+                    >
+                      <div>
+                        <small>Registration ID</small>
+                        <b>{regNo || '—'}</b>
+                      </div>
+                      <Icon name="copy" style={{ width: 15, height: 15, color: '#f0c975' }} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn o s"
+                      style={{
+                        color: '#eef3ff',
+                        borderColor: 'rgba(255,255,255,0.28)',
+                        background: 'rgba(255,255,255,0.06)',
+                      }}
+                      onClick={() => navigateTo('set')}
+                    >
+                      <Icon name="lock" style={{ width: 13, height: 13, marginRight: 6 }} />
+                      Password & Security
+                    </button>
+                  </div>
+                </section>
+
+                {/* 4-Card Quick Overview Strip */}
+                <div className="prof-kpi-strip">
+                  <div className="prof-kpi-card">
+                    <div className="prof-kpi-label">Division &amp; Group</div>
+                    <div className="prof-kpi-value">{division || 'Member'}</div>
+                    <div className="prof-kpi-sub">{groupType || 'Sunday School'} · {regTypeLabel}</div>
+                  </div>
+
+                  <div className="prof-kpi-card">
+                    <div className="prof-kpi-label">Assigned Class</div>
+                    <div className="prof-kpi-value">{assignedClass || 'Not assigned yet'}</div>
+                    <div className="prof-kpi-sub">
+                      {preferredDepartment ? `Department: ${preferredDepartment}` : 'Department open'}
+                    </div>
+                  </div>
+
+                  <div className="prof-kpi-card">
+                    <div className="prof-kpi-label">Attendance Standing</div>
+                    <div className="prof-kpi-value">
+                      {totalSessions > 0 ? `${attendancePercent}%` : 'No sessions yet'}
+                    </div>
+                    <div className="prof-kpi-sub">
+                      {totalSessions > 0
+                        ? `${attendedCount} of ${totalSessions} sessions attended`
+                        : 'Appears once roll-call begins'}
+                    </div>
+                    <div className="prof-mini-bar" aria-hidden="true">
+                      <span style={{ width: `${totalSessions > 0 ? attendancePercent : 0}%` }} />
+                    </div>
+                  </div>
+
+                  <div
+                    className="prof-kpi-card"
+                    style={{ cursor: !isComplete && !isEditingProfile ? 'pointer' : 'default' }}
+                    onClick={() => {
+                      if (!isComplete && !isEditingProfile) setIsEditingProfile(true);
+                    }}
                   >
-                    Edit my details
-                  </button>
+                    <div className="prof-kpi-label">Profile Readiness</div>
+                    <div className="prof-kpi-value" style={{ color: isComplete ? 'var(--ok)' : 'var(--ochre)' }}>
+                      {isComplete ? 'Complete' : 'Needs Update'}
+                    </div>
+                    <div className="prof-kpi-sub">
+                      {isComplete
+                        ? `Member since ${formattedJoined}`
+                        : `Missing: ${missingItems.join(', ')}`}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Structured 2-Column Editorial Detail Cards */}
+                <div className="prof-sections-grid">
+                  {/* Left Column: Personal & Spiritual */}
+                  <div className="prof-col-stack">
+                    {/* Card 1: Personal & Academic Record */}
+                    <section className={`prof-section-card ${isEditingProfile ? 'is-editing' : ''}`}>
+                      <div className="prof-card-head">
+                        <div className="prof-card-title-wrap">
+                          <div className="prof-card-icon">
+                            <Icon name="user" />
+                          </div>
+                          <div>
+                            <h3>Personal Identity</h3>
+                            <p>Verified demographic &amp; registration records</p>
+                          </div>
+                        </div>
+                        <span className="tag bl">
+                          <Icon name="lock" style={{ width: 11, height: 11, marginRight: 4 }} />
+                          Parish Record
+                        </span>
+                      </div>
+
+                      <div className="prof-field-grid">
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Full Name <span className="lk"><Icon name="lock" style={{ width: 10, height: 10 }} /></span>
+                          </div>
+                          <div className="prof-field-val">{studentName || '—'}</div>
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Christian Name <span className="lk"><Icon name="lock" style={{ width: 10, height: 10 }} /></span>
+                          </div>
+                          <div className="prof-field-val am">{christianName || '—'}</div>
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Gender <span className="lk"><Icon name="lock" style={{ width: 10, height: 10 }} /></span>
+                          </div>
+                          <div className="prof-field-val">{gender || '—'}</div>
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">Age</div>
+                          <div className="prof-field-val">{age ? `${age} years` : '—'}</div>
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Date of Birth (E.C.) <span className="lk"><Icon name="lock" style={{ width: 10, height: 10 }} /></span>
+                          </div>
+                          <div className="prof-field-val">
+                            {dateOfBirth ? formatEthiopianDate(dateOfBirth) : '—'}
+                          </div>
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Joined Date <span className="lk"><Icon name="lock" style={{ width: 10, height: 10 }} /></span>
+                          </div>
+                          <div className="prof-field-val">{formattedJoined}</div>
+                        </div>
+
+                        <div className="prof-field full">
+                          <div className="prof-field-label">
+                            School / Occupation <span className="prof-opt-badge">Optional</span>
+                          </div>
+                          {isEditingProfile ? (
+                            <input
+                              value={schoolOrOccupation}
+                              onChange={(e) => setSchoolOrOccupation(e.target.value)}
+                              placeholder="e.g. Grade 11 Student / University"
+                              style={{ marginTop: 4 }}
+                            />
+                          ) : (
+                            <div className={`prof-field-val ${!schoolOrOccupation ? 'muted' : ''}`}>
+                              {schoolOrOccupation || 'Not specified'}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Card 2: Spiritual & Parish Life */}
+                    <section className={`prof-section-card ${isEditingProfile ? 'is-editing' : ''}`}>
+                      <div className="prof-card-head">
+                        <div className="prof-card-title-wrap">
+                          <div className="prof-card-icon">
+                            <Icon name="church" />
+                          </div>
+                          <div>
+                            <h3>Spiritual &amp; Church Life</h3>
+                            <p>Confession father, choir service, &amp; ministry gifts</p>
+                          </div>
+                        </div>
+                        {isEditingProfile && <span className="tag dr">Editing</span>}
+                      </div>
+
+                      <div className="prof-field-grid">
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Confession Father <span className="prof-opt-badge">Optional</span>
+                          </div>
+                          {isEditingProfile ? (
+                            <input
+                              value={confessionFather}
+                              onChange={(e) => setConfessionFather(e.target.value)}
+                              placeholder="Optional — enter priest's name"
+                              style={{ marginTop: 4 }}
+                            />
+                          ) : (
+                            <div className={`prof-field-val ${!confessionFather ? 'muted' : ''}`}>
+                              {confessionFather || 'Not specified (optional)'}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Confession Church <span className="prof-opt-badge">Optional</span>
+                          </div>
+                          {isEditingProfile ? (
+                            <input
+                              value={confessionChurch}
+                              onChange={(e) => setConfessionChurch(e.target.value)}
+                              placeholder="Optional — parish name"
+                              style={{ marginTop: 4 }}
+                            />
+                          ) : (
+                            <div className={`prof-field-val ${!confessionChurch ? 'muted' : ''}`}>
+                              {confessionChurch || 'Not specified (optional)'}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Preferred Department <span className="prof-opt-badge">Optional</span>
+                          </div>
+                          {isEditingProfile ? (
+                            <input
+                              value={preferredDepartment}
+                              onChange={(e) => setPreferredDepartment(e.target.value)}
+                              placeholder="e.g. Mezmur / Timhirt"
+                              style={{ marginTop: 4 }}
+                            />
+                          ) : (
+                            <div className={`prof-field-val ${!preferredDepartment ? 'muted' : ''}`}>
+                              {preferredDepartment || 'Not specified'}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="prof-field">
+                          <div className="prof-field-label">Program Track</div>
+                          <div className="prof-field-val">{regTypeLabel}</div>
+                        </div>
+
+                        <div className="prof-field full">
+                          <div className="prof-field-label">
+                            Talents &amp; Skills <span className="prof-opt-badge">Optional</span>
+                          </div>
+                          {isEditingProfile ? (
+                            <input
+                              value={talentSkills}
+                              onChange={(e) => setTalentSkills(e.target.value)}
+                              placeholder="e.g. Begena, Choir singing, Teaching children"
+                              style={{ marginTop: 4 }}
+                            />
+                          ) : (
+                            <div className={`prof-field-val ${!talentSkills ? 'muted' : ''}`}>
+                              {talentSkills || 'Not specified'}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  {/* Right Column: Contact & Emergency / Guardian */}
+                  <div className="prof-col-stack">
+                    {/* Card 3: Contact & Residence */}
+                    <section className={`prof-section-card ${isEditingProfile ? 'is-editing' : ''}`}>
+                      <div className="prof-card-head">
+                        <div className="prof-card-title-wrap">
+                          <div className="prof-card-icon">
+                            <Icon name="phone" />
+                          </div>
+                          <div>
+                            <h3>Contact &amp; Residence</h3>
+                            <p>Keep your phone and home address current</p>
+                          </div>
+                        </div>
+                        <span className={`tag ${isEditingProfile ? 'dr' : 'pub'}`}>
+                          {isEditingProfile ? 'Editing' : 'Updatable'}
+                        </span>
+                      </div>
+
+                      {isEditingProfile ? (
+                        <div>
+                          <label style={{ marginTop: 2 }}>Phone Number (Optional)</label>
+                          <input
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="+251 911 000 000"
+                          />
+                          <label>Residential Address *</label>
+                          <input
+                            value={address}
+                            onChange={(e) => setAddress(e.target.value)}
+                            placeholder="City / Subcity / Town"
+                          />
+                          <div className="prof-field-grid" style={{ marginTop: 2 }}>
+                            <div>
+                              <label>Kebele / Woreda (Optional)</label>
+                              <input
+                                value={kebele}
+                                onChange={(e) => setKebele(e.target.value)}
+                                placeholder="e.g. Woreda 05"
+                              />
+                            </div>
+                            <div>
+                              <label>House No. (Optional)</label>
+                              <input
+                                value={houseNumber}
+                                onChange={(e) => setHouseNumber(e.target.value)}
+                                placeholder="e.g. 412"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="prof-field-grid">
+                          <div className="prof-field full">
+                            <div className="prof-field-label">Phone Number</div>
+                            {phone ? (
+                              <a href={`tel:${phone}`} className="prof-phone-link">
+                                <Icon name="phone" style={{ width: 14, height: 14 }} />
+                                {phone}
+                              </a>
+                            ) : (
+                              <div className="prof-field-val muted">Not provided</div>
+                            )}
+                          </div>
+
+                          <div className="prof-field full">
+                            <div className="prof-field-label">City / Residential Address</div>
+                            <div className="prof-field-val">{address || '—'}</div>
+                          </div>
+
+                          <div className="prof-field">
+                            <div className="prof-field-label">Kebele / Woreda</div>
+                            <div className={`prof-field-val ${!kebele ? 'muted' : ''}`}>
+                              {kebele || 'Not specified'}
+                            </div>
+                          </div>
+
+                          <div className="prof-field">
+                            <div className="prof-field-label">House Number</div>
+                            <div className={`prof-field-val ${!houseNumber ? 'muted' : ''}`}>
+                              {houseNumber || 'Not specified'}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </section>
+
+                    {/* Card 4: Emergency Contact & Guardian */}
+                    <section className={`prof-section-card ${isEditingProfile ? 'is-editing' : ''}`}>
+                      <div className="prof-card-head">
+                        <div className="prof-card-title-wrap">
+                          <div className="prof-card-icon">
+                            <Icon name="shield" />
+                          </div>
+                          <div>
+                            <h3>Emergency &amp; Guardian</h3>
+                            <p>Primary contact reached in urgent situations</p>
+                          </div>
+                        </div>
+                        {isEditingProfile && <span className="tag dr">Editing</span>}
+                      </div>
+
+                      {isEditingProfile ? (
+                        <div>
+                          <label style={{ marginTop: 2 }}>Emergency Contact Name *</label>
+                          <input
+                            value={emergencyName}
+                            onChange={(e) => setEmergencyName(e.target.value)}
+                            placeholder="Full name"
+                          />
+                          <div className="prof-field-grid">
+                            <div>
+                              <label>Relationship (Optional)</label>
+                              <input
+                                value={emergencyRel}
+                                onChange={(e) => setEmergencyRel(e.target.value)}
+                                placeholder="e.g. Father, Mother, Aunt"
+                              />
+                            </div>
+                            <div>
+                              <label>Emergency Phone *</label>
+                              <input
+                                value={emergencyPhone}
+                                onChange={(e) => setEmergencyPhone(e.target.value)}
+                                placeholder="+251 9…"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="prof-emergency-highlight">
+                            <div className="prof-field-grid">
+                              <div className="prof-field">
+                                <div className="prof-field-label">Primary Contact</div>
+                                <div className="prof-field-val">{emergencyName || '—'}</div>
+                              </div>
+                              <div className="prof-field">
+                                <div className="prof-field-label">Relationship</div>
+                                <div className={`prof-field-val ${!emergencyRel ? 'muted' : ''}`}>
+                                  {emergencyRel || 'Not specified'}
+                                </div>
+                              </div>
+                              <div className="prof-field full">
+                                <div className="prof-field-label">Emergency Phone</div>
+                                {emergencyPhone ? (
+                                  <a href={`tel:${emergencyPhone}`} className="prof-phone-link">
+                                    <Icon name="phone" style={{ width: 14, height: 14 }} />
+                                    {emergencyPhone}
+                                  </a>
+                                ) : (
+                                  <div className="prof-field-val muted">Not provided</div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      <div className="prof-field-grid" style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Parent / Guardian <span className="lk"><Icon name="lock" style={{ width: 10, height: 10 }} /></span>
+                          </div>
+                          <div className={`prof-field-val ${!parentName && !emergencyName ? 'muted' : ''}`}>
+                            {parentName || (division === 'YOUTH' ? 'Adult / Youth member' : emergencyName || '—')}
+                          </div>
+                        </div>
+                        <div className="prof-field">
+                          <div className="prof-field-label">
+                            Consent Status <span className="lk"><Icon name="lock" style={{ width: 10, height: 10 }} /></span>
+                          </div>
+                          <div className="prof-field-val">
+                            <span className={`tag ${parentConsent ? 'pub' : 'bl'}`}>
+                              {parentConsent ? 'Signed & Verified' : division === 'YOUTH' ? 'Youth Covenant' : 'On File'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+
+                {/* Sticky Save Action Bar while Editing */}
+                {isEditingProfile && (
+                  <div className="prof-save-bar">
+                    <p>
+                      <b>Editing Profile:</b> Update your contact, spiritual (optional), or emergency details and save.
+                    </p>
+                    <div style={{ display: 'flex', gap: 10 }}>
+                      <button
+                        type="button"
+                        className="btn o"
+                        style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.3)' }}
+                        disabled={savingProfile}
+                        onClick={resetProfileEdits}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        className="btn g"
+                        disabled={savingProfile}
+                        onClick={handleSaveProfile}
+                      >
+                        {savingProfile ? 'Saving…' : 'Save changes'}
+                      </button>
+                    </div>
+                  </div>
                 )}
-              </div>
 
-              <div className="grid g2">
-                {/* Personal Information (Locked) */}
-                <div className="card">
-                  <h3 style={{ fontSize: 24, marginBottom: 12 }}>Personal</h3>
-                  <div className="kv">
-                    <div>
-                      <small>
-                        Full name{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {studentName || '—'}
-                    </div>
-                    <div>
-                      <small>
-                        Christian name{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {christianName || '—'}
-                    </div>
-                    <div>
-                      <small>
-                        Registration no.{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {regNo || '—'}
-                    </div>
-                    <div>
-                      <small>
-                        Gender{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {gender || '—'}
-                    </div>
-                    <div>
-                      <small>
-                        Date of birth (E.C.){' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {dateOfBirth ? formatEthiopianDate(dateOfBirth) : '—'}
-                    </div>
-                    <div>
-                      <small>Age</small>
-                      {age || '—'}
-                    </div>
-                    <div>
-                      <small>
-                        Division{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {division || '—'}
-                    </div>
-                    <div>
-                      <small>
-                        Registration type{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {registrationType || 'Long term'}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Contact Information */}
-                <div className="card">
-                  <h3 style={{ fontSize: 24, marginBottom: 12 }}>
-                    Contact {isEditingProfile && <span className="tag dr">editing</span>}
-                  </h3>
-                  {isEditingProfile ? (
-                    <div>
-                      <label>Phone</label>
-                      <input
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+251 911 000 000"
-                      />
-                      <label>Address</label>
-                      <input
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        placeholder="City / Region"
-                      />
-                      <label>Kebele / house no.</label>
-                      <input
-                        value={kebele}
-                        onChange={(e) => setKebele(e.target.value)}
-                        placeholder="Kebele / House number"
-                      />
-                    </div>
-                  ) : (
-                    <div className="kv">
-                      <div>
-                        <small>Phone</small>
-                        {phone || '—'}
-                      </div>
-                      <div>
-                        <small>Address</small>
-                        {address || '—'}
-                      </div>
-                      <div>
-                        <small>Kebele / house no.</small>
-                        {kebele || '—'}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Emergency Contact */}
-                <div className="card">
-                  <h3 style={{ fontSize: 24, marginBottom: 12 }}>
-                    Emergency contact {isEditingProfile && <span className="tag dr">editing</span>}
-                  </h3>
-                  {isEditingProfile ? (
-                    <div>
-                      <label>Name</label>
-                      <input
-                        value={emergencyName}
-                        onChange={(e) => setEmergencyName(e.target.value)}
-                      />
-                      <label>Relationship</label>
-                      <input
-                        value={emergencyRel}
-                        onChange={(e) => setEmergencyRel(e.target.value)}
-                      />
-                      <label>Phone</label>
-                      <input
-                        value={emergencyPhone}
-                        onChange={(e) => setEmergencyPhone(e.target.value)}
-                      />
-                    </div>
-                  ) : (
-                    <div className="kv">
-                      <div>
-                        <small>Name</small>
-                        {emergencyName || '—'}
-                      </div>
-                      <div>
-                        <small>Relationship</small>
-                        {emergencyRel || '—'}
-                      </div>
-                      <div>
-                        <small>Phone</small>
-                        {emergencyPhone || '—'}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Parent / Guardian Information */}
-                <div className="card">
-                  <h3 style={{ fontSize: 24, marginBottom: 12 }}>Parent / guardian</h3>
-                  <div className="kv">
-                    <div>
-                      <small>
-                        Name{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {parentName || emergencyName || '—'}
-                    </div>
-                    <div>
-                      <small>
-                        Consent{' '}
-                        <span className="lk">
-                          <Icon name="lock" style={{ width: 11, height: 11 }} />
-                        </span>
-                      </small>
-                      {parentConsent ? 'Given' : 'N/A'}
-                    </div>
-                  </div>
-                  <p style={{ color: 'var(--slate)', fontSize: 12, marginTop: 12 }}>
-                    Applicable for Sunday School members under 18 years of age.
-                  </p>
+                <div className="prof-office-note">
+                  <Icon name="lock" style={{ width: 15, height: 15, color: 'var(--ochre)' }} />
+                  <span>
+                    Official parish identity fields marked with a lock icon are verified by Administration. Contact the Sunday School office to request corrections.
+                  </span>
                 </div>
               </div>
-
-              {isEditingProfile && (
-                <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
-                  <button
-                    type="button"
-                    className="btn g"
-                    onClick={handleSaveProfile}
-                  >
-                    Save changes
-                  </button>
-                  <button
-                    type="button"
-                    className="btn o"
-                    onClick={() => setIsEditingProfile(false)}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              )}
-
-              <p
-                style={{
-                  color: 'var(--slate)',
-                  fontSize: 12,
-                  marginTop: 16,
-                  display: 'flex',
-                  gap: 6,
-                  alignItems: 'center',
-                }}
-              >
-                <Icon name="lock" style={{ width: 13, height: 13 }} />
-                Locked fields are official parish records. Contact the administration office to request changes.
-              </p>
-            </div>
-          )}
+            );
+          })()}
 
           {/* 3. ATTENDANCE VIEW (att) */}
           {cur === 'att' && (

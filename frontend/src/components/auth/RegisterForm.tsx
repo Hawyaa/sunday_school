@@ -39,7 +39,7 @@ const REQUIRED: Record<number, { key: keyof Form; label: string }[]> = {
     { key: 'division', label: 'Division' }, { key: 'fullName', label: 'Full name' },
     { key: 'christianName', label: 'Christian name' }, { key: 'gender', label: 'Gender' }, { key: 'age', label: 'Age' },
   ],
-  1: [{ key: 'confessionFather', label: 'Confession father' }, { key: 'address', label: 'Address' }],
+  1: [{ key: 'address', label: 'Address' }],
   2: [{ key: 'emergencyContactName', label: 'Emergency contact name' }, { key: 'emergencyContactPhone', label: 'Emergency contact phone' }],
   3: [],
 };
@@ -358,7 +358,7 @@ export function RegisterForm() {
 
         {step === 1 && (
           <>
-            <Field label="Confession father"><input {...text('confessionFather')} /></Field>
+            <Field label="Confession father" optional><input {...text('confessionFather')} /></Field>
             <Field label="Confession church" optional><input {...text('confessionChurch')} /></Field>
             <div className="sm:col-span-2"><Field label="Confession father's address" optional><input {...text('confessionAddress')} /></Field></div>
             <div className="sm:col-span-2"><Field label="Your address"><input {...text('address')} placeholder="City / town" /></Field></div>

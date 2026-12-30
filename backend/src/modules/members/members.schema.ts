@@ -23,7 +23,7 @@ export const createMemberRegistrationSchema = z
     password: z.string().min(6, 'የይለፍ ቃል ቢያንስ 6 ፊደላት/ቁጥሮች መሆን አለበት (Password must be at least 6 characters)'),
 
     // Confession father info
-    confessionFather: z.string().min(2, 'የንስሐ አባት ስም ያስፈልጋል (Confession father name is required)'),
+    confessionFather: z.string().optional().nullable(),
     confessionChurch: z.string().optional().nullable(),
     confessionAddress: z.string().optional().nullable(),
 
@@ -146,7 +146,7 @@ export const updateMemberRegistrationSchema = z.object({
   photoUrl: z.string().optional().nullable(),
   schoolOrOccupation: z.string().optional().nullable(),
 
-  confessionFather: z.string().min(2).optional(),
+  confessionFather: z.string().optional().nullable(),
   confessionChurch: z.string().optional().nullable(),
   confessionAddress: z.string().optional().nullable(),
 

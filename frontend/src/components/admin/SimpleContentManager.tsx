@@ -92,6 +92,35 @@ const META: Record<ContentKind, ContentMetaConfig> = {
   },
 };
 
+const CATEGORY_AM: Record<string, string> = {
+  Church: 'ቤተ ክርስቲያን',
+  Culture: 'ባህልና ትውፊት',
+  Education: 'ትምህርት',
+  Community: 'ማኅበረሰብ',
+  Topics: 'ርዕሰ ጉዳዮች',
+  Conference: 'ጉባኤ',
+  'Church Programs': 'የቤተ ክርስቲያን መርሐ ግብሮች',
+  'Feast Celebration': 'የበዓል አከባበር',
+  Teaching: 'ትምህርት',
+  'Community Service': 'የማኅበረሰብ አገልግሎት',
+  'Church Building': 'የቤተ ክርስቲያን ግንባታ',
+  'Annual Report': 'ዓመታዊ ሪፖርት',
+  Financial: 'የፋይናንስ',
+  Administrative: 'አስተዳደራዊ',
+  Academic: 'ትምህርታዊ',
+  Dogma: 'ዶግማ',
+  Patristics: 'የአበው ትምህርት',
+  'Bible Study': 'የመጽሐፍ ቅዱስ ጥናት',
+  Youth: 'ወጣቶች',
+  Liturgy: 'ቅዳሴና ሥርዓት',
+  'Feast Days': 'የበዓላት ቀናት',
+  Gubae: 'ጉባኤ',
+  'Saint Mary': 'ቅድስት ድንግል ማርያም',
+  'St. Tekle Haymanot': 'ቅዱስ ተክለ ሃይማኖት',
+  General: 'አጠቃላይ',
+  Mezmur: 'መዝሙር',
+};
+
 interface FormValues {
   title: string;
   category: string;
@@ -495,7 +524,7 @@ export function SimpleContentManager({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={isAm ? `${titleLabel} ውስጥ ፈልግ…` : `Search ${cfg.title.toLowerCase()}…`}
             style={{ maxWidth: 280 }}
-            aria-label={`Search ${cfg.title}`}
+            aria-label={isAm ? `${titleLabel} ውስጥ ፈልግ` : `Search ${cfg.title}`}
           />
         </div>
       </div>
@@ -577,7 +606,9 @@ export function SimpleContentManager({
                       </div>
                     </td>
                     <td>
-                      <span className="tag un">{item.category || (isAm ? 'አጠቃላይ' : 'General')}</span>
+                      <span className="tag un">
+                        {isAm ? CATEGORY_AM[item.category || ''] || item.category || 'አጠቃላይ' : item.category || 'General'}
+                      </span>
                     </td>
                     <td>
                       <span className={`tag ${item.isPublished ? 'pub' : 'dr'}`}>
@@ -628,7 +659,15 @@ export function SimpleContentManager({
           className="modal on"
           role="dialog"
           aria-modal="true"
-          aria-label={editingItem ? `Edit ${cfg.singular}` : `Add ${cfg.singular}`}
+          aria-label={
+            editingItem
+              ? isAm
+                ? `${singularLabel} አስተካክል`
+                : `Edit ${cfg.singular}`
+              : isAm
+              ? `አዲስ ${singularLabel} ጨምር`
+              : `Add ${cfg.singular}`
+          }
           onClick={() => !saving && setFormOpen(false)}
         >
           <div
@@ -683,7 +722,7 @@ export function SimpleContentManager({
                   <select value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}>
                     {cfg.categories.map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {isAm ? CATEGORY_AM[c] || c : c}
                       </option>
                     ))}
                   </select>

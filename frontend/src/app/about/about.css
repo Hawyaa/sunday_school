@@ -442,7 +442,7 @@
   background: transparent;
   border: 0;
   outline: 0;
-  box-shadow: 0 18px 40px -16px rgba(8, 32, 82, 0.22);
+  box-shadow: none;
 }
 
 .about-page .monument-portrait-viewport {
@@ -461,6 +461,14 @@
   object-position: center 14%;
   display: block;
   transition: transform 0.8s var(--e);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%),
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%),
+    linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .about-page .monument-arch-case:hover .monument-portrait-photo {
